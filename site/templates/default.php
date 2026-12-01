@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $page->title()->html() ?> | <?= $site->title()->html() ?></title>
+  <?= css(['assets/css/fonts.css', 'assets/css/style.css']) ?>
 </head>
 <body>
   <header>

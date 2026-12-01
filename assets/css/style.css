@@ -1,0 +1,48 @@
+/* ==========================================================================
+   Marea — Base Typography Styles
+   ========================================================================== */
+
+body {
+  font-family: var(--font-text);
+  font-weight: var(--weight-parabole-regular);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Titoli principali */
+h1,
+.title-display {
+  font-family: var(--font-display);
+  font-weight: var(--weight-parabole-regular);
+}
+
+/* Sottotitoli e testi */
+h2,
+h3,
+h4,
+h5,
+h6,
+.subtitle {
+  font-family: var(--font-text);
+  font-weight: var(--weight-parabole-medium);
+}
+
+strong,
+b {
+  font-weight: var(--weight-parabole-bold);
+}
+
+/* Storia narrativa parametrizzata — usa esclusivamente ABC Gramercy */
+.story,
+.narrative-story {
+  font-family: var(--font-story);
+  font-weight: 400;
+  font-optical-sizing: auto;
+}
+
+.story strong,
+.story b,
+.narrative-story strong,
+.narrative-story b {
+  font-weight: 700;
+}
