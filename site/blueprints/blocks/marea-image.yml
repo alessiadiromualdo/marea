@@ -1,0 +1,28 @@
+name: Immagine
+icon: image
+wysiwyg: true
+preview: fields
+
+fields:
+  image:
+    label: Immagine
+    type: filepicker
+    multiple: false
+    uploads: image
+    layout: cards
+  caption:
+    label: Didascalia
+    type: text
+    placeholder: Didascalia opzionale...
+  tint:
+    label: Colore foto (opzionale)
+    type: select
+    default: none
+    empty: false
+    options:
+      none: Nessun colore
+      yellow: Giallo (#FFF176)
+      green: Verde (#83E6A0)
+      red: Rosso (#FF6666)
+      purple: Viola (#C49AFF)
+      blue: Azzurro (#80BFFF)

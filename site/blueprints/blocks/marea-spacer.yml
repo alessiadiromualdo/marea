@@ -1,0 +1,15 @@
+name: Spaziatore
+icon: divider
+wysiwyg: true
+preview: fields
+
+fields:
+  size:
+    label: Altezza spazio
+    type: toggles
+    default: medium
+    reset: false
+    options:
+      small: Piccolo (20px)
+      medium: Medio (40px)
+      large: Grande (80px)

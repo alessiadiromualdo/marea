@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= $page->title()->html() ?> | <?= $site->title()->html() ?></title>
+  <title><?= $page->isHomePage() ? $site->title()->html() : $page->title()->html() . ' | ' . $site->title()->html() ?></title>
   <?= css(['assets/css/fonts.css', 'assets/css/style.css']) ?>
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <?php snippet('menu') ?>
   </header>
 
-  <main>
-    <h1><?= $page->title()->html() ?></h1>
+  <main class="site-main">
+    <?php snippet('layout', ['field' => $page->layout()]) ?>
   </main>
 </body>
 </html>

@@ -2,8 +2,8 @@
 $menuItems = $site->menu()->toStructure();
 ?>
 <?php if ($menuItems->isNotEmpty()): ?>
-<nav class="site-menu" aria-label="Menu principale">
-  <ul>
+<nav class="site-header__nav" aria-label="Menu principale">
+  <ul class="site-header__list">
     <?php foreach ($menuItems as $item): ?>
       <?php
       $url = $item->link()->toUrl();
@@ -12,10 +12,15 @@ $menuItems = $site->menu()->toStructure();
       }
       $linkedPage = $item->link()->toPage();
       $isActive = $linkedPage !== null && $linkedPage->isOpen();
+      $isDisplay = ($linkedPage !== null && $linkedPage->isHomePage())
+        || strtolower(trim($item->label()->value())) === 'marea';
       $openInNewTab = $item->newTab()->toBool();
       ?>
-      <li>
-        <a href="<?= esc($url) ?>"<?= $isActive ? ' aria-current="page"' : '' ?><?= $openInNewTab ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= $item->label()->html() ?></a>
+      <li class="site-header__item">
+        <a
+          class="site-header__link<?= $isDisplay ? ' site-header__link--display' : ' site-header__link--text' ?><?= $isActive ? ' is-active' : '' ?>"
+          href="<?= esc($url) ?>"<?= $isActive ? ' aria-current="page"' : '' ?><?= $openInNewTab ? ' target="_blank" rel="noopener noreferrer"' : '' ?>
+        ><?= $item->label()->html() ?></a>
       </li>
     <?php endforeach ?>
   </ul>

@@ -1,0 +1,10 @@
+title: Immagine
+
+accept:
+  type: image
+
+fields:
+  alt:
+    label: Testo alternativo (alt)
+    type: text
+    help: Descrizione breve dell'immagine per l'accessibilità.

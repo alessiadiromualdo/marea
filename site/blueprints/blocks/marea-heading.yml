@@ -1,0 +1,30 @@
+name: Titolo
+icon: title
+wysiwyg: true
+preview: fields
+
+fields:
+  level:
+    label: Tipologia
+    type: select
+    default: h1
+    empty: false
+    width: 1/2
+    options:
+      h1: Titolo principale (Parabole Display)
+      h2: Sottotitolo H2 (Parabole Text)
+      h3: Sottotitolo H3 (Parabole Text)
+  align:
+    label: Allineamento
+    type: toggles
+    default: left
+    reset: false
+    width: 1/2
+    options:
+      left: Sinistra
+      center: Centro
+      right: Destra
+  text:
+    label: Testo
+    type: text
+    placeholder: Inserisci il titolo...

@@ -1,1 +1,18 @@
-Title: Site Title
+Title: Marea
+
+----
+
+Menu:
+
+- 
+  label: About
+  link: page://mareaabout000001
+  newtab: 'false'
+- 
+  label: Marea
+  link: page://nmr3oz1rok707lxb
+  newtab: 'false'
+- 
+  label: Risma
+  link: page://marearisma000001
+  newtab: 'false'
