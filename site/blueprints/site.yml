@@ -39,3 +39,18 @@ tabs:
             text:
               - "No"
               - "Sì"
+
+  settings:
+    label: Impostazioni
+    icon: cog
+    fields:
+      logo:
+        label: Logo del sito
+        type: filepicker
+        multiple: false
+        uploads: logo
+        layout: cards
+        image:
+          back: pattern
+          cover: false
+        help: Logo che comparirà nella pagina di lettura della storia (SVG, PNG, WebP o JPG).

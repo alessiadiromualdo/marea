@@ -1,0 +1,10 @@
+title: Logo
+
+accept:
+  type: image
+
+fields:
+  alt:
+    label: Testo alternativo (alt)
+    type: text
+    help: Descrizione breve del logo per l'accessibilità (es. Logo Marea).
