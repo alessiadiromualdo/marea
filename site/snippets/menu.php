@@ -16,7 +16,7 @@ $menuItems = $site->menu()->toStructure();
         || strtolower(trim($item->label()->value())) === 'marea';
       $openInNewTab = $item->newTab()->toBool();
       ?>
-      <li class="site-header__item">
+      <li class="site-header__item<?= $isActive ? ' is-active' : '' ?>">
         <a
           class="site-header__link<?= $isDisplay ? ' site-header__link--display' : ' site-header__link--text' ?><?= $isActive ? ' is-active' : '' ?>"
           href="<?= esc($url) ?>"<?= $isActive ? ' aria-current="page"' : '' ?><?= $openInNewTab ? ' target="_blank" rel="noopener noreferrer"' : '' ?>

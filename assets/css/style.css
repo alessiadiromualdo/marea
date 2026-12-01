@@ -22,7 +22,8 @@
   --grid-gutter: 20px;
 
   /* Header fissa */
-  --header-height: 60px;
+  --header-height: 54px;
+  --header-active-max-width: 710px;
 
   /* Tipografia base */
   --font-size-base: 20px;
@@ -132,8 +133,8 @@ b {
 }
 
 .site-header__list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  width: 100%;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -141,8 +142,16 @@ b {
 }
 
 .site-header__item {
+  flex: 1 1 0;
+  min-width: 0;
   height: 100%;
   border-right: 1px solid var(--color-header-active);
+  transition: flex-basis 0.25s ease, flex-grow 0.25s ease;
+}
+
+.site-header__item.is-active {
+  flex: 0 0 min(var(--header-active-max-width), 55vw);
+  max-width: var(--header-active-max-width);
 }
 
 .site-header__item:last-child {
