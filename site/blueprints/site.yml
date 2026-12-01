@@ -1,5 +1,41 @@
 title: Site
 
-fields:
+tabs:
   pages:
-    type: pagelist
+    label: Pagine
+    icon: page
+    fields:
+      pages:
+        label: Pagine del sito
+        type: pagelist
+
+  menu:
+    label: Menu
+    icon: bars
+    fields:
+      menu:
+        label: Menu di navigazione
+        type: structure
+        help: Aggiungi e riordina le voci che compariranno nel menu del sito.
+        fields:
+          label:
+            label: Etichetta
+            type: text
+            required: true
+            width: 1/2
+          link:
+            label: Link
+            type: link
+            required: true
+            width: 1/2
+            options:
+              - page
+              - url
+              - anchor
+          newTab:
+            label: Apri in nuova scheda
+            type: toggle
+            default: false
+            text:
+              - "No"
+              - "Sì"
