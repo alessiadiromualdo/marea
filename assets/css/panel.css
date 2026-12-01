@@ -1,5 +1,5 @@
-/* Allinea il campo Layout del Panel di Kirby 6 alla griglia a 8 colonne di Marea */
+/* Griglia interna a 24 tracce (mcm di 8 e 3) per supportare nel Panel sia 8 colonne sia 1/3 e 2/3 */
 .k-layout-columns.k-grid,
 .k-layout-selector-option.k-grid {
-  --columns: 8;
+  --columns: 24;
 }

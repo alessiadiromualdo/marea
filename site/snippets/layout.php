@@ -4,9 +4,23 @@ $layouts = ($field ?? $page->layout())->toLayouts();
 <?php if ($layouts->isNotEmpty()): ?>
   <div class="page-layouts">
     <?php foreach ($layouts as $layout): ?>
-      <section class="layout-row layout-grid" id="<?= esc($layout->id()) ?>">
+      <?php
+      $usesThirds = false;
+      foreach ($layout->columns() as $col) {
+        if (str_ends_with($col->width(), '/3')) {
+          $usesThirds = true;
+          break;
+        }
+      }
+      $gridColumns = $usesThirds ? 3 : 8;
+      ?>
+      <section
+        class="layout-row layout-grid<?= $usesThirds ? ' layout-grid--thirds' : '' ?>"
+        id="<?= esc($layout->id()) ?>"
+        style="--grid-columns: <?= $gridColumns ?>"
+      >
         <?php foreach ($layout->columns() as $column): ?>
-          <div class="layout-column" style="--span: <?= $column->span(8) ?>">
+          <div class="layout-column" style="--span: <?= $column->span($gridColumns) ?>">
             <div class="layout-blocks">
               <?php foreach ($column->blocks() as $block): ?>
                 <div class="layout-block layout-block--<?= esc($block->type()) ?>">
@@ -20,7 +34,7 @@ $layouts = ($field ?? $page->layout())->toLayouts();
     <?php endforeach ?>
   </div>
 <?php else: ?>
-  <section class="layout-row layout-grid">
+  <section class="layout-row layout-grid" style="--grid-columns: 8">
     <div class="layout-column" style="--span: 8">
       <h1 class="block-heading block-heading--h1"><?= $page->title()->html() ?></h1>
     </div>

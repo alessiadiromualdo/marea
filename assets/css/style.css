@@ -330,6 +330,6 @@ b {
 /* Responsive mobile */
 @media (max-width: 720px) {
   .layout-column {
-    grid-column: span var(--grid-columns);
+    grid-column: 1 / -1;
   }
 }
