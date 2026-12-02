@@ -337,14 +337,15 @@ b {
   height: 80px;
 }
 
-/* Blocco Intro Marea (solo Home) — sinistra, 48px Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
+/* Blocco Intro Marea (solo Home) — sinistra, 48px Bold, 40px sotto header, pallini 22x22 irregolari sopra e sotto */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
 }
 
 .block-intro {
   text-align: left;
-  padding-top: 10px;
+  padding-top: 14px;
+  padding-bottom: 24px;
 }
 
 .block-intro__text {
@@ -352,14 +353,15 @@ b {
   font-size: 48px;
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
-  line-height: 1.78;
+  line-height: 2.15;
   color: var(--color-ink);
   margin: 0;
 }
 
 .block-intro__anchor {
   position: relative;
-  display: inline;
+  display: inline-block;
+  line-height: 1;
 }
 
 .block-intro__dot {
@@ -368,9 +370,49 @@ b {
   height: 22px;
   border-radius: 50%;
   border: none;
-  bottom: 0.78em;
-  right: -0.22em;
   pointer-events: none;
+}
+
+/* Posizione sopra il testo (leggermente a destra della lettera/parola) con micro-variazioni irregolari */
+.block-intro__dot--top {
+  bottom: calc(100% + 2px);
+  right: -0.22em;
+}
+
+.block-intro__dot--top.block-intro__dot--v1 {
+  bottom: calc(100% + 2px);
+  right: -0.18em;
+}
+
+.block-intro__dot--top.block-intro__dot--v2 {
+  bottom: calc(100% + 6px);
+  right: -0.32em;
+}
+
+.block-intro__dot--top.block-intro__dot--v3 {
+  bottom: calc(100% + 1px);
+  right: -0.10em;
+}
+
+/* Posizione sotto il testo con micro-variazioni irregolari */
+.block-intro__dot--bottom {
+  top: calc(100% + 2px);
+  right: -0.22em;
+}
+
+.block-intro__dot--bottom.block-intro__dot--v1 {
+  top: calc(100% + 2px);
+  right: -0.14em;
+}
+
+.block-intro__dot--bottom.block-intro__dot--v2 {
+  top: calc(100% + 6px);
+  right: -0.30em;
+}
+
+.block-intro__dot--bottom.block-intro__dot--v3 {
+  top: calc(100% + 1px);
+  right: -0.20em;
 }
 
 .block-intro__dot--yellow {

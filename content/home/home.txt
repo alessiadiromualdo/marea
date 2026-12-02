@@ -2,7 +2,7 @@ Title: Marea
 
 ----
 
-Layout: [{"attrs":[],"columns":[{"blocks":[{"content":{"text":"Ma[yellow]rea[blue] es[green]plo[red]ra il con[purple]cetto[yellow] di nar[blue]razi[green]one[red] para[purple]metri[yellow]ca tra[blue]ducen[green]do la par[red]teci[purple]pazi[yellow]one[blue] collet[green]tiva[red] in vari[purple]abil[yellow]i capa[blue]ci di modi[green]fica[red]re un rac[purple]conto[blue]."},"id":"marea-intro-block-1","isHidden":false,"type":"marea-intro"}],"id":"marea-intro-col-full","width":"1/1"}],"id":"marea-intro-row-1"}]
+Layout: [{"attrs":[],"columns":[{"blocks":[{"content":{"text":"Ma[yellow]rea[blue-b] esplora[green] il con[red-b]cetto di nar[purple]razi[yellow-b]one[blue] parame[green-b]trica tra[red]ducen[purple-b]do la parteci[yellow]pazio[blue-b]ne[green] collet[red]tiva[purple-b] in varia[blue]bili[yellow-b] capaci di mo[green]difi[red-b]care[purple] un rac[yellow]con[blue-b]to[green]."},"id":"marea-intro-block-1","isHidden":false,"type":"marea-intro"}],"id":"marea-intro-col-full","width":"1/1"}],"id":"marea-intro-row-1"}]
 
 ----
 

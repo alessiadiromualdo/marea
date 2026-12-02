@@ -10,4 +10,4 @@ fields:
     buttons: false
     placeholder: Scrivi il testo introduttivo di Marea...
     help: >-
-      Inserisci [yellow], [green], [red], [purple] o [blue] (oppure [giallo], [verde], [rosso], [viola], [azzurro]) subito dopo una lettera o una parola per posizionare un pallino 22×22 sopra di essa.
+      Inserisci [yellow], [green], [red], [purple] o [blue] subito dopo una lettera o parola per posizionare un pallino 22×22 sopra; aggiungi -b (es. [blue-b], [red-b]) per posizionarlo sotto.
