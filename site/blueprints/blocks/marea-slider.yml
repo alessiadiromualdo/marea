@@ -16,7 +16,7 @@ fields:
         multiple: false
         uploads: image
         layout: cards
-        help: La foto viene mostrata in bianco e nero (max 553px di altezza); quando è in primo piano applica il viraggio colore.
+        help: Foto in bianco e nero (max 553px di altezza); quando è in primo piano applica il viraggio colore.
       caption:
         label: Didascalia
         type: textarea
@@ -25,7 +25,7 @@ fields:
       captionColor:
         label: Colore didascalia (opzionale)
         type: color
-        width: 1/2
+        width: 1/3
         options:
           Nero Marea: "#1A1D20"
           Giallo: "#FFF176"
@@ -33,39 +33,49 @@ fields:
           Rosso: "#FF6666"
           Viola: "#C49AFF"
           Azzurro: "#80BFFF"
-        help: Lascia vuoto per ereditare da Impostazioni didascalie.
+        help: Vuoto = eredita impostazioni didascalie.
       tintColor:
         label: Colore viraggio foto (opzionale)
         type: color
-        width: 1/2
+        width: 1/3
         options:
           Giallo: "#FFF176"
           Verde: "#83E6A0"
           Rosso: "#FF6666"
           Viola: "#C49AFF"
           Azzurro: "#80BFFF"
-        help: Lascia vuoto per ereditare da Impostazioni viraggio foto.
+        help: Vuoto = eredita impostazioni foto.
+      dotColor:
+        label: Colore pallino attivo (opzionale)
+        type: color
+        width: 1/3
+        options:
+          Giallo: "#FFF176"
+          Verde: "#83E6A0"
+          Rosso: "#FF6666"
+          Viola: "#C49AFF"
+          Azzurro: "#80BFFF"
+        help: Vuoto = eredita impostazioni pallini.
 
+  # 1. Override Didascalie
   captionLine:
     type: line
 
   captionHeadline:
-    label: Impostazioni didascalie (override per questo blocco)
+    label: 1. Impostazioni didascalie (override locale)
     type: headline
     numbered: false
 
-  captionColor:
-    label: Colore didascalie di questo slider
-    type: color
+  captionColorMode:
+    label: Modalità colore didascalie
+    type: select
+    default: inherit
+    empty: false
     width: 1/2
     options:
-      Nero Marea: "#1A1D20"
-      Giallo: "#FFF176"
-      Verde: "#83E6A0"
-      Rosso: "#FF6666"
-      Viola: "#C49AFF"
-      Azzurro: "#80BFFF"
-    help: Lascia vuoto per ereditare da Site → Impostazioni.
+      inherit: Eredita da Site → Impostazioni
+      fixed: Colore fisso
+      variable: Variabile (palette)
 
   captionOpacity:
     label: Intensità colore didascalie (%)
@@ -77,11 +87,44 @@ fields:
     placeholder: Eredita da Site → Impostazioni
     width: 1/2
 
+  captionColor:
+    label: Colore didascalie (palette)
+    type: color
+    when:
+      captionColorMode: fixed
+    options:
+      Nero Marea: "#1A1D20"
+      Giallo: "#FFF176"
+      Verde: "#83E6A0"
+      Rosso: "#FF6666"
+      Viola: "#C49AFF"
+      Azzurro: "#80BFFF"
+
+  captionPalette:
+    label: Colori variabili didascalie (5 colori palette)
+    type: checkboxes
+    columns: 5
+    default:
+      - "#FFF176"
+      - "#83E6A0"
+      - "#FF6666"
+      - "#C49AFF"
+      - "#80BFFF"
+    when:
+      captionColorMode: variable
+    options:
+      "#FFF176": Giallo (#FFF176)
+      "#83E6A0": Verde (#83E6A0)
+      "#FF6666": Rosso (#FF6666)
+      "#C49AFF": Viola (#C49AFF)
+      "#80BFFF": Azzurro (#80BFFF)
+
+  # 2. Override Foto (Viraggio)
   tintLine:
     type: line
 
   tintHeadline:
-    label: Impostazioni viraggio foto (override per questo blocco)
+    label: 2. Impostazioni foto / Viraggio (override locale)
     type: headline
     numbered: false
 
@@ -99,17 +142,16 @@ fields:
       overlay: Contrasto editoriale (Overlay)
       none: Nessun viraggio (solo Bianco e Nero)
 
-  tintColor:
-    label: Colore del viraggio foto
-    type: color
+  tintColorMode:
+    label: Modalità colore viraggio foto
+    type: select
+    default: inherit
+    empty: false
     width: 1/3
     options:
-      Giallo: "#FFF176"
-      Verde: "#83E6A0"
-      Rosso: "#FF6666"
-      Viola: "#C49AFF"
-      Azzurro: "#80BFFF"
-    help: Lascia vuoto per ereditare da Site → Impostazioni.
+      inherit: Eredita da Site → Impostazioni
+      fixed: Colore fisso
+      variable: Variabile (palette)
 
   tintIntensity:
     label: Intensità viraggio foto (%)
@@ -120,3 +162,87 @@ fields:
     after: "%"
     placeholder: Eredita da Site → Impostazioni
     width: 1/3
+
+  tintColor:
+    label: Colore viraggio foto (palette)
+    type: color
+    when:
+      tintColorMode: fixed
+    options:
+      Giallo: "#FFF176"
+      Verde: "#83E6A0"
+      Rosso: "#FF6666"
+      Viola: "#C49AFF"
+      Azzurro: "#80BFFF"
+
+  tintPalette:
+    label: Colori variabili viraggio foto (5 colori palette)
+    type: checkboxes
+    columns: 5
+    default:
+      - "#FFF176"
+      - "#83E6A0"
+      - "#FF6666"
+      - "#C49AFF"
+      - "#80BFFF"
+    when:
+      tintColorMode: variable
+    options:
+      "#FFF176": Giallo (#FFF176)
+      "#83E6A0": Verde (#83E6A0)
+      "#FF6666": Rosso (#FF6666)
+      "#C49AFF": Viola (#C49AFF)
+      "#80BFFF": Azzurro (#80BFFF)
+
+  # 3. Override Pallini 10x10
+  dotLine:
+    type: line
+
+  dotHeadline:
+    label: 3. Impostazioni pallini slider 10×10 (override locale)
+    type: headline
+    numbered: false
+
+  dotColorMode:
+    label: Modalità colore pallino attivo
+    type: select
+    default: inherit
+    empty: false
+    width: 1/2
+    options:
+      inherit: Eredita da Site → Impostazioni
+      fixed: Colore fisso
+      variable: Variabile (palette)
+    help: Solo il pallino selezionato cambia colore; i non attivi restano sempre #D9D9D9.
+
+  dotColor:
+    label: Colore pallino attivo (palette)
+    type: color
+    width: 1/2
+    when:
+      dotColorMode: fixed
+    options:
+      Giallo: "#FFF176"
+      Verde: "#83E6A0"
+      Rosso: "#FF6666"
+      Viola: "#C49AFF"
+      Azzurro: "#80BFFF"
+
+  dotPalette:
+    label: Colori variabili pallino attivo (5 colori palette)
+    type: checkboxes
+    columns: 5
+    default:
+      - "#FFF176"
+      - "#83E6A0"
+      - "#FF6666"
+      - "#C49AFF"
+      - "#80BFFF"
+    when:
+      dotColorMode: variable
+    options:
+      "#FFF176": Giallo (#FFF176)
+      "#83E6A0": Verde (#83E6A0)
+      "#FF6666": Rosso (#FF6666)
+      "#C49AFF": Viola (#C49AFF)
+      "#80BFFF": Azzurro (#80BFFF)
