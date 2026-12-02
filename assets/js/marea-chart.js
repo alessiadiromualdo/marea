@@ -1,5 +1,6 @@
 (() => {
   const chart = document.querySelector('[data-marea-chart]');
+  const intro = document.querySelector('.block-intro');
   const dots = Array.from(document.querySelectorAll('.block-intro__dot'));
 
   if (!chart || dots.length === 0) {
@@ -18,7 +19,6 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   // Coordinate normalizzate ipotetiche (x da sinistra a destra, y dall'alto 0 al basso 1)
-  // Disegnano un andamento parametrico "a marea" con i 10 pallini del primo blocco
   const PRESET_POINTS = [
     [0.05, 0.74],
     [0.15, 0.40],
@@ -34,9 +34,11 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let isFormed = false;
-  let hasTriggeredOnce = false;
+  let isLockedByClick = false;
+  let isHoveringIntro = false;
+  let isHoveringChart = false;
   let curveTimer = null;
-  let autoTimer = null;
+  let returnTimer = null;
 
   function createSvgEl(tag, attrs) {
     const el = document.createElementNS(SVG_NS, tag);
@@ -104,11 +106,9 @@
       height: Math.max(10, h - padTop - padBottom),
       axisLeft: 1,
       axisBottom: h - 1,
-      widthTotal: w,
-      heightTotal: h,
     };
 
-    // Griglia orizzontale e tacche minimali
+    // Griglia orizzontale tratteggiata
     gridGroup.innerHTML = '';
     const hLines = 4;
     for (let i = 0; i < hLines; i++) {
@@ -147,7 +147,7 @@
 
     const points = dots.map((_, i) => getPointCoords(i, dots.length, plot));
 
-    // Tacche verticali leggere sull'asse X in corrispondenza dei punti
+    // Tacche verticali leggere sull'asse X
     points.forEach((pt) => {
       axesGroup.appendChild(
         createSvgEl('line', {
@@ -182,7 +182,6 @@
       dot.style.transform = 'translate3d(0px, 0px, 0px)';
     });
 
-    // Forza reflow sincrono una sola volta per tutte le misure
     void chart.offsetWidth;
 
     const centers = dots.map((dot) => {
@@ -202,6 +201,7 @@
   }
 
   function moveDotsToChart({ animate = true } = {}) {
+    clearTimeout(returnTimer);
     const layout = computeLayout();
     if (!layout) return;
 
@@ -223,8 +223,8 @@
         dot.style.transition = 'none';
         dot.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px)`;
       } else {
-        const delay = i * 65;
-        dot.style.transition = `transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        const delay = i * 55;
+        dot.style.transition = `transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
         dot.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px)`;
       }
     });
@@ -236,14 +236,15 @@
     } else {
       curveTimer = setTimeout(() => {
         chart.classList.add('is-formed');
-        curvePath.style.transition = 'stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1)';
+        curvePath.style.transition = 'stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
         curvePath.style.strokeDashoffset = '0';
-      }, 480);
+      }, 420);
     }
   }
 
   function returnDotsToText({ animate = true } = {}) {
     clearTimeout(curveTimer);
+    clearTimeout(returnTimer);
     isFormed = false;
     chart.classList.remove('is-formed');
 
@@ -257,11 +258,23 @@
         dot.style.transition = 'none';
         dot.style.transform = '';
       } else {
-        const delay = (dots.length - 1 - i) * 45;
+        const delay = (dots.length - 1 - i) * 40;
         dot.style.transition = `transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
         dot.style.transform = '';
       }
     });
+  }
+
+  function scheduleReturnIfIdle() {
+    if (isLockedByClick || isHoveringIntro || isHoveringChart) {
+      return;
+    }
+    clearTimeout(returnTimer);
+    returnTimer = setTimeout(() => {
+      if (!isLockedByClick && !isHoveringIntro && !isHoveringChart && isFormed) {
+        returnDotsToText({ animate: true });
+      }
+    }, 420);
   }
 
   function syncLayout() {
@@ -272,13 +285,51 @@
     }
   }
 
-  // Click / tastiera sul grafico per rivedere la migrazione dei pallini
+  // Passando sopra a uno qualsiasi dei pallini, tutti e 10 migrano a creare il grafico
+  dots.forEach((dot) => {
+    dot.addEventListener('pointerenter', () => {
+      clearTimeout(returnTimer);
+      if (!isFormed) {
+        moveDotsToChart({ animate: true });
+      }
+    });
+  });
+
+  // Mantieni il grafico visibile mentre il cursore resta sull'area del testo introduttivo o scende sul grafico
+  if (intro) {
+    intro.addEventListener('pointerenter', () => {
+      isHoveringIntro = true;
+      clearTimeout(returnTimer);
+    });
+    intro.addEventListener('pointerleave', () => {
+      isHoveringIntro = false;
+      scheduleReturnIfIdle();
+    });
+  }
+
+  chart.addEventListener('pointerenter', () => {
+    isHoveringChart = true;
+    clearTimeout(returnTimer);
+    if (!isFormed) {
+      moveDotsToChart({ animate: true });
+    }
+  });
+
+  chart.addEventListener('pointerleave', () => {
+    isHoveringChart = false;
+    scheduleReturnIfIdle();
+  });
+
+  // Click / tastiera (utile anche su touch): fissa o rilascia lo stato del grafico
   function handleToggle() {
-    clearTimeout(autoTimer);
-    if (isFormed) {
+    if (isFormed && isLockedByClick) {
+      isLockedByClick = false;
       returnDotsToText({ animate: true });
     } else {
-      moveDotsToChart({ animate: true });
+      isLockedByClick = true;
+      if (!isFormed) {
+        moveDotsToChart({ animate: true });
+      }
     }
   }
 
@@ -290,7 +341,7 @@
     }
   });
 
-  // Inizializza SVG subito e aggiorna quando i font variabili sono caricati o su resize
+  // Inizializza il grafico vuoto (i pallini restano in movimento sul primo blocco finché non ci si passa sopra)
   computeLayout();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(syncLayout);
@@ -305,35 +356,5 @@
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(() => syncLayout());
     ro.observe(chart);
-  }
-
-  // Attiva la migrazione dei pallini quando il grafico entra nella viewport
-  const triggerAnimation = () => {
-    if (hasTriggeredOnce) return;
-    hasTriggeredOnce = true;
-
-    if (reducedMotion) {
-      moveDotsToChart({ animate: false });
-      return;
-    }
-
-    autoTimer = setTimeout(() => {
-      moveDotsToChart({ animate: true });
-    }, 950);
-  };
-
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          io.disconnect();
-          triggerAnimation();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    io.observe(chart);
-  } else {
-    triggerAnimation();
   }
 })();

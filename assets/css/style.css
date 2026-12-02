@@ -447,11 +447,89 @@ b {
   position: absolute;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
   border: none;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   z-index: 20;
   will-change: transform;
+}
+
+/* Area sensibile leggermente più comoda per facilitare l'hover sui pallini in movimento */
+.block-intro__dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.block-intro__dot-core {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: transform 0.35s ease;
+}
+
+.block-intro__dot--drift1 .block-intro__dot-core {
+  animation: mareaDotDrift1 var(--drift-duration, 3.4s) ease-in-out var(--drift-delay, 0s) infinite;
+}
+
+.block-intro__dot--drift2 .block-intro__dot-core {
+  animation: mareaDotDrift2 var(--drift-duration, 3.8s) ease-in-out var(--drift-delay, 0s) infinite;
+}
+
+.block-intro__dot--drift3 .block-intro__dot-core {
+  animation: mareaDotDrift3 var(--drift-duration, 3.2s) ease-in-out var(--drift-delay, 0s) infinite;
+}
+
+.block-intro__dot.is-in-chart .block-intro__dot-core {
+  animation: none;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes mareaDotDrift1 {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  25% {
+    transform: translate3d(4px, -3px, 0px);
+  }
+  50% {
+    transform: translate3d(-2px, -5px, 0px);
+  }
+  75% {
+    transform: translate3d(-4px, -1px, 0px);
+  }
+}
+
+@keyframes mareaDotDrift2 {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  30% {
+    transform: translate3d(-4px, -4px, 0px);
+  }
+  65% {
+    transform: translate3d(4px, -2px, 0px);
+  }
+}
+
+@keyframes mareaDotDrift3 {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  35% {
+    transform: translate3d(3px, -5px, 0px);
+  }
+  70% {
+    transform: translate3d(-3px, -2px, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-intro__dot-core {
+    animation: none !important;
+  }
 }
 
 /* Badge aderente subito sopra lettere basse (x-height: a, e, o, n, r, ...) */
@@ -479,23 +557,23 @@ b {
   transform: translateY(1px);
 }
 
-.block-intro__dot--yellow {
+.block-intro__dot--yellow .block-intro__dot-core {
   background-color: var(--color-accent-yellow);
 }
 
-.block-intro__dot--green {
+.block-intro__dot--green .block-intro__dot-core {
   background-color: var(--color-accent-green);
 }
 
-.block-intro__dot--red {
+.block-intro__dot--red .block-intro__dot-core {
   background-color: var(--color-accent-red);
 }
 
-.block-intro__dot--purple {
+.block-intro__dot--purple .block-intro__dot-core {
   background-color: var(--color-accent-purple);
 }
 
-.block-intro__dot--blue {
+.block-intro__dot--blue .block-intro__dot-core {
   background-color: var(--color-accent-blue);
 }
 
