@@ -337,33 +337,14 @@ b {
   height: 80px;
 }
 
-/* Blocco Intro Marea (solo Home) — sinistra, 48px Bold, 40px sotto header, pallini 22x22 irregolari sopra e sotto il testo */
+/* Blocco Intro Marea (solo Home) — sinistra, 48px Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
 }
 
 .block-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
   text-align: left;
-}
-
-.block-intro__band {
-  position: relative;
-  width: 100%;
-  height: 22px;
-}
-
-.block-intro__dot {
-  position: absolute;
-  top: 0;
-  left: clamp(0px, var(--x, 0%), calc(100% - 22px));
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: none;
-  pointer-events: none;
+  padding-top: 12px;
 }
 
 .block-intro__text {
@@ -371,9 +352,48 @@ b {
   font-size: 48px;
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
-  line-height: 1.12;
+  line-height: 1.54;
   color: var(--color-ink);
   margin: 0;
+}
+
+.block-intro__anchor {
+  position: relative;
+  display: inline;
+}
+
+.block-intro__dot {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  pointer-events: none;
+}
+
+/* Badge aderente subito sopra lettere basse (x-height: a, e, o, n, r, ...) */
+.block-intro__dot--short {
+  bottom: 0.65em;
+}
+
+/* Badge subito sopra lettere alte / maiuscole (M, b, d, f, i, l, t, ...) */
+.block-intro__dot--tall {
+  bottom: 0.80em;
+}
+
+/* Leggera irregolarità orizzontale e verticale, spostati lievemente a destra della lettera/parola */
+.block-intro__dot--v1 {
+  right: -0.18em;
+}
+
+.block-intro__dot--v2 {
+  right: -0.28em;
+  transform: translateY(-2px);
+}
+
+.block-intro__dot--v3 {
+  right: -0.12em;
+  transform: translateY(1px);
 }
 
 .block-intro__dot--yellow {
@@ -406,18 +426,13 @@ b {
     display: none;
   }
 
-  .block-intro__band {
-    height: 16px;
+  .block-intro__text {
+    font-size: 30px;
+    line-height: 1.65;
   }
 
   .block-intro__dot {
-    width: 16px;
-    height: 16px;
-    left: clamp(0px, var(--x, 0%), calc(100% - 16px));
-  }
-
-  .block-intro__text {
-    font-size: 30px;
-    line-height: 1.15;
+    width: 15px;
+    height: 15px;
   }
 }
