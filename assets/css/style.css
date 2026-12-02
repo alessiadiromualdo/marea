@@ -253,6 +253,48 @@ b {
   text-align: right;
 }
 
+/* Titoli di sezione (40px Bold con bullet circolare decorativo 40x40 #D9D9D9) */
+.layout-row:has(.block-heading--section) {
+  margin-top: 56px;
+}
+
+.block-heading--section {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--grid-gutter);
+  font-family: var(--font-text);
+  font-size: 40px;
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
+  line-height: 44px;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.block-heading--section.align-center {
+  justify-content: center;
+}
+
+.block-heading--section.align-right {
+  justify-content: flex-end;
+}
+
+.block-heading__bullet {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  margin-top: 2px; /* Allineato verticalmente al centro della prima riga (44px) */
+  border-radius: 50%;
+  background-color: var(--color-header-active); /* #D9D9D9 */
+  flex-shrink: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.block-heading__label {
+  min-width: 0;
+}
+
 .block-text {
   font-family: var(--font-text);
   font-size: 18px;
@@ -599,6 +641,18 @@ b {
   .block-intro__text {
     font-size: 30px;
     line-height: 1.65;
+  }
+
+  .block-heading--section {
+    font-size: 28px;
+    line-height: 32px;
+    gap: 14px;
+  }
+
+  .block-heading__bullet {
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
   }
 
   .block-intro__dot {

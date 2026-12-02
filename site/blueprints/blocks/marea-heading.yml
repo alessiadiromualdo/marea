@@ -7,10 +7,11 @@ fields:
   level:
     label: Tipologia
     type: select
-    default: h1
+    default: section
     empty: false
     width: 1/2
     options:
+      section: Titolo di sezione (40px con pallino #D9D9D9)
       h1: Titolo principale (Parabole Display)
       h2: Sottotitolo H2 (Parabole Text)
       h3: Sottotitolo H3 (Parabole Text)
