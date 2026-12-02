@@ -253,7 +253,7 @@ b {
   text-align: right;
 }
 
-/* Titoli di sezione (40px Bold con bullet circolare decorativo 40x40 #D9D9D9) */
+/* Titoli di sezione (36px Parabole Display Bold con bullet circolare decorativo 40x40 #D9D9D9) */
 .layout-row:has(.block-heading--section) {
   margin-top: 56px;
 }
@@ -263,10 +263,10 @@ b {
   align-items: flex-start;
   gap: var(--grid-gutter);
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: 36px;
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
-  line-height: 44px;
+  line-height: 40px;
   color: var(--color-ink);
   margin: 0;
 }
@@ -283,7 +283,7 @@ b {
   display: inline-block;
   width: 40px;
   height: 40px;
-  margin-top: 2px; /* Allineato verticalmente al centro della prima riga (44px) */
+  margin-top: 0; /* Allineato verticalmente al centro della prima riga (40px) */
   border-radius: 50%;
   background-color: var(--color-header-active); /* #D9D9D9 */
   flex-shrink: 0;
