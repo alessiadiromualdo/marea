@@ -1,0 +1,19 @@
+name: Intro Marea (con pallini)
+icon: text
+wysiwyg: true
+preview: fields
+
+fields:
+  text:
+    label: Testo introduttivo
+    type: textarea
+    buttons: false
+    placeholder: Scrivi il testo introduttivo di Marea...
+  align:
+    label: Allineamento testo e pallini
+    type: toggles
+    default: left
+    reset: false
+    options:
+      left: Sinistra
+      right: Destra

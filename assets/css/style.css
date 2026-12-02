@@ -327,9 +327,82 @@ b {
   height: 80px;
 }
 
+/* Blocco Intro Marea (solo Home) — corpo 48px Bold, 40px sotto header, pallini 22x22 */
+.layout-row:first-child .block-intro {
+  margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
+}
+
+.block-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.block-intro--align-left {
+  text-align: left;
+}
+
+.block-intro--align-right {
+  text-align: right;
+}
+
+.block-intro__dots {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.block-intro--align-right .block-intro__dots {
+  justify-content: flex-end;
+}
+
+.block-intro__dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.block-intro__dot--yellow {
+  background-color: var(--color-accent-yellow);
+}
+
+.block-intro__dot--green {
+  background-color: var(--color-accent-green);
+}
+
+.block-intro__dot--red {
+  background-color: var(--color-accent-red);
+}
+
+.block-intro__dot--purple {
+  background-color: var(--color-accent-purple);
+}
+
+.block-intro__dot--blue {
+  background-color: var(--color-accent-blue);
+}
+
+.block-intro__text {
+  font-family: var(--font-text);
+  font-size: 48px;
+  font-weight: var(--weight-parabole-bold);
+  line-height: 1.12;
+  color: var(--color-ink);
+  margin: 0;
+}
+
 /* Responsive mobile */
 @media (max-width: 720px) {
   .layout-column {
     grid-column: 1 / -1;
+  }
+
+  .layout-column:has(.layout-blocks:empty) {
+    display: none;
+  }
+
+  .block-intro__text {
+    font-size: 32px;
   }
 }
