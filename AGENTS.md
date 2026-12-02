@@ -9,5 +9,7 @@
   4. Esegui il push su GitHub (`git push origin main`).
 - Segnala brevemente all'utente l'hash e il messaggio del commit appena pushato.
 
-## Tipografia blocchi di testo (sempre attivo)
-- Tutti i blocchi di testo del sito (`.block-text` e qualsiasi futuro blocco testo) mantengono di default `Parabole Text` Regular (`font-variation-settings: "wght" 64`), corpo `18px` e **interlinea fissa di `20px`** (`line-height: 20px`), salvo indicazioni diverse esplicite.
+## Tipografia e font del sito (sempre attivo)
+- **Titoli (principali e di sezione):** usare **sempre `Parabole Display`** (`var(--font-display)`, `assets/fonts/parabole-variabledisplay.ttf`). Ogni volta che l'utente chiede un "titolo", va usato questo font.
+- **Testi e sottotitoli:** usare `Parabole Text` (`var(--font-text)`, `assets/fonts/parabole-variabletext.ttf`). Tutti i blocchi di testo del sito (`.block-text` e qualsiasi futuro blocco testo) mantengono di default `Parabole Text` Regular (`font-variation-settings: "wght" 64`), corpo `18px` e **interlinea fissa di `20px`** (`line-height: 20px`), salvo indicazioni diverse esplicite.
+- **Storia narrativa parametrizzata:** usare esclusivamente `ABC Gramercy` (`var(--font-story)`).

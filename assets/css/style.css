@@ -262,7 +262,7 @@ b {
   display: flex;
   align-items: flex-start;
   gap: var(--grid-gutter);
-  font-family: var(--font-text);
+  font-family: var(--font-display);
   font-size: 40px;
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
