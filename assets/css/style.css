@@ -342,6 +342,11 @@ b {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
 }
 
+/* Distanza di 58px tra il primo blocco introduttivo e la riga successiva */
+.layout-row:has(.block-intro) + .layout-row {
+  margin-top: 38px; /* 20px di gap .page-layouts + 38px = 58px esatti */
+}
+
 .block-intro {
   text-align: left;
   padding-top: 12px;
