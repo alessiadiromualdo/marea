@@ -393,6 +393,145 @@ b {
   height: 80px;
 }
 
+/* ==========================================================================
+   Blocco Custom Slider Foto con Didascalia (15px) e Pallini 20x20
+   ========================================================================== */
+
+/* Distanza di 80px rispetto all'ultimo blocco di testo (20px gap + 60px margin-top) */
+.layout-row:has(.block-slider) {
+  margin-top: 60px;
+}
+
+.block-slider {
+  width: 100%;
+}
+
+/* Didascalia foto: allineata a sinistra col primo blocco, corpo 15px, interlinea 20px, colore variabile */
+.block-slider__caption-wrap {
+  width: 100%;
+}
+
+.block-slider__caption {
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 400;
+  font-variation-settings: "wght" var(--weight-parabole-regular);
+  line-height: 20px;
+  color: var(--color-ink);
+  text-align: left;
+  white-space: pre-line;
+  margin: 0;
+  transition: color 0.25s ease;
+}
+
+/* Distanza di 20px tra didascalia e slider foto */
+.block-slider__viewport {
+  margin-top: 20px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.block-slider__track {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.block-slider__slide {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.block-slider__trigger {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.block-slider__trigger:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.block-slider__frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Tutte le foto sono in bianco e nero e non superano i 553px di altezza; larghezza proporzionale alla foto */
+.block-slider__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: 553px;
+  max-width: calc(100vw - (var(--grid-margin) * 2));
+  filter: grayscale(100%) contrast(1.06);
+  user-select: none;
+}
+
+/* Viraggio colore tramite codice: attivo SOLO sulla foto in primo piano (.is-active) */
+.block-slider__tint {
+  position: absolute;
+  inset: 0;
+  background-color: var(--slide-tint-color, var(--color-accent-blue));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.block-slider__slide.is-active .block-slider__tint {
+  opacity: var(--slider-tint-opacity, 1);
+}
+
+.block-slider--tint-multiply .block-slider__tint {
+  mix-blend-mode: multiply;
+}
+
+.block-slider--tint-color .block-slider__tint {
+  mix-blend-mode: color;
+}
+
+.block-slider--tint-screen .block-slider__tint {
+  mix-blend-mode: screen;
+}
+
+.block-slider--tint-overlay .block-slider__tint {
+  mix-blend-mode: overlay;
+}
+
+.block-slider--tint-none .block-slider__tint {
+  opacity: 0 !important;
+}
+
+/* Riga di pallini 20x20 sotto lo slider, allineata a sinistra rispettando i margini */
+.block-slider__dots {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.block-slider__dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--color-header-active); /* #D9D9D9 */
+  flex-shrink: 0;
+  transition: background-color 0.25s ease;
+}
+
+.block-slider__dot.is-active {
+  background-color: var(--dot-active-color, var(--color-ink));
+}
+
 /* Blocco Intro Marea (solo Home) — sinistra, 40px fluido Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */

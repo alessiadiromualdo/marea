@@ -26,6 +26,7 @@ tabs:
         fieldsets:
           - marea-intro
           - marea-chart
+          - marea-slider
           - marea-heading
           - marea-text
           - marea-image

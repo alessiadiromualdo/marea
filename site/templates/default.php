@@ -15,6 +15,6 @@
     <?php snippet('layout', ['field' => $page->layout()]) ?>
   </main>
 
-  <?= js('assets/js/marea-chart.js', ['defer' => true]) ?>
+  <?= js(['assets/js/marea-chart.js', 'assets/js/marea-slider.js'], ['defer' => true]) ?>
 </body>
 </html>

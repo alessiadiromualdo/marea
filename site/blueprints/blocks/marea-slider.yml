@@ -1,0 +1,101 @@
+name: Slider Foto con Didascalia
+icon: images
+wysiwyg: true
+preview: fields
+
+fields:
+  slides:
+    label: Foto, didascalie e pallini (numero variabile)
+    type: structure
+    empty: Nessuna foto inserita (verranno mostrate 4 anteprime segnaposto finché non aggiungi le tue foto)
+    help: Aggiungi, rimuovi o riordina le slide. Il numero di foto, didascalie e pallini 20×20 sotto lo slider si aggiorna automaticamente.
+    fields:
+      image:
+        label: Foto
+        type: filepicker
+        multiple: false
+        uploads: image
+        layout: cards
+        help: La foto viene mostrata in bianco e nero (max 553px di altezza); quando è in primo piano applica il viraggio colore.
+      caption:
+        label: Didascalia
+        type: textarea
+        buttons: false
+        placeholder: Scrivi la didascalia per questa foto...
+      captionColor:
+        label: Colore didascalia (opzionale)
+        type: color
+        width: 1/2
+        options:
+          Nero Marea: "#1A1D20"
+          Giallo: "#FFF176"
+          Verde: "#83E6A0"
+          Rosso: "#FF6666"
+          Viola: "#C49AFF"
+          Azzurro: "#80BFFF"
+        help: Lascia vuoto per usare il colore dello slider o delle Impostazioni sito.
+      tintColor:
+        label: Colore viraggio per questa foto (opzionale)
+        type: color
+        width: 1/2
+        options:
+          Giallo: "#FFF176"
+          Verde: "#83E6A0"
+          Rosso: "#FF6666"
+          Viola: "#C49AFF"
+          Azzurro: "#80BFFF"
+        help: Lascia vuoto per usare il colore di viraggio dello slider o delle Impostazioni sito.
+
+  styleHeadline:
+    label: Controlli viraggio e colore didascalia (sovrascrivono Impostazioni sito)
+    type: headline
+    numbered: false
+
+  captionColor:
+    label: Colore didascalie di questo slider
+    type: color
+    width: 1/2
+    options:
+      Nero Marea: "#1A1D20"
+      Giallo: "#FFF176"
+      Verde: "#83E6A0"
+      Rosso: "#FF6666"
+      Viola: "#C49AFF"
+      Azzurro: "#80BFFF"
+    help: Lascia vuoto per ereditare da Site → Impostazioni.
+
+  tintMode:
+    label: Tipo di viraggio foto in primo piano
+    type: select
+    default: inherit
+    empty: false
+    width: 1/2
+    options:
+      inherit: Eredita da Site → Impostazioni
+      multiply: Duotono morbido (Multiply)
+      color: Viraggio cromatico puro (Color)
+      screen: Viraggio luminoso (Screen)
+      overlay: Contrasto editoriale (Overlay)
+      none: Nessun viraggio (solo Bianco e Nero)
+
+  tintColor:
+    label: Colore del viraggio
+    type: color
+    width: 1/2
+    options:
+      Giallo: "#FFF176"
+      Verde: "#83E6A0"
+      Rosso: "#FF6666"
+      Viola: "#C49AFF"
+      Azzurro: "#80BFFF"
+    help: Lascia vuoto per ereditare da Site → Impostazioni.
+
+  tintIntensity:
+    label: Intensità viraggio (%)
+    type: number
+    min: 0
+    max: 100
+    step: 5
+    after: "%"
+    placeholder: Eredita da Site → Impostazioni
+    width: 1/2
