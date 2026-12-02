@@ -253,7 +253,7 @@ b {
   font-size: 18px;
   font-weight: 400;
   font-variation-settings: "wght" var(--weight-parabole-regular);
-  line-height: 1.45;
+  line-height: 20px;
 }
 
 .block-text a {
