@@ -253,7 +253,7 @@ b {
   text-align: right;
 }
 
-/* Titoli di sezione (36px Parabole Display Bold con bullet circolare decorativo 40x40 #D9D9D9) */
+/* Titoli di sezione (36px Parabole Display Bold con bullet circolare decorativo 36x36 #D9D9D9) */
 .layout-row:has(.block-heading--section) {
   margin-top: 56px;
 }
@@ -281,9 +281,9 @@ b {
 
 .block-heading__bullet {
   display: inline-block;
-  width: 40px;
-  height: 40px;
-  margin-top: 0; /* Allineato verticalmente al centro della prima riga (40px) */
+  width: 36px;
+  height: 36px;
+  margin-top: 2px; /* Allineato verticalmente al centro della prima riga (40px) */
   border-radius: 50%;
   background-color: var(--color-header-active); /* #D9D9D9 */
   flex-shrink: 0;
