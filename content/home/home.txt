@@ -2,7 +2,7 @@ Title: Marea
 
 ----
 
-Layout: [{"attrs":[],"columns":[{"blocks":[{"content":{"text":"Marea[blue] esplora il concet[purple]to di nar[green]razione parametrica[yellow] tradu[red]cendo la partecipazione[blue] col[green]lettiva in vari[purple]abili capaci di mo[yellow]dificare un racconto[red]."},"id":"marea-intro-block-1","isHidden":false,"type":"marea-intro"}],"id":"marea-intro-col-full","width":"1/1"}],"id":"marea-intro-row-1"}]
+Layout: [{"attrs":[],"columns":[{"blocks":[{"content":{"text":"Marea[yellow] esplora il concet[blue]to di nar[red]razione parametrica[green] tradu[purple]cendo la partecipazione[red] col[yellow]lettiva in vari[purple]abili capaci di mo[blue]dificare un racconto[green]."},"id":"marea-intro-block-1","isHidden":false,"type":"marea-intro"}],"id":"marea-intro-col-full","width":"1/1"}],"id":"marea-intro-row-1"}]
 
 ----
 
