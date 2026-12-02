@@ -55,8 +55,11 @@ tabs:
           cover: false
         help: Logo che comparirà nella pagina di lettura della storia (SVG, PNG, WebP o JPG).
 
-      sliderSettingsHeadline:
-        label: Slider foto e didascalie (impostazioni predefinite)
+      captionDivider:
+        type: line
+
+      captionSettingsHeadline:
+        label: Impostazioni didascalie (Colore)
         type: headline
         numbered: false
 
@@ -72,42 +75,61 @@ tabs:
           Rosso: "#FF6666"
           Viola: "#C49AFF"
           Azzurro: "#80BFFF"
-        help: Colore predefinito della didascalia sopra lo slider foto (sovrascrivibile su ogni singolo slider o foto).
+        help: Controllo indipendente per il colore del testo delle didascalie sopra lo slider.
+
+      captionOpacity:
+        label: Intensità colore didascalie
+        type: range
+        min: 10
+        max: 100
+        step: 5
+        default: 100
+        after: "%"
+        width: 1/2
+        help: Opacità del testo della didascalia (100% = pieno).
+
+      photoTintDivider:
+        type: line
+
+      photoTintHeadline:
+        label: Impostazioni foto (Viraggio tramite codice)
+        type: headline
+        numbered: false
 
       sliderTintMode:
         label: Tipo di viraggio foto in primo piano
         type: select
         default: multiply
         empty: false
-        width: 1/2
+        width: 1/3
         options:
           multiply: Duotono morbido (Multiply)
           color: Viraggio cromatico puro (Color)
           screen: Viraggio luminoso (Screen)
           overlay: Contrasto editoriale (Overlay)
           none: Nessun viraggio (solo Bianco e Nero)
-        help: Le foto sono sempre in bianco e nero; solo la foto in primo piano applica questo viraggio tramite codice CSS.
+        help: Le foto restano in bianco e nero; solo quella in primo piano vira di colore via CSS.
 
       sliderTintColor:
         label: Colore del viraggio foto
         type: color
         default: "#80BFFF"
-        width: 1/2
+        width: 1/3
         options:
           Giallo: "#FFF176"
           Verde: "#83E6A0"
           Rosso: "#FF6666"
           Viola: "#C49AFF"
           Azzurro: "#80BFFF"
-        help: Colore applicato tramite codice alla foto in primo piano e al pallino attivo sotto lo slider.
+        help: Colore applicato tramite codice alla foto in primo piano e al pallino attivo.
 
       sliderTintIntensity:
-        label: Intensità del viraggio
+        label: Intensità del viraggio foto
         type: range
         min: 0
         max: 100
         step: 5
         default: 100
         after: "%"
-        width: 1/2
-        help: Regola l'intensità del viraggio colore (0% = bianco e nero, 100% = viraggio pieno).
+        width: 1/3
+        help: Regola l'intensità del viraggio colore (0% = B&N, 100% = pieno).

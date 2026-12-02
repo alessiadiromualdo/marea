@@ -1,14 +1,20 @@
 <?php
-// Impostazioni globali da Site -> Impostazioni
-$siteCaptionColor  = $site->captionColor()->or('#1A1D20')->value();
-$siteTintMode      = $site->sliderTintMode()->or('multiply')->value();
-$siteTintColor     = $site->sliderTintColor()->or('#80BFFF')->value();
-$siteTintIntensity = $site->sliderTintIntensity()->isNotEmpty()
+// Impostazioni globali da Site -> Impostazioni (sezioni separate per didascalie e viraggio foto)
+$siteCaptionColor   = $site->captionColor()->or('#1A1D20')->value();
+$siteCaptionOpacity = $site->captionOpacity()->isNotEmpty()
+  ? (float)$site->captionOpacity()->value()
+  : 100.0;
+$siteTintMode       = $site->sliderTintMode()->or('multiply')->value();
+$siteTintColor      = $site->sliderTintColor()->or('#80BFFF')->value();
+$siteTintIntensity  = $site->sliderTintIntensity()->isNotEmpty()
   ? (float)$site->sliderTintIntensity()->value()
   : 100.0;
 
 // Eventuali override locali sul blocco slider
 $defaultCaptionColor = $block->captionColor()->or($siteCaptionColor)->value();
+$captionOpacityVal   = $block->captionOpacity()->isNotEmpty()
+  ? (float)$block->captionOpacity()->value()
+  : $siteCaptionOpacity;
 $rawTintMode         = $block->tintMode()->or('inherit')->value();
 $tintMode            = $rawTintMode === 'inherit' ? $siteTintMode : $rawTintMode;
 $defaultTintColor    = $block->tintColor()->or($siteTintColor)->value();
@@ -16,7 +22,8 @@ $tintIntensity       = $block->tintIntensity()->isNotEmpty()
   ? (float)$block->tintIntensity()->value()
   : $siteTintIntensity;
 
-$tintOpacity = max(0, min(1, $tintIntensity / 100));
+$captionOpacity = max(0.1, min(1, $captionOpacityVal / 100));
+$tintOpacity    = max(0, min(1, $tintIntensity / 100));
 
 $slidesStructure = $block->slides()->toStructure();
 $items = [];
@@ -93,7 +100,7 @@ $first = $items[0];
   class="block-slider block-slider--tint-<?= esc($tintMode) ?>"
   data-marea-slider
   data-tint-mode="<?= esc($tintMode) ?>"
-  style="--slider-tint-opacity: <?= esc((string)$tintOpacity) ?>;"
+  style="--slider-tint-opacity: <?= esc((string)$tintOpacity) ?>; --slider-caption-opacity: <?= esc((string)$captionOpacity) ?>;"
 >
   <div class="block-slider__caption-wrap">
     <p

@@ -418,10 +418,11 @@ b {
   font-variation-settings: "wght" var(--weight-parabole-regular);
   line-height: 20px;
   color: var(--color-ink);
+  opacity: var(--slider-caption-opacity, 1);
   text-align: left;
   white-space: pre-line;
   margin: 0;
-  transition: color 0.25s ease;
+  transition: color 0.25s ease, opacity 0.25s ease;
 }
 
 /* Distanza di 20px tra didascalia e slider foto */
@@ -510,18 +511,18 @@ b {
   opacity: 0 !important;
 }
 
-/* Riga di pallini 20x20 sotto lo slider, allineata a sinistra rispettando i margini */
+/* Riga di pallini 10x10 sotto lo slider, allineata a sinistra rispettando i margini */
 .block-slider__dots {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
   margin-top: 20px;
 }
 
 .block-slider__dot {
-  width: 20px;
-  height: 20px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background-color: var(--color-header-active); /* #D9D9D9 */
   flex-shrink: 0;
