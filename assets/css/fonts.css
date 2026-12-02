@@ -2,20 +2,20 @@
    Marea — Font Face Declarations & Typography Tokens
    ========================================================================== */
 
-/* Parabole Variable Display — Titoli principali (wght: 64 Regular, 90 Medium, 116 Bold) */
+/* Parabole Variable Display — Titoli principali (asse wght reale: 64 Regular, 90 Medium, 116 Bold) */
 @font-face {
   font-family: 'Parabole Display';
   src: url('../fonts/parabole-variabledisplay.ttf') format('truetype');
-  font-weight: 64 116;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 
-/* Parabole Variable Text — Testi e sottotitoli (wght: 64 Regular, 90 Medium, 116 Bold) */
+/* Parabole Variable Text — Testi e sottotitoli (asse wght reale: 64 Regular, 90 Medium, 116 Bold) */
 @font-face {
   font-family: 'Parabole Text';
   src: url('../fonts/parabole-variabletext.ttf') format('truetype');
-  font-weight: 64 116;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -43,7 +43,7 @@
   --font-text: 'Parabole Text', sans-serif;
   --font-story: 'ABC Gramercy', Georgia, serif;
 
-  /* Pesi reali dell'asse wght di Parabole */
+  /* Pesi reali dell'asse wght di Parabole (da usare con font-variation-settings) */
   --weight-parabole-regular: 64;
   --weight-parabole-medium: 90;
   --weight-parabole-bold: 116;

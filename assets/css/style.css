@@ -47,7 +47,9 @@ body {
 body {
   font-family: var(--font-text);
   font-size: var(--font-size-base);
-  font-weight: var(--weight-parabole-bold);
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
+  font-synthesis: none;
   line-height: 1.35;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -74,7 +76,8 @@ h1,
 .block-heading--h1 {
   font-family: var(--font-display);
   font-size: var(--font-size-base);
-  font-weight: var(--weight-parabole-bold);
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
   margin: 0;
 }
 
@@ -88,7 +91,8 @@ h6,
 .block-heading--h3 {
   font-family: var(--font-text);
   font-size: var(--font-size-base);
-  font-weight: var(--weight-parabole-bold);
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
   margin: 0;
 }
 
@@ -102,7 +106,8 @@ p:last-child {
 
 strong,
 b {
-  font-weight: var(--weight-parabole-bold);
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
 }
 
 /* Storia narrativa parametrizzata — usa esclusivamente ABC Gramercy */
@@ -110,6 +115,7 @@ b {
 .narrative-story {
   font-family: var(--font-story);
   font-weight: 700;
+  font-variation-settings: normal;
   font-optical-sizing: auto;
 }
 
@@ -168,7 +174,8 @@ b {
   background-color: var(--color-white);
   color: var(--color-ink);
   font-size: var(--font-size-base);
-  font-weight: var(--weight-parabole-bold);
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
   text-align: center;
   transition: background-color 0.15s ease;
 }
@@ -292,7 +299,8 @@ b {
   margin-top: 8px;
   font-family: var(--font-text);
   font-size: var(--font-size-base);
-  font-weight: var(--weight-parabole-bold);
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
 }
 
 .marea-button {
@@ -305,7 +313,8 @@ b {
   border: 1px solid var(--color-ink);
   font-family: var(--font-text);
   font-size: var(--font-size-base);
-  font-weight: var(--weight-parabole-bold);
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
   transition: background-color 0.15s ease;
 }
 
@@ -327,40 +336,40 @@ b {
   height: 80px;
 }
 
-/* Blocco Intro Marea (solo Home) — corpo 48px Bold, 40px sotto header, pallini 22x22 */
+/* Blocco Intro Marea (solo Home) — sinistra, 48px Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
 }
 
 .block-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.block-intro--align-left {
   text-align: left;
+  padding-top: 10px;
 }
 
-.block-intro--align-right {
-  text-align: right;
+.block-intro__text {
+  font-family: var(--font-text);
+  font-size: 48px;
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
+  line-height: 1.78;
+  color: var(--color-ink);
+  margin: 0;
 }
 
-.block-intro__dots {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.block-intro--align-right .block-intro__dots {
-  justify-content: flex-end;
+.block-intro__anchor {
+  position: relative;
+  display: inline;
 }
 
 .block-intro__dot {
+  position: absolute;
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  flex-shrink: 0;
+  border: none;
+  bottom: 0.78em;
+  right: -0.22em;
+  pointer-events: none;
 }
 
 .block-intro__dot--yellow {
@@ -383,15 +392,6 @@ b {
   background-color: var(--color-accent-blue);
 }
 
-.block-intro__text {
-  font-family: var(--font-text);
-  font-size: 48px;
-  font-weight: var(--weight-parabole-bold);
-  line-height: 1.12;
-  color: var(--color-ink);
-  margin: 0;
-}
-
 /* Responsive mobile */
 @media (max-width: 720px) {
   .layout-column {
@@ -403,6 +403,12 @@ b {
   }
 
   .block-intro__text {
-    font-size: 32px;
+    font-size: 30px;
+    line-height: 1.9;
+  }
+
+  .block-intro__dot {
+    width: 16px;
+    height: 16px;
   }
 }
