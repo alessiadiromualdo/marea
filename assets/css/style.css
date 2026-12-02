@@ -365,6 +365,64 @@ b {
   grid-column: auto;
 }
 
+/* Colonna del grafico: bloccata esattamente sull'altezza del blocco di testo accanto (mai più grande) */
+.layout-column:has(.block-chart) {
+  position: relative;
+  min-height: 0;
+}
+
+.layout-column:has(.block-chart) > .layout-blocks,
+.layout-column:has(.block-chart) .layout-block--marea-chart {
+  height: 100%;
+}
+
+.block-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.block-chart:focus-visible {
+  outline: 1px dashed var(--color-ink);
+  outline-offset: 4px;
+}
+
+.block-chart__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.block-chart__gridline {
+  stroke: var(--color-ink);
+  stroke-opacity: 0.14;
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.block-chart__axis {
+  stroke: var(--color-ink);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
+
+.block-chart__tick {
+  stroke: var(--color-ink);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+
+.block-chart__curve {
+  stroke: var(--color-ink);
+  stroke-opacity: 0.4;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .block-intro {
   text-align: left;
   padding-top: 12px;
@@ -392,6 +450,8 @@ b {
   border-radius: 50%;
   border: none;
   pointer-events: none;
+  z-index: 20;
+  will-change: transform;
 }
 
 /* Badge aderente subito sopra lettere basse (x-height: a, e, o, n, r, ...) */
@@ -443,6 +503,11 @@ b {
 @media (max-width: 720px) {
   .layout-row:has(.block-intro) + .layout-row {
     grid-template-columns: 1fr;
+  }
+
+  .block-chart {
+    position: relative;
+    height: 200px;
   }
 
   .layout-column {

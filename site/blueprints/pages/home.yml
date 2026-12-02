@@ -25,6 +25,7 @@ tabs:
           size: medium
         fieldsets:
           - marea-intro
+          - marea-chart
           - marea-heading
           - marea-text
           - marea-image

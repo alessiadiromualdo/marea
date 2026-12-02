@@ -1,0 +1,11 @@
+name: Grafico Marea (dai pallini)
+icon: chart
+wysiwyg: true
+preview: fields
+
+fields:
+  ariaLabel:
+    label: Descrizione accessibile
+    type: text
+    default: Grafico parametrico generato dai pallini del testo introduttivo
+    help: Testo descrittivo per screen reader.

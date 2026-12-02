@@ -14,5 +14,7 @@
   <main class="site-main">
     <?php snippet('layout', ['field' => $page->layout()]) ?>
   </main>
+
+  <?= js('assets/js/marea-chart.js', ['defer' => true]) ?>
 </body>
 </html>
