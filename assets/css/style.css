@@ -375,7 +375,7 @@ b {
   font-size: clamp(26px, 2.8vw, 40px);
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
-  line-height: 1.7;
+  line-height: 48px;
   color: var(--color-ink);
   margin: 0;
 }
