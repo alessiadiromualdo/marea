@@ -293,6 +293,7 @@ b {
 
 .block-heading__label {
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .block-text {
@@ -397,13 +398,19 @@ b {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
 }
 
-/* Distanza di 58px sotto il primo blocco e allineamento esatto al lato sinistro del rettangolo Marea */
+/* Distanza di 58px sotto il primo blocco */
 .layout-row:has(.block-intro) + .layout-row {
   margin-top: 38px; /* 20px di gap .page-layouts + 38px = 58px esatti */
+}
+
+/* Righe a 2 colonne allineate al lato sinistro del rettangolo Marea (secondo blocco e sezioni con titolo a sinistra) */
+.layout-row:has(.block-intro) + .layout-row,
+.layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) {
   grid-template-columns: calc((100% - min(var(--header-active-max-width), 55vw)) / 2 - var(--grid-gutter)) 1fr;
 }
 
-.layout-row:has(.block-intro) + .layout-row > .layout-column {
+.layout-row:has(.block-intro) + .layout-row > .layout-column,
+.layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column {
   grid-column: auto;
 }
 
@@ -619,9 +626,24 @@ b {
   background-color: var(--color-accent-blue);
 }
 
+/* Adattamento su schermi medi per mantenere il titolo di sezione dentro la colonna sinistra senza sovrapporsi */
+@media (max-width: 1150px) {
+  .layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) .block-heading--section {
+    font-size: clamp(22px, 2.8vw, 34px);
+    line-height: clamp(26px, 3.1vw, 38px);
+    gap: 12px;
+  }
+
+  .layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) .block-heading__bullet {
+    width: clamp(22px, 2.8vw, 34px);
+    height: clamp(22px, 2.8vw, 34px);
+  }
+}
+
 /* Responsive mobile */
 @media (max-width: 720px) {
-  .layout-row:has(.block-intro) + .layout-row {
+  .layout-row:has(.block-intro) + .layout-row,
+  .layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) {
     grid-template-columns: 1fr;
   }
 
