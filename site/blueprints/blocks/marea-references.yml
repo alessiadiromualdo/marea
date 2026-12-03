@@ -1,0 +1,78 @@
+name: Figure di riferimento (3 foto)
+icon: images
+wysiwyg: true
+preview: fields
+
+fields:
+  item1Headline:
+    label: Figura 1
+    type: headline
+    numbered: false
+  item1Subtitle:
+    label: Sottotitolo sopra la foto (20px)
+    type: text
+    placeholder: Es. Italo Calvino
+  item1Image:
+    label: Foto 1 (altezza fissa 299px, larghezza variabile)
+    type: filepicker
+    multiple: false
+    uploads: image
+    layout: cards
+  item1Text:
+    label: Testo sotto la foto (18px, interlinea 20px)
+    type: writer
+    marks:
+      - italic
+      - underline
+      - link
+    placeholder: Inserisci la descrizione della prima figura di riferimento...
+
+  item2Line:
+    type: line
+  item2Headline:
+    label: Figura 2
+    type: headline
+    numbered: false
+  item2Subtitle:
+    label: Sottotitolo sopra la foto (20px)
+    type: text
+    placeholder: Es. Raymond Queneau
+  item2Image:
+    label: Foto 2 (altezza fissa 299px, larghezza variabile)
+    type: filepicker
+    multiple: false
+    uploads: image
+    layout: cards
+  item2Text:
+    label: Testo sotto la foto (18px, interlinea 20px)
+    type: writer
+    marks:
+      - italic
+      - underline
+      - link
+    placeholder: Inserisci la descrizione della seconda figura di riferimento...
+
+  item3Line:
+    type: line
+  item3Headline:
+    label: Figura 3
+    type: headline
+    numbered: false
+  item3Subtitle:
+    label: Sottotitolo sopra la foto (20px)
+    type: text
+    placeholder: Es. Georges Perec
+  item3Image:
+    label: Foto 3 (altezza fissa 299px, larghezza variabile)
+    type: filepicker
+    multiple: false
+    uploads: image
+    layout: cards
+  item3Text:
+    label: Testo sotto la foto (18px, interlinea 20px)
+    type: writer
+    marks:
+      - italic
+      - underline
+      - link
+    placeholder: Inserisci la descrizione della terza figura di riferimento...

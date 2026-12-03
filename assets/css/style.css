@@ -771,6 +771,73 @@ b {
   text-underline-offset: 0.18em;
 }
 
+/* ==========================================================================
+   Blocco Custom Figure di Riferimento (rettangolo bianco allineato a Marea)
+   Padding 20px, 3 foto altezza 299px con gap 80px, sottotitolo 20px a 40px sopra foto, testo 18px/20px sotto
+   ========================================================================== */
+
+.block-references {
+  width: 100%;
+  min-height: 600px;
+  background-color: var(--color-white);
+  padding: 20px; /* 20px a sinistra, destra, sopra (distanza sottotitoli dal rettangolo bianco) e sotto */
+  overflow-x: auto;
+}
+
+.block-references__list {
+  display: flex;
+  align-items: flex-start;
+  gap: 80px;
+  width: max-content;
+  min-width: 100%;
+}
+
+.block-references__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 0 0 auto;
+  width: min-content;
+  min-width: 180px;
+}
+
+.block-references__subtitle {
+  font-family: var(--font-text);
+  font-size: 20px;
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
+  line-height: 24px;
+  color: var(--color-ink);
+  margin: 0 0 40px; /* Distanza di 40px sopra la foto */
+}
+
+.block-references__media {
+  height: 299px;
+  flex-shrink: 0;
+}
+
+.block-references__img {
+  display: block;
+  height: 299px;
+  width: auto;
+  max-width: none;
+}
+
+.block-references__text {
+  margin-top: 20px;
+  font-family: var(--font-text);
+  font-size: 18px;
+  font-weight: 400;
+  font-variation-settings: "wght" var(--weight-parabole-regular);
+  line-height: 20px;
+  color: var(--color-ink);
+}
+
+.block-references__text a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 /* Blocco Intro Marea (solo Home) — sinistra, 40px fluido Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
@@ -1073,5 +1140,29 @@ b {
 
   .block-grid4__card {
     padding: 20px;
+  }
+
+  .block-references {
+    min-height: auto;
+  }
+
+  .block-references__list {
+    flex-direction: column;
+    gap: 40px;
+    width: 100%;
+  }
+
+  .block-references__item {
+    width: 100%;
+  }
+
+  .block-references__media {
+    height: auto;
+  }
+
+  .block-references__img {
+    height: auto;
+    max-height: 299px;
+    max-width: 100%;
   }
 }
