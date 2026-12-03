@@ -12,6 +12,8 @@ fields:
       - underline
       - link
     placeholder: Scrivi qui il contenuto...
+    help: >-
+      Opzionale: inserisci [yellow], [green], [red], [purple] o [blue] subito dopo una lettera o parola per aggiungere un pallino colorato.
   align:
     label: Allineamento
     type: toggles

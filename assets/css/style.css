@@ -988,23 +988,23 @@ b {
   background-color: var(--layer-color, var(--color-ink));
 }
 
-/* Blocco Testo con pallini — quando è il primo blocco della pagina, 40px sotto header */
+/* Blocco Intro — generale, 40px fluido Bold, 40px sotto header quando è il primo blocco, pallini come badge sopra lettere/parole */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
 }
 
-/* Distanza di 58px sotto il primo blocco introduttivo */
+/* Distanza di 58px sotto il blocco Intro quando apre la pagina */
 .layout-row:first-child:has(.block-intro) + .layout-row {
   margin-top: 38px; /* 20px di gap .page-layouts + 38px = 58px esatti */
 }
 
-/* Righe a 2 colonne allineate al lato sinistro del rettangolo Marea (escluse le righe esplicite in 1/3 + 2/3) */
-.layout-row:first-child:has(.block-intro) + .layout-row,
+/* Righe a 2 colonne allineate al lato sinistro del rettangolo Marea (solo quando segue un grafico o un titolo sezione) */
+.layout-row:has(.block-intro) + .layout-row:has(.block-chart),
 .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) {
   grid-template-columns: calc((100% - min(var(--header-active-max-width), 55vw)) / 2 - var(--grid-gutter)) 1fr;
 }
 
-.layout-row:first-child:has(.block-intro) + .layout-row > .layout-column,
+.layout-row:has(.block-intro) + .layout-row:has(.block-chart) > .layout-column,
 .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column {
   grid-column: auto;
 }
@@ -1030,10 +1030,10 @@ b {
 }
 
 .block-chart {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: var(--chart-min-height, 220px);
   cursor: pointer;
 }
 
@@ -1076,16 +1076,6 @@ b {
   stroke-linejoin: round;
 }
 
-.block-chart__dot {
-  transition: transform 0.25s ease, opacity 0.45s ease;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.block-chart__dot:hover {
-  transform: scale(1.18);
-}
-
 .block-intro {
   text-align: left;
   padding-top: 12px;
@@ -1105,7 +1095,7 @@ b {
 
 .block-intro__text {
   font-family: var(--font-text);
-  font-size: 40px;
+  font-size: clamp(26px, 2.8vw, 40px);
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
   line-height: 48px;
@@ -1113,30 +1103,45 @@ b {
   margin: 0;
 }
 
+/* Pallini inline [yellow] [green] [red] [purple] [blue] — adattabili a qualsiasi tipo di testo */
+.marea-dot-anchor,
 .block-intro__anchor {
   position: relative;
   display: inline;
 }
 
-.block-intro__dot {
+.marea-dot {
   position: absolute;
-  width: 22px;
-  height: 22px;
+  width: 0.55em;
+  height: 0.55em;
+  min-width: 10px;
+  min-height: 10px;
   border: none;
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;
+  cursor: default;
   z-index: 20;
   will-change: transform;
 }
 
-/* Area sensibile leggermente più comoda per facilitare l'hover sui pallini in movimento */
-.block-intro__dot::after {
+.block-intro__dot {
+  width: 22px;
+  height: 22px;
+}
+
+body:has([data-marea-chart]) .block-intro__dot {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Area sensibile leggermente più comoda per facilitare l'hover sui pallini in movimento quando c'è un grafico */
+body:has([data-marea-chart]) .block-intro__dot::after {
   content: "";
   position: absolute;
   inset: -6px;
   border-radius: 50%;
 }
 
+.marea-dot__core,
 .block-intro__dot-core {
   display: block;
   width: 100%;
@@ -1145,18 +1150,22 @@ b {
   transition: transform 0.35s ease;
 }
 
+.marea-dot--drift1 .marea-dot__core,
 .block-intro__dot--drift1 .block-intro__dot-core {
   animation: mareaDotDrift1 var(--drift-duration, 3.4s) ease-in-out var(--drift-delay, 0s) infinite;
 }
 
+.marea-dot--drift2 .marea-dot__core,
 .block-intro__dot--drift2 .block-intro__dot-core {
   animation: mareaDotDrift2 var(--drift-duration, 3.8s) ease-in-out var(--drift-delay, 0s) infinite;
 }
 
+.marea-dot--drift3 .marea-dot__core,
 .block-intro__dot--drift3 .block-intro__dot-core {
   animation: mareaDotDrift3 var(--drift-duration, 3.2s) ease-in-out var(--drift-delay, 0s) infinite;
 }
 
+.block-intro__dot.is-in-chart .marea-dot__core,
 .block-intro__dot.is-in-chart .block-intro__dot-core {
   animation: none;
   transform: translate3d(0, 0, 0);
@@ -1202,52 +1211,63 @@ b {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .marea-dot__core,
   .block-intro__dot-core {
     animation: none !important;
   }
 }
 
 /* Badge aderente subito sopra lettere basse (x-height: a, e, o, n, r, ...) */
+.marea-dot--short,
 .block-intro__dot--short {
   bottom: 0.65em;
 }
 
 /* Badge subito sopra lettere alte / maiuscole (M, b, d, f, i, l, t, ...) */
+.marea-dot--tall,
 .block-intro__dot--tall {
   bottom: 0.80em;
 }
 
 /* Leggera irregolarità orizzontale e verticale, spostati lievemente a destra della lettera/parola */
+.marea-dot--v1,
 .block-intro__dot--v1 {
   right: -0.18em;
 }
 
+.marea-dot--v2,
 .block-intro__dot--v2 {
   right: -0.28em;
   transform: translateY(-2px);
 }
 
+.marea-dot--v3,
 .block-intro__dot--v3 {
   right: -0.12em;
   transform: translateY(1px);
 }
 
+.marea-dot--yellow .marea-dot__core,
 .block-intro__dot--yellow .block-intro__dot-core {
   background-color: var(--color-accent-yellow);
 }
 
+.marea-dot--green .marea-dot__core,
 .block-intro__dot--green .block-intro__dot-core {
   background-color: var(--color-accent-green);
 }
 
+.marea-dot--red .marea-dot__core,
 .block-intro__dot--red .block-intro__dot-core {
   background-color: var(--color-accent-red);
 }
 
+.marea-dot--purple .marea-dot__core,
 .block-intro__dot--purple .block-intro__dot-core {
   background-color: var(--color-accent-purple);
 }
 
+.marea-dot--blue .marea-dot__core,
 .block-intro__dot--blue .block-intro__dot-core {
   background-color: var(--color-accent-blue);
 }
@@ -1490,7 +1510,7 @@ b {
 
 /* Responsive mobile */
 @media (max-width: 720px) {
-  .layout-row:first-child:has(.block-intro) + .layout-row,
+  .layout-row:has(.block-intro) + .layout-row:has(.block-chart),
   .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)),
   .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
     grid-template-columns: 1fr;
@@ -1498,7 +1518,7 @@ b {
 
   .block-chart {
     position: relative;
-    min-height: var(--chart-min-height, 200px);
+    height: 200px;
   }
 
   .layout-column {

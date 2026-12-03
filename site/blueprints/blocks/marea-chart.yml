@@ -1,56 +1,11 @@
-name: Grafico Marea
+name: Grafico Marea (dai pallini)
 icon: chart
 wysiwyg: true
 preview: fields
 
 fields:
-  points:
-    label: Punti del grafico (numero variabile)
-    type: structure
-    empty: Nessun punto inserito (verrà mostrato il grafico predefinito con 10 punti)
-    help: Aggiungi, rimuovi o riordina i punti del grafico. Ogni punto ha un valore da 0 (basso) a 100 (alto) e un colore della palette Marea.
-    fields:
-      label:
-        label: Etichetta (opzionale)
-        type: text
-        width: 1/3
-        placeholder: Es. Settimana 01
-      value:
-        label: Valore (%)
-        type: number
-        width: 1/3
-        min: 0
-        max: 100
-        default: 50
-        after: "%"
-        required: true
-      color:
-        label: Colore pallino
-        type: color
-        width: 1/3
-        mode: options
-        default: "#80BFFF"
-        options:
-          "#FFF176": Giallo
-          "#83E6A0": Verde
-          "#FF6666": Rosso
-          "#C49AFF": Viola
-          "#80BFFF": Azzurro
-
-  height:
-    label: Altezza minima grafico (px)
-    type: number
-    width: 1/2
-    min: 120
-    max: 600
-    step: 10
-    placeholder: "220"
-    after: px
-    help: Altezza minima del grafico quando non è affiancato a un blocco più alto.
-
   ariaLabel:
     label: Descrizione accessibile
     type: text
-    width: 1/2
-    default: Grafico parametrico Marea
+    default: Grafico parametrico generato dai pallini del testo introduttivo
     help: Testo descrittivo per screen reader.

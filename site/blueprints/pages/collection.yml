@@ -30,9 +30,9 @@ tabs:
           columns: 3
           size: medium
         fieldsets:
+          - marea-intro
           - marea-heading
           - marea-text
-          - marea-intro
           - marea-collection
           - marea-slider
           - marea-diagram

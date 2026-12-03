@@ -1,11 +1,44 @@
 (() => {
-  const charts = document.querySelectorAll('[data-marea-chart]');
-  if (charts.length === 0) {
+  const chart = document.querySelector('[data-marea-chart]');
+  const intro = document.querySelector('.block-intro');
+  const dots = intro ? Array.from(intro.querySelectorAll('.block-intro__dot')) : [];
+
+  if (!chart || dots.length === 0) {
+    return;
+  }
+
+  const svg = chart.querySelector('.block-chart__svg');
+  const gridGroup = chart.querySelector('.block-chart__grid');
+  const axesGroup = chart.querySelector('.block-chart__axes');
+  const curvePath = chart.querySelector('.block-chart__curve');
+
+  if (!svg || !gridGroup || !axesGroup || !curvePath) {
     return;
   }
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // Coordinate normalizzate ipotetiche (x da sinistra a destra, y dall'alto 0 al basso 1)
+  const PRESET_POINTS = [
+    [0.05, 0.74],
+    [0.15, 0.40],
+    [0.25, 0.60],
+    [0.36, 0.20],
+    [0.46, 0.48],
+    [0.57, 0.14],
+    [0.67, 0.66],
+    [0.77, 0.32],
+    [0.86, 0.54],
+    [0.95, 0.24],
+  ];
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let isFormed = false;
+  let isLockedByClick = false;
+  let isHoveringIntro = false;
+  let isHoveringChart = false;
+  let curveTimer = null;
+  let returnTimer = null;
 
   function createSvgEl(tag, attrs) {
     const el = document.createElementNS(SVG_NS, tag);
@@ -13,12 +46,25 @@
     return el;
   }
 
-  // Curva morbida Catmull-Rom -> cubic Bezier che passa esattamente per tutti i punti
-  function buildSmoothPath(points) {
-    if (points.length === 0) return '';
-    if (points.length === 1) {
-      return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  function getPointCoords(index, total, plot) {
+    if (index < PRESET_POINTS.length) {
+      const [nx, ny] = PRESET_POINTS[index];
+      return {
+        x: plot.left + nx * plot.width,
+        y: plot.top + ny * plot.height,
+      };
     }
+    const nx = total > 1 ? index / (total - 1) : 0.5;
+    const ny = 0.5 + 0.32 * Math.sin(index * 1.4);
+    return {
+      x: plot.left + nx * plot.width,
+      y: plot.top + ny * plot.height,
+    };
+  }
+
+  // Curva morbida Catmull-Rom -> cubic Bezier che passa esattamente per tutti i 10 punti
+  function buildSmoothPath(points) {
+    if (points.length < 2) return '';
     let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
     for (let i = 0; i < points.length - 1; i++) {
       const p0 = points[Math.max(0, i - 1)];
@@ -36,212 +82,279 @@
     return d;
   }
 
-  charts.forEach((chart) => {
-    const svg = chart.querySelector('.block-chart__svg');
-    const gridGroup = chart.querySelector('.block-chart__grid');
-    const axesGroup = chart.querySelector('.block-chart__axes');
-    const curvePath = chart.querySelector('.block-chart__curve');
-    const dotsGroup = chart.querySelector('.block-chart__dots');
+  function computeLayout() {
+    const chartRect = chart.getBoundingClientRect();
+    const w = chartRect.width;
+    const h = chartRect.height;
 
-    if (!svg || !gridGroup || !axesGroup || !curvePath || !dotsGroup) {
-      return;
+    if (w < 20 || h < 20) {
+      return null;
     }
 
-    let rawPoints = [];
-    try {
-      rawPoints = JSON.parse(chart.dataset.points || '[]');
-    } catch {
-      rawPoints = [];
-    }
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
 
-    if (!Array.isArray(rawPoints) || rawPoints.length === 0) {
-      return;
-    }
+    const dotRadius = (dots[0].getBoundingClientRect().width || 22) / 2;
+    const padLeft = Math.max(dotRadius + 6, 16);
+    const padRight = Math.max(dotRadius + 3, 13);
+    const padTop = Math.max(dotRadius + 3, 13);
+    const padBottom = Math.max(dotRadius + 6, 16);
 
-    let hasAnimated = false;
-    let animTimer = null;
+    const plot = {
+      left: padLeft,
+      top: padTop,
+      width: Math.max(10, w - padLeft - padRight),
+      height: Math.max(10, h - padTop - padBottom),
+      axisLeft: 1,
+      axisBottom: h - 1,
+    };
 
-    function render({ animate = false } = {}) {
-      const rect = chart.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-
-      if (w < 20 || h < 20) {
-        return;
-      }
-
-      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-
-      const dotRadius = window.innerWidth <= 720 ? 8 : 11;
-      const padLeft = Math.max(dotRadius + 6, 16);
-      const padRight = Math.max(dotRadius + 6, 16);
-      const padTop = Math.max(dotRadius + 4, 14);
-      const padBottom = Math.max(dotRadius + 8, 18);
-
-      const plot = {
-        left: padLeft,
-        top: padTop,
-        width: Math.max(10, w - padLeft - padRight),
-        height: Math.max(10, h - padTop - padBottom),
-        axisLeft: 1,
-        axisBottom: h - 1,
-      };
-
-      // Griglia orizzontale tratteggiata
-      gridGroup.innerHTML = '';
-      const hLines = 4;
-      for (let i = 0; i < hLines; i++) {
-        const y = padTop + (i / (hLines - 1)) * plot.height;
-        gridGroup.appendChild(
-          createSvgEl('line', {
-            x1: plot.axisLeft,
-            y1: y.toFixed(1),
-            x2: w.toFixed(1),
-            y2: y.toFixed(1),
-            class: 'block-chart__gridline',
-          })
-        );
-      }
-
-      // Assi cartesiani L (Y a sinistra, X in basso)
-      axesGroup.innerHTML = '';
-      axesGroup.appendChild(
+    // Griglia orizzontale tratteggiata
+    gridGroup.innerHTML = '';
+    const hLines = 4;
+    for (let i = 0; i < hLines; i++) {
+      const y = padTop + (i / (hLines - 1)) * plot.height;
+      gridGroup.appendChild(
         createSvgEl('line', {
           x1: plot.axisLeft,
-          y1: 0,
-          x2: plot.axisLeft,
-          y2: plot.axisBottom,
-          class: 'block-chart__axis',
-        })
-      );
-      axesGroup.appendChild(
-        createSvgEl('line', {
-          x1: plot.axisLeft,
-          y1: plot.axisBottom,
+          y1: y.toFixed(1),
           x2: w.toFixed(1),
-          y2: plot.axisBottom,
-          class: 'block-chart__axis',
+          y2: y.toFixed(1),
+          class: 'block-chart__gridline',
         })
       );
+    }
 
-      // Calcolo coordinate punti (valore 0 = basso, 100 = alto)
-      const total = rawPoints.length;
-      const coords = rawPoints.map((pt, i) => {
-        const nx = total > 1 ? i / (total - 1) : 0.5;
-        const val = Math.max(0, Math.min(100, Number(pt.value ?? 50)));
-        const ny = 1 - val / 100;
-        return {
-          x: plot.left + nx * plot.width,
-          y: plot.top + ny * plot.height,
-          color: pt.color || '#80BFFF',
-          label: pt.label || '',
-          value: val,
-        };
-      });
+    // Assi cartesiani L (Y a sinistra, X in basso)
+    axesGroup.innerHTML = '';
+    axesGroup.appendChild(
+      createSvgEl('line', {
+        x1: plot.axisLeft,
+        y1: 0,
+        x2: plot.axisLeft,
+        y2: plot.axisBottom,
+        class: 'block-chart__axis',
+      })
+    );
+    axesGroup.appendChild(
+      createSvgEl('line', {
+        x1: plot.axisLeft,
+        y1: plot.axisBottom,
+        x2: w.toFixed(1),
+        y2: plot.axisBottom,
+        class: 'block-chart__axis',
+      })
+    );
 
-      // Tacche verticali leggere sull'asse X
-      coords.forEach((pt) => {
-        axesGroup.appendChild(
-          createSvgEl('line', {
-            x1: pt.x.toFixed(1),
-            y1: (plot.axisBottom - 4).toFixed(1),
-            x2: pt.x.toFixed(1),
-            y2: plot.axisBottom,
-            class: 'block-chart__tick',
-          })
-        );
-      });
+    const points = dots.map((_, i) => getPointCoords(i, dots.length, plot));
 
-      // Curva morbida
-      const d = buildSmoothPath(coords);
-      curvePath.setAttribute('d', d);
-      const totalLen = coords.length > 1 ? curvePath.getTotalLength() : 0;
-      curvePath.style.strokeDasharray = `${totalLen}`;
+    // Tacche verticali leggere sull'asse X
+    points.forEach((pt) => {
+      axesGroup.appendChild(
+        createSvgEl('line', {
+          x1: pt.x.toFixed(1),
+          y1: (plot.axisBottom - 4).toFixed(1),
+          x2: pt.x.toFixed(1),
+          y2: plot.axisBottom,
+          class: 'block-chart__tick',
+        })
+      );
+    });
 
-      // Pallini colorati indipendenti
-      dotsGroup.innerHTML = '';
-      const dotEls = coords.map((pt) => {
-        const circle = createSvgEl('circle', {
-          cx: pt.x.toFixed(1),
-          cy: pt.y.toFixed(1),
-          r: dotRadius,
-          fill: pt.color,
-          class: 'block-chart__dot',
-        });
-        if (pt.label) {
-          const title = createSvgEl('title', {});
-          title.textContent = `${pt.label}: ${pt.value}%`;
-          circle.appendChild(title);
-        }
-        dotsGroup.appendChild(circle);
-        return circle;
-      });
+    const d = buildSmoothPath(points);
+    curvePath.setAttribute('d', d);
+    const totalLen = curvePath.getTotalLength();
+    curvePath.style.strokeDasharray = `${totalLen}`;
+    if (!isFormed) {
+      curvePath.style.strokeDashoffset = `${totalLen}`;
+    } else {
+      curvePath.style.strokeDashoffset = '0';
+    }
 
-      clearTimeout(animTimer);
-      if (animate && !reducedMotion) {
-        curvePath.style.transition = 'none';
-        curvePath.style.strokeDashoffset = `${totalLen}`;
-        dotEls.forEach((dot) => {
-          dot.style.opacity = '0';
-        });
+    return { chartRect, points, totalLen };
+  }
 
-        void chart.offsetWidth;
+  function measureDotBaseCenters() {
+    const prevTransitions = dots.map((dot) => dot.style.transition);
+    const prevTransforms = dots.map((dot) => dot.style.transform);
 
+    dots.forEach((dot) => {
+      dot.style.transition = 'none';
+      dot.style.transform = 'translate3d(0px, 0px, 0px)';
+    });
+
+    void chart.offsetWidth;
+
+    const centers = dots.map((dot) => {
+      const r = dot.getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2,
+        y: r.top + r.height / 2,
+      };
+    });
+
+    dots.forEach((dot, i) => {
+      dot.style.transform = prevTransforms[i];
+      dot.style.transition = prevTransitions[i];
+    });
+
+    return centers;
+  }
+
+  function moveDotsToChart({ animate = true } = {}) {
+    clearTimeout(returnTimer);
+    const layout = computeLayout();
+    if (!layout) return;
+
+    const baseCenters = measureDotBaseCenters();
+    const { chartRect, points } = layout;
+
+    isFormed = true;
+    clearTimeout(curveTimer);
+
+    dots.forEach((dot, i) => {
+      const targetX = chartRect.left + points[i].x;
+      const targetY = chartRect.top + points[i].y;
+      const dx = targetX - baseCenters[i].x;
+      const dy = targetY - baseCenters[i].y;
+
+      dot.classList.add('is-in-chart');
+
+      if (!animate || reducedMotion) {
+        dot.style.transition = 'none';
+        dot.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px)`;
+      } else {
+        const delay = i * 55;
+        dot.style.transition = `transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        dot.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px)`;
+      }
+    });
+
+    if (!animate || reducedMotion) {
+      chart.classList.add('is-formed');
+      curvePath.style.transition = 'none';
+      curvePath.style.strokeDashoffset = '0';
+    } else {
+      curveTimer = setTimeout(() => {
+        chart.classList.add('is-formed');
         curvePath.style.transition = 'stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
         curvePath.style.strokeDashoffset = '0';
+      }, 420);
+    }
+  }
 
-        dotEls.forEach((dot, i) => {
-          setTimeout(() => {
-            dot.style.opacity = '1';
-          }, 80 + i * 55);
-        });
+  function returnDotsToText({ animate = true } = {}) {
+    clearTimeout(curveTimer);
+    clearTimeout(returnTimer);
+    isFormed = false;
+    chart.classList.remove('is-formed');
+
+    const totalLen = curvePath.getTotalLength();
+    curvePath.style.transition = animate && !reducedMotion ? 'stroke-dashoffset 0.35s ease' : 'none';
+    curvePath.style.strokeDashoffset = `${totalLen}`;
+
+    dots.forEach((dot, i) => {
+      dot.classList.remove('is-in-chart');
+      if (!animate || reducedMotion) {
+        dot.style.transition = 'none';
+        dot.style.transform = '';
       } else {
-        curvePath.style.transition = 'none';
-        curvePath.style.strokeDashoffset = '0';
-        dotEls.forEach((dot) => {
-          dot.style.opacity = '1';
-        });
-      }
-    }
-
-    function playAnimation() {
-      hasAnimated = true;
-      render({ animate: true });
-    }
-
-    chart.addEventListener('click', playAnimation);
-    chart.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        playAnimation();
+        const delay = (dots.length - 1 - i) * 40;
+        dot.style.transition = `transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
+        dot.style.transform = '';
       }
     });
+  }
 
-    if (typeof IntersectionObserver !== 'undefined' && !reducedMotion) {
-      render({ animate: false });
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting) && !hasAnimated) {
-            playAnimation();
-            io.disconnect();
-          }
-        },
-        { threshold: 0.25 }
-      );
-      io.observe(chart);
+  function scheduleReturnIfIdle() {
+    if (isLockedByClick || isHoveringIntro || isHoveringChart) {
+      return;
+    }
+    clearTimeout(returnTimer);
+    returnTimer = setTimeout(() => {
+      if (!isLockedByClick && !isHoveringIntro && !isHoveringChart && isFormed) {
+        returnDotsToText({ animate: true });
+      }
+    }, 420);
+  }
+
+  function syncLayout() {
+    if (isFormed) {
+      moveDotsToChart({ animate: false });
     } else {
-      render({ animate: false });
+      computeLayout();
     }
+  }
 
-    let resizeRaf = null;
-    window.addEventListener('resize', () => {
-      if (resizeRaf) cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => render({ animate: false }));
+  // Passando sopra a uno qualsiasi dei pallini, tutti e 10 migrano a creare il grafico
+  dots.forEach((dot) => {
+    dot.addEventListener('pointerenter', () => {
+      clearTimeout(returnTimer);
+      if (!isFormed) {
+        moveDotsToChart({ animate: true });
+      }
     });
+  });
 
-    if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(() => render({ animate: false }));
-      ro.observe(chart);
+  // Mantieni il grafico visibile mentre il cursore resta sull'area del testo introduttivo o scende sul grafico
+  if (intro) {
+    intro.addEventListener('pointerenter', () => {
+      isHoveringIntro = true;
+      clearTimeout(returnTimer);
+    });
+    intro.addEventListener('pointerleave', () => {
+      isHoveringIntro = false;
+      scheduleReturnIfIdle();
+    });
+  }
+
+  chart.addEventListener('pointerenter', () => {
+    isHoveringChart = true;
+    clearTimeout(returnTimer);
+    if (!isFormed) {
+      moveDotsToChart({ animate: true });
     }
   });
+
+  chart.addEventListener('pointerleave', () => {
+    isHoveringChart = false;
+    scheduleReturnIfIdle();
+  });
+
+  // Click / tastiera (utile anche su touch): fissa o rilascia lo stato del grafico
+  function handleToggle() {
+    if (isFormed && isLockedByClick) {
+      isLockedByClick = false;
+      returnDotsToText({ animate: true });
+    } else {
+      isLockedByClick = true;
+      if (!isFormed) {
+        moveDotsToChart({ animate: true });
+      }
+    }
+  }
+
+  chart.addEventListener('click', handleToggle);
+  chart.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleToggle();
+    }
+  });
+
+  // Inizializza il grafico vuoto (i pallini restano in movimento sul primo blocco finché non ci si passa sopra)
+  computeLayout();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncLayout);
+  }
+
+  let resizeRaf = null;
+  window.addEventListener('resize', () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(syncLayout);
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => syncLayout());
+    ro.observe(chart);
+  }
 })();

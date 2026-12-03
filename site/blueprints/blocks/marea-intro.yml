@@ -1,15 +1,16 @@
-name: Testo con pallini
+name: Intro
 icon: text
 wysiwyg: true
 preview: fields
 
 fields:
   text:
-    label: Testo
+    label: Testo introduttivo
     type: textarea
     buttons: false
-    placeholder: Scrivi il testo...
-    help: I pallini colorati della palette Marea vengono posizionati automaticamente sul testo in modo uniforme.
+    placeholder: Scrivi il testo introduttivo...
+    help: >-
+      Inserisci [yellow], [green], [red], [purple] o [blue] (o in italiano [giallo], [verde], [rosso], [viola], [azzurro]) subito dopo una lettera o parola per posizionare un pallino sopra di essa come badge.
   align:
     label: Allineamento
     type: toggles
