@@ -1,45 +1,12 @@
 <?php
 $defaultPalette = ['#FFF176', '#83E6A0', '#FF6666', '#C49AFF', '#80BFFF'];
 
-$parsePalette = static function ($field, array $fallback): array {
-  $list = array_values(array_filter(array_map('trim', $field->split(','))));
-  return !empty($list) ? $list : $fallback;
+$paletteList = array_values(array_filter(array_map('trim', $block->tintPalette()->split(','))));
+$tintPalette = !empty($paletteList) ? $paletteList : $defaultPalette;
+
+$pickPaletteColor = static function (array $palette, int $index): string {
+  return $palette[$index % count($palette)];
 };
-
-$pickColor = static function (string $mode, string $fixed, array $palette, int $index): string {
-  if ($mode === 'variable' && !empty($palette)) {
-    return $palette[$index % count($palette)];
-  }
-  return $fixed;
-};
-
-// 1. Impostazioni Didascalie (configurate sul singolo blocco)
-$rawCaptionMode  = $block->captionColorMode()->or('fixed')->value();
-$captionMode     = $rawCaptionMode === 'inherit' ? 'fixed' : $rawCaptionMode;
-$captionFixed    = $block->captionColor()->or('#1A1D20')->value();
-$captionPalette  = $parsePalette($block->captionPalette(), $defaultPalette);
-$captionOpacityVal = $block->captionOpacity()->isNotEmpty()
-  ? (float)$block->captionOpacity()->value()
-  : 100.0;
-$captionOpacity = max(0.1, min(1, $captionOpacityVal / 100));
-
-// 2. Impostazioni Foto / Viraggio (configurate sul singolo blocco)
-$rawTintMode      = $block->tintMode()->or('multiply')->value();
-$tintMode         = $rawTintMode === 'inherit' ? 'multiply' : $rawTintMode;
-$rawTintColorMode = $block->tintColorMode()->or('fixed')->value();
-$tintColorMode    = $rawTintColorMode === 'inherit' ? 'fixed' : $rawTintColorMode;
-$tintFixed        = $block->tintColor()->or('#80BFFF')->value();
-$tintPalette      = $parsePalette($block->tintPalette(), $defaultPalette);
-$tintIntensity    = $block->tintIntensity()->isNotEmpty()
-  ? (float)$block->tintIntensity()->value()
-  : 100.0;
-$tintOpacity      = max(0, min(1, $tintIntensity / 100));
-
-// 3. Impostazioni Pallini 10x10 (completamente separate; i non attivi restano #D9D9D9)
-$rawDotMode = $block->dotColorMode()->or('fixed')->value();
-$dotMode    = $rawDotMode === 'inherit' ? 'fixed' : $rawDotMode;
-$dotFixed   = $block->dotColor()->or('#80BFFF')->value();
-$dotPalette = $parsePalette($block->dotPalette(), $defaultPalette);
 
 $slidesStructure = $block->slides()->toStructure();
 $items = [];
@@ -51,17 +18,13 @@ foreach ($slidesStructure as $slide) {
     continue;
   }
 
-  $defaultSlideCaptionColor = $pickColor($captionMode, $captionFixed, $captionPalette, $slideIndex);
-  $defaultSlideTintColor    = $pickColor($tintColorMode, $tintFixed, $tintPalette, $slideIndex);
-  $defaultSlideDotColor     = $pickColor($dotMode, $dotFixed, $dotPalette, $slideIndex);
+  $coordinatedColor = $slide->tintColor()->or($pickPaletteColor($tintPalette, $slideIndex))->value();
 
   $items[] = [
-    'src'          => $file->url(),
-    'alt'          => $file->alt()->or($slide->caption())->or('Fotografia Marea')->value(),
-    'caption'      => $slide->caption()->value(),
-    'captionColor' => $slide->captionColor()->or($defaultSlideCaptionColor)->value(),
-    'tintColor'    => $slide->tintColor()->or($defaultSlideTintColor)->value(),
-    'dotColor'     => $slide->dotColor()->or($defaultSlideDotColor)->value(),
+    'src'     => $file->url(),
+    'alt'     => $file->alt()->or($slide->caption())->or('Fotografia Marea')->value(),
+    'caption' => $slide->caption()->value(),
+    'color'   => $coordinatedColor,
   ];
   $slideIndex++;
 }
@@ -84,7 +47,7 @@ if (empty($items)) {
     [
       'src'     => $makePlaceholderSvg(740, 553, 'Foto 01 — 4:3', '<circle cx="240" cy="240" r="150" fill="#ffffff" fill-opacity="0.32"/><rect x="380" y="120" width="240" height="320" fill="#1a1d20" fill-opacity="0.28"/>'),
       'alt'     => 'Anteprima fotografia 1',
-      'caption' => '01 — Postazione settimanale di raccolta dati nell’atrio dell’Università di Design di San Marino. Clicca sulla foto per scorrere.',
+      'caption' => '01 — Postazione settimanale di raccolta dati nell’atrio dell’Università di Design di San Marino. Clicca o trascina per scorrere.',
     ],
     [
       'src'     => $makePlaceholderSvg(420, 553, 'Foto 02 — 3:4', '<rect x="50" y="70" width="320" height="220" fill="#1a1d20" fill-opacity="0.35"/><circle cx="210" cy="390" r="95" fill="#ffffff" fill-opacity="0.4"/>'),
@@ -105,29 +68,22 @@ if (empty($items)) {
 
   foreach ($placeholders as $idx => $ph) {
     $items[] = [
-      'src'          => $ph['src'],
-      'alt'          => $ph['alt'],
-      'caption'      => $ph['caption'],
-      'captionColor' => $pickColor($captionMode, $captionFixed, $captionPalette, $idx),
-      'tintColor'    => $pickColor($tintColorMode, $tintFixed, $tintPalette, $idx),
-      'dotColor'     => $pickColor($dotMode, $dotFixed, $dotPalette, $idx),
+      'src'     => $ph['src'],
+      'alt'     => $ph['alt'],
+      'caption' => $ph['caption'],
+      'color'   => $pickPaletteColor($tintPalette, $idx),
     ];
   }
 }
 
 $first = $items[0];
 ?>
-<div
-  class="block-slider block-slider--tint-<?= esc($tintMode) ?>"
-  data-marea-slider
-  data-tint-mode="<?= esc($tintMode) ?>"
-  style="--slider-tint-opacity: <?= esc((string)$tintOpacity) ?>; --slider-caption-opacity: <?= esc((string)$captionOpacity) ?>;"
->
+<div class="block-slider" data-marea-slider>
   <div class="block-slider__caption-wrap">
     <p
       class="block-slider__caption"
       data-slider-caption
-      style="color: <?= esc($first['captionColor']) ?>;"
+      style="color: <?= esc($first['color']) ?>;"
     ><?= nl2br(esc($first['caption'])) ?></p>
   </div>
 
@@ -140,9 +96,8 @@ $first = $items[0];
           data-slider-slide
           data-index="<?= $index ?>"
           data-caption="<?= esc($slide['caption']) ?>"
-          data-caption-color="<?= esc($slide['captionColor']) ?>"
-          data-tint-color="<?= esc($slide['tintColor']) ?>"
-          style="--slide-tint-color: <?= esc($slide['tintColor']) ?>;"
+          data-color="<?= esc($slide['color']) ?>"
+          style="--slide-tint-color: <?= esc($slide['color']) ?>;"
         >
           <button
             type="button"
@@ -166,16 +121,18 @@ $first = $items[0];
     </div>
   </div>
 
-  <div class="block-slider__dots" data-slider-dots role="status" aria-label="Posizione slide corrente">
+  <div class="block-slider__dots" data-slider-dots role="group" aria-label="Navigazione slide">
     <?php foreach ($items as $index => $slide): ?>
       <?php $isActive = $index === 0; ?>
-      <span
+      <button
+        type="button"
         class="block-slider__dot<?= $isActive ? ' is-active' : '' ?>"
         data-slider-dot
         data-index="<?= $index ?>"
-        style="--dot-active-color: <?= esc($slide['dotColor']) ?>;"
+        style="--dot-active-color: <?= esc($slide['color']) ?>;"
+        aria-label="Vai alla foto <?= $index + 1 ?> di <?= count($items) ?>"
         <?= $isActive ? 'aria-current="true"' : '' ?>
-      ></span>
+      ></button>
     <?php endforeach ?>
   </div>
 </div>

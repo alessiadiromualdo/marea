@@ -5,7 +5,7 @@ preview: fields
 
 fields:
   slides:
-    label: Foto, didascalie e pallini (numero variabile)
+    label: Foto e didascalie (numero variabile)
     type: structure
     empty: Nessuna foto inserita (verranno mostrate 4 anteprime segnaposto finché non aggiungi le tue foto)
     help: Aggiungi, rimuovi o riordina le slide. Il numero di foto, didascalie e pallini 10×10 sotto lo slider si aggiorna automaticamente.
@@ -16,167 +16,34 @@ fields:
         multiple: false
         uploads: image
         layout: cards
-        help: Foto in bianco e nero (altezza fissa 553px, larghezza proporzionale); quando è in primo piano applica il viraggio colore.
+        help: Foto in bianco e nero (altezza fissa 553px, larghezza proporzionale); quando è in primo piano applica il viraggio duotone.
       caption:
         label: Didascalia
         type: textarea
         buttons: false
         placeholder: Scrivi la didascalia per questa foto...
-      captionColor:
-        label: Colore didascalia (opzionale)
-        type: color
-        width: 1/3
-        options:
-          Nero Marea: "#1A1D20"
-          Giallo: "#FFF176"
-          Verde: "#83E6A0"
-          Rosso: "#FF6666"
-          Viola: "#C49AFF"
-          Azzurro: "#80BFFF"
-        help: Vuoto = eredita impostazioni didascalie.
       tintColor:
-        label: Colore viraggio foto (opzionale)
+        label: Colore coordinato (opzionale)
         type: color
-        width: 1/3
+        mode: options
         options:
-          Giallo: "#FFF176"
-          Verde: "#83E6A0"
-          Rosso: "#FF6666"
-          Viola: "#C49AFF"
-          Azzurro: "#80BFFF"
-        help: Vuoto = eredita impostazioni foto.
-      dotColor:
-        label: Colore pallino attivo (opzionale)
-        type: color
-        width: 1/3
-        options:
-          Giallo: "#FFF176"
-          Verde: "#83E6A0"
-          Rosso: "#FF6666"
-          Viola: "#C49AFF"
-          Azzurro: "#80BFFF"
-        help: Vuoto = eredita impostazioni pallini.
+          "#FFF176": Giallo
+          "#83E6A0": Verde
+          "#FF6666": Rosso
+          "#C49AFF": Viola
+          "#80BFFF": Azzurro
+        help: Vuoto = segue i colori della palette in sequenza. Coordina viraggio foto, didascalia e pallino attivo.
 
-  # 1. Override Didascalie
-  captionLine:
-    type: line
-
-  captionHeadline:
-    label: 1. Impostazioni didascalie
-    type: headline
-    numbered: false
-
-  captionColorMode:
-    label: Modalità colore didascalie
-    type: select
-    default: inherit
-    empty: false
-    width: 1/2
-    options:
-      inherit: Predefinito
-      fixed: Colore fisso
-      variable: Variabile (palette)
-
-  captionOpacity:
-    label: Intensità colore didascalie (%)
-    type: number
-    min: 10
-    max: 100
-    step: 5
-    after: "%"
-    placeholder: "100"
-    width: 1/2
-
-  captionColor:
-    label: Colore didascalie (palette)
-    type: color
-    when:
-      captionColorMode: fixed
-    options:
-      Nero Marea: "#1A1D20"
-      Giallo: "#FFF176"
-      Verde: "#83E6A0"
-      Rosso: "#FF6666"
-      Viola: "#C49AFF"
-      Azzurro: "#80BFFF"
-
-  captionPalette:
-    label: Colori variabili didascalie (5 colori palette)
-    type: checkboxes
-    columns: 5
-    default:
-      - "#FFF176"
-      - "#83E6A0"
-      - "#FF6666"
-      - "#C49AFF"
-      - "#80BFFF"
-    when:
-      captionColorMode: variable
-    options:
-      "#FFF176": Giallo (#FFF176)
-      "#83E6A0": Verde (#83E6A0)
-      "#FF6666": Rosso (#FF6666)
-      "#C49AFF": Viola (#C49AFF)
-      "#80BFFF": Azzurro (#80BFFF)
-
-  # 2. Override Foto (Viraggio)
   tintLine:
     type: line
 
   tintHeadline:
-    label: 2. Impostazioni foto / Viraggio
+    label: Impostazioni colore viraggio (coordinato con didascalia e pallino attivo)
     type: headline
     numbered: false
-
-  tintMode:
-    label: Tipo di viraggio foto in primo piano
-    type: select
-    default: inherit
-    empty: false
-    width: 1/3
-    options:
-      inherit: Predefinito (Multiply)
-      multiply: Duotono morbido (Multiply)
-      color: Viraggio cromatico puro (Color)
-      screen: Viraggio luminoso (Screen)
-      overlay: Contrasto editoriale (Overlay)
-      none: Nessun viraggio (solo Bianco e Nero)
-
-  tintColorMode:
-    label: Modalità colore viraggio foto
-    type: select
-    default: inherit
-    empty: false
-    width: 1/3
-    options:
-      inherit: Predefinito
-      fixed: Colore fisso
-      variable: Variabile (palette)
-
-  tintIntensity:
-    label: Intensità viraggio foto (%)
-    type: number
-    min: 0
-    max: 100
-    step: 5
-    after: "%"
-    placeholder: "100"
-    width: 1/3
-
-  tintColor:
-    label: Colore viraggio foto (palette)
-    type: color
-    when:
-      tintColorMode: fixed
-    options:
-      Giallo: "#FFF176"
-      Verde: "#83E6A0"
-      Rosso: "#FF6666"
-      Viola: "#C49AFF"
-      Azzurro: "#80BFFF"
 
   tintPalette:
-    label: Colori variabili viraggio foto (5 colori palette)
+    label: Colori variabili (palette)
     type: checkboxes
     columns: 5
     default:
@@ -185,64 +52,10 @@ fields:
       - "#FF6666"
       - "#C49AFF"
       - "#80BFFF"
-    when:
-      tintColorMode: variable
     options:
       "#FFF176": Giallo (#FFF176)
       "#83E6A0": Verde (#83E6A0)
       "#FF6666": Rosso (#FF6666)
       "#C49AFF": Viola (#C49AFF)
       "#80BFFF": Azzurro (#80BFFF)
-
-  # 3. Override Pallini 10x10
-  dotLine:
-    type: line
-
-  dotHeadline:
-    label: 3. Impostazioni pallini slider 10×10
-    type: headline
-    numbered: false
-
-  dotColorMode:
-    label: Modalità colore pallino attivo
-    type: select
-    default: inherit
-    empty: false
-    width: 1/2
-    options:
-      inherit: Predefinito
-      fixed: Colore fisso
-      variable: Variabile (palette)
-    help: Solo il pallino selezionato cambia colore; i non attivi restano sempre #D9D9D9.
-
-  dotColor:
-    label: Colore pallino attivo (palette)
-    type: color
-    width: 1/2
-    when:
-      dotColorMode: fixed
-    options:
-      Giallo: "#FFF176"
-      Verde: "#83E6A0"
-      Rosso: "#FF6666"
-      Viola: "#C49AFF"
-      Azzurro: "#80BFFF"
-
-  dotPalette:
-    label: Colori variabili pallino attivo (5 colori palette)
-    type: checkboxes
-    columns: 5
-    default:
-      - "#FFF176"
-      - "#83E6A0"
-      - "#FF6666"
-      - "#C49AFF"
-      - "#80BFFF"
-    when:
-      dotColorMode: variable
-    options:
-      "#FFF176": Giallo (#FFF176)
-      "#83E6A0": Verde (#83E6A0)
-      "#FF6666": Rosso (#FF6666)
-      "#C49AFF": Viola (#C49AFF)
-      "#80BFFF": Azzurro (#80BFFF)
+    help: I colori selezionati vengono applicati in sequenza al viraggio duotone della foto in focus, alla didascalia e al pallino attivo.

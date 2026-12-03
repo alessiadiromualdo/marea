@@ -439,15 +439,31 @@ b {
 .block-slider__viewport {
   margin-top: 20px;
   width: 100%;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+}
+
+.block-slider__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.block-slider__viewport.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.block-slider__viewport.is-dragging .block-slider__trigger {
+  cursor: grabbing;
 }
 
 .block-slider__track {
   display: flex;
   align-items: flex-start;
   gap: 32px;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  width: max-content;
 }
 
 .block-slider__slide {
@@ -461,7 +477,7 @@ b {
   margin: 0;
   border: none;
   background: transparent;
-  cursor: pointer;
+  cursor: inherit;
 }
 
 .block-slider__trigger:focus-visible {
@@ -485,40 +501,22 @@ b {
   max-width: none;
   filter: grayscale(100%) contrast(1.06);
   user-select: none;
+  -webkit-user-drag: none;
 }
 
-/* Viraggio colore tramite codice: attivo SOLO sulla foto in primo piano (.is-active) */
+/* Viraggio duotone (cromatico puro): attivo SOLO sulla foto in primo piano (.is-active) */
 .block-slider__tint {
   position: absolute;
   inset: 0;
   background-color: var(--slide-tint-color, var(--color-accent-blue));
+  mix-blend-mode: color;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
 }
 
 .block-slider__slide.is-active .block-slider__tint {
-  opacity: var(--slider-tint-opacity, 1);
-}
-
-.block-slider--tint-multiply .block-slider__tint {
-  mix-blend-mode: multiply;
-}
-
-.block-slider--tint-color .block-slider__tint {
-  mix-blend-mode: color;
-}
-
-.block-slider--tint-screen .block-slider__tint {
-  mix-blend-mode: screen;
-}
-
-.block-slider--tint-overlay .block-slider__tint {
-  mix-blend-mode: overlay;
-}
-
-.block-slider--tint-none .block-slider__tint {
-  opacity: 0 !important;
+  opacity: 1;
 }
 
 /* Riga di pallini 10x10 sotto lo slider, allineata a sinistra rispettando i margini */
@@ -533,10 +531,23 @@ b {
 .block-slider__dot {
   width: 10px;
   height: 10px;
+  padding: 0;
+  margin: 0;
+  border: none;
   border-radius: 50%;
   background-color: var(--color-header-active); /* #D9D9D9 */
   flex-shrink: 0;
-  transition: background-color 0.25s ease;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.block-slider__dot:hover {
+  transform: scale(1.2);
+}
+
+.block-slider__dot:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 .block-slider__dot.is-active {

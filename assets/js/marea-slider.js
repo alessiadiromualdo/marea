@@ -5,34 +5,20 @@
   }
 
   sliders.forEach((slider) => {
-    const track = slider.querySelector('[data-slider-track]');
+    const viewport = slider.querySelector('[data-slider-viewport]');
     const captionEl = slider.querySelector('[data-slider-caption]');
     const slides = Array.from(slider.querySelectorAll('[data-slider-slide]'));
     const dots = Array.from(slider.querySelectorAll('[data-slider-dot]'));
 
-    if (!track || slides.length === 0) {
+    if (!viewport || slides.length === 0) {
       return;
     }
 
     let activeIndex = 0;
+    let programmaticUntil = 0;
+    let suppressClick = false;
 
-    function updatePosition({ animate = true } = {}) {
-      const targetSlide = slides[activeIndex];
-      if (!targetSlide) return;
-
-      const offset = targetSlide.offsetLeft;
-      if (!animate) {
-        const prevTransition = track.style.transition;
-        track.style.transition = 'none';
-        track.style.transform = `translate3d(-${offset}px, 0, 0)`;
-        void track.offsetWidth;
-        track.style.transition = prevTransition;
-      } else {
-        track.style.transform = `translate3d(-${offset}px, 0, 0)`;
-      }
-    }
-
-    function setActiveSlide(nextIndex, { animate = true } = {}) {
+    function applyActiveState(nextIndex) {
       const total = slides.length;
       activeIndex = ((nextIndex % total) + total) % total;
 
@@ -52,44 +38,126 @@
 
       const currentSlide = slides[activeIndex];
       if (captionEl && currentSlide) {
-        const nextCaption = currentSlide.dataset.caption || '';
-        const nextColor = currentSlide.dataset.captionColor || '#1A1D20';
-        captionEl.textContent = nextCaption;
-        captionEl.style.color = nextColor;
+        captionEl.textContent = currentSlide.dataset.caption || '';
+        captionEl.style.color = currentSlide.dataset.color || '#1A1D20';
       }
-
-      updatePosition({ animate });
     }
 
-    // Scorrimento da destra verso sinistra attivato esclusivamente cliccando su un'immagine
+    function scrollToSlide(nextIndex, { animate = true } = {}) {
+      applyActiveState(nextIndex);
+
+      const targetSlide = slides[activeIndex];
+      if (!targetSlide) return;
+
+      const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      const targetLeft = Math.min(targetSlide.offsetLeft, maxScrollLeft);
+
+      programmaticUntil = Date.now() + (animate ? 600 : 50);
+      viewport.scrollTo({
+        left: targetLeft,
+        behavior: animate ? 'smooth' : 'auto',
+      });
+    }
+
+    // Click sui pallini di riferimento
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        scrollToSlide(index, { animate: true });
+      });
+    });
+
+    // Click su un'immagine (ignorato se appena concluso un trascinamento)
     slides.forEach((slide, index) => {
       const trigger = slide.querySelector('[data-slider-trigger]');
       if (!trigger) return;
 
-      trigger.addEventListener('click', () => {
+      trigger.addEventListener('click', (event) => {
+        if (suppressClick) {
+          event.preventDefault();
+          return;
+        }
         if (slides.length <= 1) return;
         if (index === activeIndex) {
-          setActiveSlide(activeIndex + 1, { animate: true });
+          scrollToSlide(activeIndex + 1, { animate: true });
         } else {
-          setActiveSlide(index, { animate: true });
+          scrollToSlide(index, { animate: true });
         }
       });
     });
 
-    // Ricalcola l'offset quando le immagini terminano il caricamento o al resize finestra
-    slides.forEach((slide) => {
-      const img = slide.querySelector('img');
-      if (img && !img.complete) {
-        img.addEventListener('load', () => updatePosition({ animate: false }), { once: true });
+    // Trascinamento orizzontale con il mouse
+    let isPointerDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    let hasDragged = false;
+
+    viewport.addEventListener('mousedown', (event) => {
+      if (event.button !== 0) return;
+      isPointerDown = true;
+      hasDragged = false;
+      startX = event.pageX;
+      startScrollLeft = viewport.scrollLeft;
+      programmaticUntil = 0;
+    });
+
+    window.addEventListener('mousemove', (event) => {
+      if (!isPointerDown) return;
+      const dx = event.pageX - startX;
+      if (!hasDragged && Math.abs(dx) > 4) {
+        hasDragged = true;
+        viewport.classList.add('is-dragging');
+      }
+      if (hasDragged) {
+        event.preventDefault();
+        viewport.scrollLeft = startScrollLeft - dx;
       }
     });
 
-    let resizeRaf = null;
-    window.addEventListener('resize', () => {
-      if (resizeRaf) cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => updatePosition({ animate: false }));
-    });
+    function endDrag() {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      viewport.classList.remove('is-dragging');
+      if (hasDragged) {
+        suppressClick = true;
+        setTimeout(() => {
+          suppressClick = false;
+        }, 0);
+      }
+    }
 
-    setActiveSlide(0, { animate: false });
+    window.addEventListener('mouseup', endDrag);
+    window.addEventListener('blur', endDrag);
+
+    // Aggiornamento stato attivo durante lo scroll orizzontale (trackpad, touch, drag)
+    let scrollRaf = null;
+    viewport.addEventListener('scroll', () => {
+      if (Date.now() < programmaticUntil) return;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+
+      scrollRaf = requestAnimationFrame(() => {
+        const scrollLeft = viewport.scrollLeft;
+        const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+
+        let nextIndex = 0;
+        if (maxScrollLeft > 0 && scrollLeft >= maxScrollLeft - 2) {
+          nextIndex = slides.length - 1;
+        } else {
+          let bestDist = Infinity;
+          slides.forEach((slide, i) => {
+            const dist = Math.abs(slide.offsetLeft - scrollLeft);
+            if (dist < bestDist) {
+              bestDist = dist;
+              nextIndex = i;
+            }
+          });
+        }
+
+        if (nextIndex !== activeIndex) {
+          applyActiveState(nextIndex);
+        }
+      });
+    }, { passive: true });
+
+    applyActiveState(0);
   });
 })();
