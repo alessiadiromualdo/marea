@@ -8,6 +8,10 @@ tabs:
       pages:
         label: Pagine del sito
         type: pagelist
+        create:
+          - default
+          - collection
+        info: "{{ model.blueprint.title }}"
 
   menu:
     label: Menu

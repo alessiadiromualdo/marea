@@ -1,0 +1,49 @@
+name: Collection (Card)
+icon: grid
+wysiwyg: true
+preview: fields
+
+fields:
+  collection:
+    label: Collection di riferimento
+    type: pagepicker
+    multiple: false
+    subpages: false
+    query: site.index(true).filterBy('intendedTemplate', 'collection')
+    info: "{{ model.children.listed.count }} elementi"
+    help: Scegli la pagina collection di cui stampare le card.
+
+  columns:
+    label: Colonne griglia
+    type: toggles
+    default: "3"
+    reset: false
+    width: 1/2
+    options:
+      "2": 2 colonne
+      "3": 3 colonne
+      "4": 4 colonne
+
+  limit:
+    label: Numero massimo di card (0 = tutte)
+    type: number
+    default: 0
+    min: 0
+    width: 1/2
+
+  showLink:
+    label: Mostra pulsante verso la collection
+    type: toggle
+    default: false
+    width: 1/2
+    text:
+      - "No"
+      - "Sì"
+
+  linkLabel:
+    label: Testo pulsante
+    type: text
+    width: 1/2
+    placeholder: Es. Vedi tutta la collection
+    when:
+      showLink: true

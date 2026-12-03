@@ -1,0 +1,103 @@
+title: Elemento Collection
+icon: page
+
+options:
+  changeTemplate:
+    - collection-item
+    - default
+
+tabs:
+  content:
+    label: Contenuto
+    icon: text
+    fields:
+      cardHeadline:
+        label: Anteprima Card (usata nella collection e nei blocchi card)
+        type: headline
+        numbered: false
+
+      cover:
+        label: Immagine di copertina
+        type: filepicker
+        multiple: false
+        uploads: image
+        layout: cards
+        width: 1/2
+        help: Foto mostrata nella card della collection (opzionale).
+
+      cardColor:
+        label: Colore accento card
+        type: select
+        width: 1/2
+        default: auto
+        empty: false
+        options:
+          auto: Automatico (cicla i 5 colori della palette)
+          yellow: Giallo (#FFF176)
+          green: Verde (#83E6A0)
+          red: Rosso (#FF6666)
+          purple: Viola (#C49AFF)
+          blue: Azzurro (#80BFFF)
+        help: Colore del pallino e del viraggio foto al passaggio del mouse.
+
+      cardDate:
+        label: Data / Periodo
+        type: text
+        width: 1/2
+        placeholder: Es. 14 Maggio 2026
+
+      cardMeta:
+        label: Luogo / Sottotitolo breve
+        type: text
+        width: 1/2
+        placeholder: Es. Milano — Spazio Marea
+
+      cardExcerpt:
+        label: Breve descrizione per la card
+        type: textarea
+        size: small
+        buttons: false
+        placeholder: Testo sintetico mostrato nell'anteprima della card...
+
+      layoutDivider:
+        type: line
+
+      layout:
+        label: Layout pagina (8 colonne e 1/3)
+        type: layout
+        layouts:
+          - "1/1"
+          - "1/2, 1/2"
+          - "1/3, 1/3, 1/3"
+          - "1/3, 2/3"
+          - "2/3, 1/3"
+          - "1/4, 3/4"
+          - "3/4, 1/4"
+          - "1/4, 1/2, 1/4"
+          - "1/2, 1/4, 1/4"
+          - "1/4, 1/4, 1/2"
+          - "1/8, 6/8, 1/8"
+        selector:
+          columns: 3
+          size: medium
+        fieldsets:
+          - marea-heading
+          - marea-text
+          - marea-collection
+          - marea-slider
+          - marea-diagram
+          - marea-grid4
+          - marea-references
+          - marea-story
+          - marea-layers
+          - marea-image
+          - marea-button
+          - marea-spacer
+
+  files:
+    label: File
+    icon: image
+    fields:
+      files:
+        label: File della pagina
+        type: filelist

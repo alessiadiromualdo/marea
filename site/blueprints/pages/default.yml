@@ -1,4 +1,10 @@
 title: Pagina
+icon: page
+
+options:
+  changeTemplate:
+    - default
+    - collection
 
 tabs:
   content:
@@ -26,6 +32,7 @@ tabs:
         fieldsets:
           - marea-heading
           - marea-text
+          - marea-collection
           - marea-slider
           - marea-diagram
           - marea-grid4

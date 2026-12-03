@@ -1,0 +1,33 @@
+<?php
+$items = $page->children()->listed();
+$columns = (int)$page->collectionColumns()->or('3')->value();
+?>
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= $page->title()->html() . ' | ' . $site->title()->html() ?></title>
+  <?= css(['assets/css/fonts.css', 'assets/css/style.css']) ?>
+</head>
+<body>
+  <header class="site-header">
+    <?php snippet('menu') ?>
+  </header>
+
+  <main class="site-main">
+    <?php snippet('layout', ['field' => $page->layout()]) ?>
+
+    <?php if ($items->isNotEmpty()): ?>
+      <section class="collection-archive" aria-label="<?= $page->title()->html() ?>">
+        <?php snippet('collection-cards', [
+          'items'   => $items,
+          'columns' => $columns,
+        ]) ?>
+      </section>
+    <?php endif ?>
+  </main>
+
+  <?= js(['assets/js/marea-chart.js', 'assets/js/marea-slider.js', 'assets/js/marea-diagram.js', 'assets/js/marea-layers.js'], ['defer' => true]) ?>
+</body>
+</html>

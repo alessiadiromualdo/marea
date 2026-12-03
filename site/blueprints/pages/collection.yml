@@ -1,0 +1,82 @@
+title: Collection
+icon: grid
+
+options:
+  changeTemplate:
+    - default
+    - collection
+
+tabs:
+  content:
+    label: Contenuto
+    icon: text
+    fields:
+      layout:
+        label: Layout introduttivo (8 colonne e 1/3)
+        type: layout
+        layouts:
+          - "1/1"
+          - "1/2, 1/2"
+          - "1/3, 1/3, 1/3"
+          - "1/3, 2/3"
+          - "2/3, 1/3"
+          - "1/4, 3/4"
+          - "3/4, 1/4"
+          - "1/4, 1/2, 1/4"
+          - "1/2, 1/4, 1/4"
+          - "1/4, 1/4, 1/2"
+          - "1/8, 6/8, 1/8"
+        selector:
+          columns: 3
+          size: medium
+        fieldsets:
+          - marea-heading
+          - marea-text
+          - marea-collection
+          - marea-slider
+          - marea-diagram
+          - marea-grid4
+          - marea-references
+          - marea-story
+          - marea-layers
+          - marea-image
+          - marea-button
+          - marea-spacer
+
+      itemsDivider:
+        type: line
+
+      collectionColumns:
+        label: Colonne griglia elementi
+        type: toggles
+        default: "3"
+        reset: false
+        width: 1/2
+        options:
+          "2": 2 colonne
+          "3": 3 colonne
+          "4": 4 colonne
+        help: Numero di card per riga stampate automaticamente sotto il layout.
+
+      items:
+        label: Elementi della collection
+        type: pagelist
+        create:
+          - collection-item
+          - default
+        layout: cards
+        size: small
+        image:
+          query: model.cover.toFile ?? model.images.first
+          ratio: 4/3
+          cover: true
+        info: "{{ model.cardDate }}"
+        empty: Nessun elemento ancora presente. Aggiungi il primo elemento della collection.
+
+  files:
+    label: File
+    icon: image
+    fields:
+      files:
+        label: File della pagina
+        type: filelist
