@@ -402,6 +402,11 @@ b {
   margin-top: 60px;
 }
 
+/* Distanza di 80px tra il blocco slider foto e la sezione successiva (20px gap + 60px margin-top) */
+.layout-row:has(.block-slider) + .layout-row {
+  margin-top: 60px;
+}
+
 .block-slider {
   width: 100%;
 }

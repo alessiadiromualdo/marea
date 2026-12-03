@@ -4,15 +4,67 @@ Title: Marea
 
 Menu:
 
-- 
+-
   label: About
-  link: page://mareaabout000001
+  link: 'page://mareaabout000001'
   newtab: 'false'
-- 
+-
   label: Marea
-  link: page://nmr3oz1rok707lxb
+  link: 'page://nmr3oz1rok707lxb'
   newtab: 'false'
-- 
+-
   label: Risma
-  link: page://marearisma000001
+  link: 'page://marearisma000001'
   newtab: 'false'
+
+----
+
+Logo: 
+
+----
+
+Captioncolormode: variable
+
+----
+
+Captionopacity: 100
+
+----
+
+Captioncolor: 
+
+----
+
+Captionpalette: #FF6666
+
+----
+
+Slidertintmode: 
+
+----
+
+Slidertintcolormode: variable
+
+----
+
+Slidertintintensity: 100
+
+----
+
+Slidertintcolor: 
+
+----
+
+Slidertintpalette: #FF6666
+
+----
+
+Sliderdotcolormode: variable
+
+----
+
+Sliderdotcolor: 
+
+----
+
+Sliderdotpalette: #FF6666
