@@ -581,8 +581,11 @@ b {
   align-items: center;
   flex-shrink: 0;
   gap: 6px;
-  padding-right: 34px; /* Spazio per la costellazione di pallini sul lato destro */
   transform-origin: top center;
+}
+
+.block-diagram__stage:has(.block-diagram__finale) {
+  padding-right: 34px; /* Spazio per la costellazione di pallini sul lato destro */
 }
 
 .block-diagram__circle {
@@ -606,6 +609,31 @@ b {
   width: 120px;
   height: 120px;
   background-color: var(--color-white);
+}
+
+.block-diagram__circle--color {
+  width: 120px;
+  height: 120px;
+}
+
+.block-diagram__circle--yellow {
+  background-color: var(--color-accent-yellow);
+}
+
+.block-diagram__circle--green {
+  background-color: var(--color-accent-green);
+}
+
+.block-diagram__circle--red {
+  background-color: var(--color-accent-red);
+}
+
+.block-diagram__circle--purple {
+  background-color: var(--color-accent-purple);
+}
+
+.block-diagram__circle--blue {
+  background-color: var(--color-accent-blue);
 }
 
 .block-diagram__circle--dense {

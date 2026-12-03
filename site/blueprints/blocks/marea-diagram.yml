@@ -4,55 +4,87 @@ wysiwyg: true
 preview: fields
 
 fields:
-  step1:
-    label: Cerchio bianco 1 (120×120)
-    type: text
-    default: STORIA ZERO
-    width: 1/3
-  step2:
-    label: Cerchio bianco 2 (120×120)
-    type: text
-    default: RACCOLTA DATI
-    width: 1/3
-  step3:
-    label: Cerchio bianco 3 (120×120)
-    type: text
-    default: 32 POSSIBILITÀ NARRATIVE CON 5 LAYER BINARI
-    width: 1/3
+  nodes:
+    label: Nodi dello schema (frecce generate in automatico)
+    type: structure
+    empty: Nessun nodo personalizzato — verrà mostrato lo schema predefinito di Marea. Aggiungi nodi per creare uno schema su misura.
+    help: Aggiungi, rimuovi o trascina i nodi nell'ordine desiderato. Le frecce tra un nodo e il successivo vengono generate automaticamente.
+    columns:
+      type:
+        label: Tipo
+        width: 1/3
+      label:
+        label: Testo / Etichetta
+        width: 2/3
+    fields:
+      type:
+        label: Tipo di nodo
+        type: select
+        default: white
+        empty: false
+        width: 1/2
+        options:
+          white: Cerchio bianco (120×120)
+          color: Cerchio colorato (120×120)
+          cluster: Cluster cerchi colorati (fino a 5)
+          finale: Cerchio finale con pallini colorati
+      color:
+        label: Colore cerchio
+        type: select
+        default: yellow
+        empty: false
+        width: 1/2
+        when:
+          type: color
+        options:
+          yellow: Giallo (#FFF176)
+          green: Verde (#83E6A0)
+          red: Rosso (#FF6666)
+          purple: Viola (#C49AFF)
+          blue: Azzurro (#80BFFF)
+      label:
+        label: Testo del cerchio
+        type: text
+        placeholder: Es. STORIA ZERO
+        help: Usato per cerchio bianco, cerchio colorato e cerchio finale (ignorato per il Cluster).
+      layerGreen:
+        label: Cerchio verde #83E6A0
+        type: text
+        width: 1/5
+        placeholder: Es. ANIMALI
+        when:
+          type: cluster
+      layerYellow:
+        label: Cerchio giallo #FFF176
+        type: text
+        width: 1/5
+        placeholder: Es. AMBIENTAZIONE
+        when:
+          type: cluster
+      layerPurple:
+        label: Cerchio viola #C49AFF
+        type: text
+        width: 1/5
+        placeholder: Es. ESOTERISMO
+        when:
+          type: cluster
+      layerRed:
+        label: Cerchio rosso #FF6666
+        type: text
+        width: 1/5
+        placeholder: Es. EMOZIONI
+        when:
+          type: cluster
+      layerBlue:
+        label: Cerchio azzurro #80BFFF
+        type: text
+        width: 1/5
+        placeholder: Es. METEO
+        when:
+          type: cluster
 
-  layerGreen:
-    label: Cerchio verde #83E6A0 (130×130)
+  ariaLabel:
+    label: Descrizione accessibile (opzionale)
     type: text
-    default: ANIMALI
-    width: 1/5
-  layerYellow:
-    label: Cerchio giallo #FFF176 (130×130)
-    type: text
-    default: AMBIENTAZIONE
-    width: 1/5
-  layerPurple:
-    label: Cerchio viola #C49AFF (130×130)
-    type: text
-    default: ESOTERISMO
-    width: 1/5
-  layerRed:
-    label: Cerchio rosso #FF6666 (130×130)
-    type: text
-    default: EMOZIONI
-    width: 1/5
-  layerBlue:
-    label: Cerchio azzurro #80BFFF (130×130)
-    type: text
-    default: METEO
-    width: 1/5
-
-  step4:
-    label: Cerchio bianco 4 (120×120)
-    type: text
-    default: INTERAZIONE SUL SITO
-    width: 1/2
-  step5:
-    label: Cerchio bianco 5 finale (120×120)
-    type: text
-    default: STORIE PARAMETRIZZATE
-    width: 1/2
+    placeholder: Schema del funzionamento
+    help: Testo descrittivo letto dagli screen reader.

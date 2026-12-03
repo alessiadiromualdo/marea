@@ -1,15 +1,4 @@
 <?php
-$step1       = $block->step1()->or('STORIA ZERO')->value();
-$step2       = $block->step2()->or('RACCOLTA DATI')->value();
-$step3       = $block->step3()->or('32 POSSIBILITÀ NARRATIVE CON 5 LAYER BINARI')->value();
-$layerGreen  = $block->layerGreen()->or('ANIMALI')->value();
-$layerYellow = $block->layerYellow()->or('AMBIENTAZIONE')->value();
-$layerPurple = $block->layerPurple()->or('ESOTERISMO')->value();
-$layerRed    = $block->layerRed()->or('EMOZIONI')->value();
-$layerBlue   = $block->layerBlue()->or('METEO')->value();
-$step4       = $block->step4()->or('INTERAZIONE SUL SITO')->value();
-$step5       = $block->step5()->or('STORIE PARAMETRIZZATE')->value();
-
 $renderArrow = static function (): string {
   return '<span class="block-diagram__arrow" aria-hidden="true">'
     . '<svg width="30" height="14" viewBox="0 0 30 14" fill="none" xmlns="http://www.w3.org/2000/svg">'
@@ -19,10 +8,8 @@ $renderArrow = static function (): string {
     . '</span>';
 };
 
-// Costellazione organica di pallini colorati ben aderenti al bordo del cerchio "STORIE PARAMETRIZZATE"
-// Cerchio 120x120 centrato a (98, 120), raggio 60px (x: 38..158, y: 60..180); testo centrale libero
+// Costellazione organica di pallini colorati aderenti al bordo del cerchio finale (120x120)
 $burstDots = [
-  // Corona superiore aderente al bordo alto
   ['x' => 48,  'y' => 56,  's' => 11, 'c' => 'yellow'],
   ['x' => 56,  'y' => 46,  's' => 22, 'c' => 'purple'],
   ['x' => 64,  'y' => 36,  's' => 13, 'c' => 'yellow'],
@@ -36,10 +23,8 @@ $burstDots = [
   ['x' => 132, 'y' => 62,  's' => 14, 'c' => 'purple'],
   ['x' => 142, 'y' => 62,  's' => 20, 'c' => 'blue'],
   ['x' => 140, 'y' => 78,  's' => 15, 'c' => 'red'],
-  // Lato destro e sinistra alta/bassa (libero il centro-sinistra per la freccia)
   ['x' => 154, 'y' => 94,  's' => 19, 'c' => 'green'],
   ['x' => 34,  'y' => 72,  's' => 14, 'c' => 'blue'],
-  // Corona inferiore aderente al bordo basso
   ['x' => 36,  'y' => 144, 's' => 21, 'c' => 'purple'],
   ['x' => 52,  'y' => 148, 's' => 15, 'c' => 'blue'],
   ['x' => 68,  'y' => 154, 's' => 14, 'c' => 'red'],
@@ -51,65 +36,114 @@ $burstDots = [
   ['x' => 126, 'y' => 150, 's' => 15, 'c' => 'blue'],
   ['x' => 138, 'y' => 146, 's' => 22, 'c' => 'purple'],
 ];
+
+$validColors = ['yellow', 'green', 'red', 'purple', 'blue'];
+$nodes = [];
+
+if ($block->nodes()->isNotEmpty()) {
+  foreach ($block->nodes()->toStructure() as $item) {
+    $type = $item->type()->or('white')->value();
+    if (!in_array($type, ['white', 'color', 'cluster', 'finale'], true)) {
+      $type = 'white';
+    }
+
+    if ($type === 'cluster') {
+      $layers = [];
+      $layerMap = [
+        'green'  => $item->layerGreen()->value(),
+        'yellow' => $item->layerYellow()->value(),
+        'purple' => $item->layerPurple()->value(),
+        'red'    => $item->layerRed()->value(),
+        'blue'   => $item->layerBlue()->value(),
+      ];
+      foreach ($layerMap as $c => $lbl) {
+        if (trim((string)$lbl) !== '') {
+          $layers[$c] = (string)$lbl;
+        }
+      }
+      if (!empty($layers)) {
+        $nodes[] = [
+          'type'   => 'cluster',
+          'layers' => $layers,
+        ];
+      }
+    } else {
+      $color = $item->color()->or('yellow')->value();
+      if (!in_array($color, $validColors, true)) {
+        $color = 'yellow';
+      }
+      $nodes[] = [
+        'type'  => $type,
+        'label' => $item->label()->value(),
+        'color' => $color,
+      ];
+    }
+  }
+}
+
+// Retrocompatibilità e schema predefinito se non sono stati aggiunti nodi personalizzati
+if (empty($nodes)) {
+  $nodes = [
+    ['type' => 'white', 'label' => $block->step1()->or('STORIA ZERO')->value()],
+    ['type' => 'white', 'label' => $block->step2()->or('RACCOLTA DATI')->value()],
+    ['type' => 'white', 'label' => $block->step3()->or('32 POSSIBILITÀ NARRATIVE CON 5 LAYER BINARI')->value()],
+    [
+      'type'   => 'cluster',
+      'layers' => [
+        'green'  => $block->layerGreen()->or('ANIMALI')->value(),
+        'yellow' => $block->layerYellow()->or('AMBIENTAZIONE')->value(),
+        'purple' => $block->layerPurple()->or('ESOTERISMO')->value(),
+        'red'    => $block->layerRed()->or('EMOZIONI')->value(),
+        'blue'   => $block->layerBlue()->or('METEO')->value(),
+      ],
+    ],
+    ['type' => 'white',  'label' => $block->step4()->or('INTERAZIONE SUL SITO')->value()],
+    ['type' => 'finale', 'label' => $block->step5()->or('STORIE PARAMETRIZZATE')->value()],
+  ];
+}
+
+$ariaLabel = $block->ariaLabel()->or('Schema del funzionamento di Marea: dalla Storia Zero alle Storie Parametrizzate')->value();
 ?>
-<div class="block-diagram" data-marea-diagram role="img" aria-label="Schema del funzionamento di Marea: dalla Storia Zero alle Storie Parametrizzate">
+<div class="block-diagram" data-marea-diagram role="img" aria-label="<?= esc($ariaLabel) ?>">
   <div class="block-diagram__stage" data-diagram-stage>
-    <div class="block-diagram__node block-diagram__circle block-diagram__circle--white">
-      <span class="block-diagram__label"><?= esc($step1) ?></span>
-    </div>
+    <?php foreach ($nodes as $index => $node): ?>
+      <?php if ($index > 0): ?>
+        <?= $renderArrow() ?>
+      <?php endif ?>
 
-    <?= $renderArrow() ?>
-
-    <div class="block-diagram__node block-diagram__circle block-diagram__circle--white">
-      <span class="block-diagram__label"><?= esc($step2) ?></span>
-    </div>
-
-    <?= $renderArrow() ?>
-
-    <div class="block-diagram__node block-diagram__circle block-diagram__circle--white block-diagram__circle--dense">
-      <span class="block-diagram__label"><?= esc($step3) ?></span>
-    </div>
-
-    <?= $renderArrow() ?>
-
-    <div class="block-diagram__cluster">
-      <div class="block-diagram__circle block-diagram__circle--layer block-diagram__layer--green">
-        <span class="block-diagram__label"><?= esc($layerGreen) ?></span>
-      </div>
-      <div class="block-diagram__circle block-diagram__circle--layer block-diagram__layer--yellow">
-        <span class="block-diagram__label"><?= esc($layerYellow) ?></span>
-      </div>
-      <div class="block-diagram__circle block-diagram__circle--layer block-diagram__layer--purple">
-        <span class="block-diagram__label"><?= esc($layerPurple) ?></span>
-      </div>
-      <div class="block-diagram__circle block-diagram__circle--layer block-diagram__layer--red">
-        <span class="block-diagram__label"><?= esc($layerRed) ?></span>
-      </div>
-      <div class="block-diagram__circle block-diagram__circle--layer block-diagram__layer--blue">
-        <span class="block-diagram__label"><?= esc($layerBlue) ?></span>
-      </div>
-    </div>
-
-    <?= $renderArrow() ?>
-
-    <div class="block-diagram__node block-diagram__circle block-diagram__circle--white">
-      <span class="block-diagram__label"><?= esc($step4) ?></span>
-    </div>
-
-    <?= $renderArrow() ?>
-
-    <div class="block-diagram__finale">
-      <div class="block-diagram__burst" aria-hidden="true">
-        <?php foreach ($burstDots as $dot): ?>
-          <span
-            class="block-diagram__burst-dot block-diagram__burst-dot--<?= $dot['c'] ?>"
-            style="left: <?= $dot['x'] ?>px; top: <?= $dot['y'] ?>px; width: <?= $dot['s'] ?>px; height: <?= $dot['s'] ?>px;"
-          ></span>
-        <?php endforeach ?>
-      </div>
-      <div class="block-diagram__circle block-diagram__circle--white block-diagram__circle--finale">
-        <span class="block-diagram__label"><?= esc($step5) ?></span>
-      </div>
-    </div>
+      <?php if ($node['type'] === 'cluster'): ?>
+        <div class="block-diagram__cluster">
+          <?php foreach ($node['layers'] as $layerColor => $layerLabel): ?>
+            <div class="block-diagram__circle block-diagram__circle--layer block-diagram__layer--<?= esc($layerColor) ?>">
+              <span class="block-diagram__label"><?= esc($layerLabel) ?></span>
+            </div>
+          <?php endforeach ?>
+        </div>
+      <?php elseif ($node['type'] === 'finale'): ?>
+        <div class="block-diagram__finale">
+          <div class="block-diagram__burst" aria-hidden="true">
+            <?php foreach ($burstDots as $dot): ?>
+              <span
+                class="block-diagram__burst-dot block-diagram__burst-dot--<?= $dot['c'] ?>"
+                style="left: <?= $dot['x'] ?>px; top: <?= $dot['y'] ?>px; width: <?= $dot['s'] ?>px; height: <?= $dot['s'] ?>px;"
+              ></span>
+            <?php endforeach ?>
+          </div>
+          <div class="block-diagram__circle block-diagram__circle--white block-diagram__circle--finale">
+            <span class="block-diagram__label"><?= esc($node['label']) ?></span>
+          </div>
+        </div>
+      <?php elseif ($node['type'] === 'color'): ?>
+        <?php $isDense = mb_strlen((string)$node['label'], 'UTF-8') > 24; ?>
+        <div class="block-diagram__node block-diagram__circle block-diagram__circle--color block-diagram__circle--<?= esc($node['color']) ?><?= $isDense ? ' block-diagram__circle--dense' : '' ?>">
+          <span class="block-diagram__label"><?= esc($node['label']) ?></span>
+        </div>
+      <?php else: ?>
+        <?php $isDense = mb_strlen((string)$node['label'], 'UTF-8') > 24; ?>
+        <div class="block-diagram__node block-diagram__circle block-diagram__circle--white<?= $isDense ? ' block-diagram__circle--dense' : '' ?>">
+          <span class="block-diagram__label"><?= esc($node['label']) ?></span>
+        </div>
+      <?php endif ?>
+    <?php endforeach ?>
   </div>
 </div>
