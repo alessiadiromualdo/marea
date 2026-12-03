@@ -714,6 +714,65 @@ b {
   background-color: var(--color-accent-blue);
 }
 
+/* ==========================================================================
+   Blocco Custom Griglia 4 Rettangoli (1000x1100 -> 4 rettangoli adattivi 518x567)
+   Alternati bianco (#FFFFFF) e grigio (#D9D9D9), sottotitolo 36px + testo 18px/20px
+   ========================================================================== */
+
+.block-grid4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: 1000px;
+  aspect-ratio: 1000 / 1100;
+  margin-left: auto;
+}
+
+.block-grid4__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 28px;
+  min-width: 0;
+  min-height: 0;
+  color: var(--color-ink);
+}
+
+.block-grid4__card--white {
+  background-color: var(--color-white);
+}
+
+.block-grid4__card--gray {
+  background-color: var(--color-header-active); /* #D9D9D9 */
+}
+
+.block-grid4__subtitle {
+  font-family: var(--font-text);
+  font-size: clamp(22px, 2.5vw, 36px);
+  font-weight: 700;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
+  line-height: 1.12;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.block-grid4__text {
+  font-family: var(--font-text);
+  font-size: 18px;
+  font-weight: 400;
+  font-variation-settings: "wght" var(--weight-parabole-regular);
+  line-height: 20px;
+  color: var(--color-ink);
+}
+
+.block-grid4__text a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 /* Blocco Intro Marea (solo Home) — sinistra, 40px fluido Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
@@ -724,14 +783,14 @@ b {
   margin-top: 38px; /* 20px di gap .page-layouts + 38px = 58px esatti */
 }
 
-/* Righe a 2 colonne allineate al lato sinistro del rettangolo Marea (secondo blocco e sezioni con titolo a sinistra) */
+/* Righe a 2 colonne allineate al lato sinistro del rettangolo Marea (escluse le righe esplicite in 1/3 + 2/3) */
 .layout-row:has(.block-intro) + .layout-row,
-.layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) {
+.layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) {
   grid-template-columns: calc((100% - min(var(--header-active-max-width), 55vw)) / 2 - var(--grid-gutter)) 1fr;
 }
 
 .layout-row:has(.block-intro) + .layout-row > .layout-column,
-.layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column {
+.layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column {
   grid-column: auto;
 }
 
@@ -1006,5 +1065,15 @@ b {
   .block-slider__frame,
   .block-slider__img {
     height: 320px;
+  }
+
+  .block-grid4 {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    aspect-ratio: auto;
+  }
+
+  .block-grid4__card {
+    padding: 20px;
   }
 }
