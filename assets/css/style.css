@@ -852,7 +852,7 @@ b {
   font-variation-settings: "wght" 400, "opsz" 18;
   font-optical-sizing: auto;
   font-feature-settings: "liga" 1, "kern" 1;
-  line-height: 26px;
+  line-height: 28px;
   color: var(--color-ink);
   text-align: left;
 }
@@ -883,12 +883,12 @@ b {
 .block-story__dropcap {
   float: left;
   font-family: var(--font-story);
-  font-size: 74px;
+  font-size: 82px;
   font-weight: 400;
   font-variation-settings: "wght" 400, "opsz" 72;
   font-feature-settings: "swsh" 1, "kern" 1;
   line-height: 0.78;
-  padding-top: 6px;
+  padding-top: 7px;
   padding-right: 12px;
   padding-bottom: 4px;
   color: var(--color-ink);
