@@ -9,22 +9,25 @@ $makePlaceholder = static function (int $w, int $h, string $label): string {
 
 $items = [
   [
-    'subtitle'    => $block->item1Subtitle()->value(),
-    'file'        => $block->item1Image()->toFile(),
-    'text'        => $block->item1Text()->value(),
-    'placeholder' => $makePlaceholder(230, 299, 'Foto 01'),
+    'subtitle'     => $block->item1Subtitle()->value(),
+    'file'         => $block->item1Image()->toFile(),
+    'text'         => $block->item1Text()->value(),
+    'placeholder'  => $makePlaceholder(230, 299, 'Foto 01'),
+    'defaultRatio' => round(230 / 299, 4),
   ],
   [
-    'subtitle'    => $block->item2Subtitle()->value(),
-    'file'        => $block->item2Image()->toFile(),
-    'text'        => $block->item2Text()->value(),
-    'placeholder' => $makePlaceholder(280, 299, 'Foto 02'),
+    'subtitle'     => $block->item2Subtitle()->value(),
+    'file'         => $block->item2Image()->toFile(),
+    'text'         => $block->item2Text()->value(),
+    'placeholder'  => $makePlaceholder(280, 299, 'Foto 02'),
+    'defaultRatio' => round(280 / 299, 4),
   ],
   [
-    'subtitle'    => $block->item3Subtitle()->value(),
-    'file'        => $block->item3Image()->toFile(),
-    'text'        => $block->item3Text()->value(),
-    'placeholder' => $makePlaceholder(210, 299, 'Foto 03'),
+    'subtitle'     => $block->item3Subtitle()->value(),
+    'file'         => $block->item3Image()->toFile(),
+    'text'         => $block->item3Text()->value(),
+    'placeholder'  => $makePlaceholder(210, 299, 'Foto 03'),
+    'defaultRatio' => round(210 / 299, 4),
   ],
 ];
 ?>
@@ -32,13 +35,17 @@ $items = [
   <div class="block-references__list">
     <?php foreach ($items as $idx => $item): ?>
       <?php
-      $file = $item['file'];
-      $src  = $file ? $file->url() : $item['placeholder'];
-      $alt  = $file
+      $file  = $item['file'];
+      $src   = $file ? $file->url() : $item['placeholder'];
+      $alt   = $file
         ? $file->alt()->or($item['subtitle'])->or('Figura di riferimento ' . ($idx + 1))->value()
         : ($item['subtitle'] ?: 'Figura di riferimento ' . ($idx + 1));
+      $ratio = ($file && $file->height() > 0)
+        ? round($file->width() / $file->height(), 4)
+        : $item['defaultRatio'];
+      $ratio = max(0.4, min(2.5, (float)$ratio));
       ?>
-      <article class="block-references__item">
+      <article class="block-references__item" style="--ref-ratio: <?= $ratio ?>;">
         <?php if ($item['subtitle'] !== ''): ?>
           <h3 class="block-references__subtitle"><?= esc($item['subtitle']) ?></h3>
         <?php endif ?>
