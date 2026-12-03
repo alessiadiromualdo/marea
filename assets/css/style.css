@@ -943,7 +943,9 @@ b {
   transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
 }
 
-.block-layers__item.is-active .block-layers__label {
+.block-layers__item.is-active .block-layers__label,
+.block-layers__item:has(.block-layers__dot:hover) .block-layers__label,
+.block-layers__item:has(.block-layers__dot:focus-visible) .block-layers__label {
   opacity: 1;
   visibility: visible;
   transform: translateX(0);
