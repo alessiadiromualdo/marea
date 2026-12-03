@@ -988,23 +988,23 @@ b {
   background-color: var(--layer-color, var(--color-ink));
 }
 
-/* Blocco Intro Marea (solo Home) — sinistra, 40px fluido Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
+/* Blocco Testo con pallini — quando è il primo blocco della pagina, 40px sotto header */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
 }
 
-/* Distanza di 58px sotto il primo blocco */
-.layout-row:has(.block-intro) + .layout-row {
+/* Distanza di 58px sotto il primo blocco introduttivo */
+.layout-row:first-child:has(.block-intro) + .layout-row {
   margin-top: 38px; /* 20px di gap .page-layouts + 38px = 58px esatti */
 }
 
 /* Righe a 2 colonne allineate al lato sinistro del rettangolo Marea (escluse le righe esplicite in 1/3 + 2/3) */
-.layout-row:has(.block-intro) + .layout-row,
+.layout-row:first-child:has(.block-intro) + .layout-row,
 .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) {
   grid-template-columns: calc((100% - min(var(--header-active-max-width), 55vw)) / 2 - var(--grid-gutter)) 1fr;
 }
 
-.layout-row:has(.block-intro) + .layout-row > .layout-column,
+.layout-row:first-child:has(.block-intro) + .layout-row > .layout-column,
 .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column {
   grid-column: auto;
 }
@@ -1091,6 +1091,18 @@ b {
   padding-top: 12px;
 }
 
+.block-intro--align-left {
+  text-align: left;
+}
+
+.block-intro--align-center {
+  text-align: center;
+}
+
+.block-intro--align-right {
+  text-align: right;
+}
+
 .block-intro__text {
   font-family: var(--font-text);
   font-size: clamp(26px, 2.8vw, 40px);
@@ -1099,6 +1111,18 @@ b {
   line-height: 48px;
   color: var(--color-ink);
   margin: 0;
+}
+
+.block-intro--size-body .block-intro__text {
+  font-size: 18px;
+  font-weight: 400;
+  font-variation-settings: "wght" var(--weight-parabole-regular);
+  line-height: 24px;
+}
+
+.block-intro--size-body .block-intro__dot {
+  width: 12px;
+  height: 12px;
 }
 
 .block-intro__anchor {
@@ -1478,7 +1502,7 @@ b {
 
 /* Responsive mobile */
 @media (max-width: 720px) {
-  .layout-row:has(.block-intro) + .layout-row,
+  .layout-row:first-child:has(.block-intro) + .layout-row,
   .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)),
   .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
     grid-template-columns: 1fr;

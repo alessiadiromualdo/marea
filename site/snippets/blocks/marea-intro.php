@@ -49,7 +49,11 @@ $rendered = preg_replace_callback(
 );
 ?>
 <?php if ($block->text()->isNotEmpty()): ?>
-<div class="block-intro">
+<?php
+$align = $block->align()->or('left')->value();
+$size  = $block->size()->or('display')->value();
+?>
+<div class="block-intro block-intro--align-<?= esc($align) ?> block-intro--size-<?= esc($size) ?>">
   <p class="block-intro__text"><?= $rendered ?></p>
 </div>
 <?php endif ?>

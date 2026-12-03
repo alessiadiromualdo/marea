@@ -1,13 +1,32 @@
-name: Intro Marea (con pallini)
+name: Testo con pallini
 icon: text
 wysiwyg: true
 preview: fields
 
 fields:
   text:
-    label: Testo introduttivo
+    label: Testo
     type: textarea
     buttons: false
-    placeholder: Scrivi il testo introduttivo di Marea...
+    placeholder: Scrivi il testo...
     help: >-
-      Inserisci [yellow], [green], [red], [purple] o [blue] subito dopo una lettera o parola per posizionare un pallino 22×22 sopra di essa come badge.
+      Inserisci [yellow], [green], [red], [purple] o [blue] (oppure [giallo], [verde], [rosso], [viola], [azzurro]) subito dopo una lettera o parola per posizionare un pallino sopra di essa come badge.
+  align:
+    label: Allineamento
+    type: toggles
+    default: left
+    reset: false
+    width: 1/2
+    options:
+      left: Sinistra
+      center: Centro
+      right: Destra
+  size:
+    label: Dimensione testo
+    type: select
+    default: display
+    empty: false
+    width: 1/2
+    options:
+      display: Grande (40px Bold — default)
+      body: Normale (18px Regular)
