@@ -5,7 +5,7 @@ preview: fields
 
 fields:
   slides:
-    label: Foto e didascalie (numero variabile)
+    label: Foto, didascalie e colori (numero variabile)
     type: structure
     empty: Nessuna foto inserita (verranno mostrate 4 anteprime segnaposto finché non aggiungi le tue foto)
     help: Aggiungi, rimuovi o riordina le slide. Il numero di foto, didascalie e pallini 10×10 sotto lo slider si aggiorna automaticamente.
@@ -33,29 +33,3 @@ fields:
           "#C49AFF": Viola
           "#80BFFF": Azzurro
         help: Vuoto = segue i colori della palette in sequenza. Coordina viraggio foto, didascalia e pallino attivo.
-
-  tintLine:
-    type: line
-
-  tintHeadline:
-    label: Impostazioni colore viraggio (coordinato con didascalia e pallino attivo)
-    type: headline
-    numbered: false
-
-  tintPalette:
-    label: Colori variabili (palette)
-    type: checkboxes
-    columns: 5
-    default:
-      - "#FFF176"
-      - "#83E6A0"
-      - "#FF6666"
-      - "#C49AFF"
-      - "#80BFFF"
-    options:
-      "#FFF176": Giallo (#FFF176)
-      "#83E6A0": Verde (#83E6A0)
-      "#FF6666": Rosso (#FF6666)
-      "#C49AFF": Viola (#C49AFF)
-      "#80BFFF": Azzurro (#80BFFF)
-    help: I colori selezionati vengono applicati in sequenza al viraggio duotone della foto in focus, alla didascalia e al pallino attivo.

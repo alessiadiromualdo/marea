@@ -1,9 +1,6 @@
 <?php
 $defaultPalette = ['#FFF176', '#83E6A0', '#FF6666', '#C49AFF', '#80BFFF'];
 
-$paletteList = array_values(array_filter(array_map('trim', $block->tintPalette()->split(','))));
-$tintPalette = !empty($paletteList) ? $paletteList : $defaultPalette;
-
 $pickPaletteColor = static function (array $palette, int $index): string {
   return $palette[$index % count($palette)];
 };
@@ -18,7 +15,7 @@ foreach ($slidesStructure as $slide) {
     continue;
   }
 
-  $coordinatedColor = $slide->tintColor()->or($pickPaletteColor($tintPalette, $slideIndex))->value();
+  $coordinatedColor = $slide->tintColor()->or($pickPaletteColor($defaultPalette, $slideIndex))->value();
 
   $items[] = [
     'src'     => $file->url(),
@@ -71,7 +68,7 @@ if (empty($items)) {
       'src'     => $ph['src'],
       'alt'     => $ph['alt'],
       'caption' => $ph['caption'],
-      'color'   => $pickPaletteColor($tintPalette, $idx),
+      'color'   => $pickPaletteColor($defaultPalette, $idx),
     ];
   }
 }
