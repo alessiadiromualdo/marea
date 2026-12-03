@@ -9,8 +9,7 @@ fields:
     type: textarea
     buttons: false
     placeholder: Scrivi il testo...
-    help: >-
-      Inserisci [yellow], [green], [red], [purple] o [blue] (oppure [giallo], [verde], [rosso], [viola], [azzurro]) subito dopo una lettera o parola per posizionare un pallino sopra di essa come badge.
+    help: I pallini colorati della palette Marea vengono posizionati automaticamente sul testo in modo uniforme.
   align:
     label: Allineamento
     type: toggles
