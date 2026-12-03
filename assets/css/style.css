@@ -838,6 +838,62 @@ b {
   text-underline-offset: 0.18em;
 }
 
+/* ==========================================================================
+   Blocco Custom Storia Narrativa Parametrizzata (ABC Gramercy 18px)
+   Larghezza uguale al rettangolo Marea nella header, centrato nella pagina, capolettera L con swash
+   ========================================================================== */
+
+.block-story {
+  width: min(var(--header-active-max-width), 55vw);
+  max-width: 100%;
+  font-family: var(--font-story);
+  font-size: 18px;
+  font-weight: 400;
+  font-variation-settings: "wght" 400, "opsz" 18;
+  font-optical-sizing: auto;
+  font-feature-settings: "liga" 1, "kern" 1;
+  line-height: 26px;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.layout-column:only-child .block-story {
+  margin-inline: auto;
+}
+
+.block-story p {
+  margin: 0 0 20px;
+}
+
+.block-story p:last-child {
+  margin-bottom: 0;
+}
+
+.block-story strong,
+.block-story b {
+  font-weight: 700;
+  font-variation-settings: "wght" 700, "opsz" 18;
+}
+
+.block-story a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.block-story__dropcap {
+  float: left;
+  font-family: var(--font-story);
+  font-size: 74px;
+  font-weight: 400;
+  font-variation-settings: "wght" 400, "opsz" 72;
+  font-feature-settings: "swsh" 1, "kern" 1;
+  line-height: 0.78;
+  padding-top: 6px;
+  padding-right: 12px;
+  padding-bottom: 4px;
+  color: var(--color-ink);
+}
+
 /* Blocco Intro Marea (solo Home) — sinistra, 40px fluido Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
@@ -1167,5 +1223,9 @@ b {
     height: auto;
     max-height: 299px;
     object-fit: contain;
+  }
+
+  .block-story {
+    width: 100%;
   }
 }

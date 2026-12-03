@@ -1,0 +1,22 @@
+name: Storia Narrativa (ABC Gramercy)
+icon: book
+preview: fields
+wysiwyg: true
+fields:
+  text:
+    label: Testo della storia narrativa parametrizzata
+    type: writer
+    nodes:
+      - paragraph
+    marks:
+      - italic
+      - bold
+      - link
+    placeholder: Inserisci il testo della storia narrativa...
+  dropcap:
+    label: Capolettera iniziale con swash
+    type: toggle
+    default: true
+    text:
+      - Disattivo
+      - Attivo (prima lettera con swash)

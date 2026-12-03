@@ -30,6 +30,7 @@ tabs:
           - marea-diagram
           - marea-grid4
           - marea-references
+          - marea-story
           - marea-heading
           - marea-text
           - marea-image
