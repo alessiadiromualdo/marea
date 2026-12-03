@@ -29,5 +29,3 @@ fields:
     label: Testo
     type: text
     placeholder: Inserisci il titolo...
-    help: >-
-      Opzionale: inserisci [yellow], [green], [red], [purple] o [blue] subito dopo una lettera o parola per aggiungere un pallino colorato.
