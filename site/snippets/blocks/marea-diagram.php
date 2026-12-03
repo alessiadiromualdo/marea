@@ -19,37 +19,37 @@ $renderArrow = static function (): string {
     . '</span>';
 };
 
-// Costellazione organica di pallini colorati attorno e leggermente sopra il bordo del cerchio "STORIE PARAMETRIZZATE"
-// Coordinate (x, y) relative al contenitore 210x240 con cerchio bianco 120x120 centrato (x: 38..158, y: 60..180)
+// Costellazione organica di pallini colorati ben aderenti al bordo del cerchio "STORIE PARAMETRIZZATE"
+// Cerchio 120x120 centrato a (98, 120), raggio 60px (x: 38..158, y: 60..180); testo centrale libero
 $burstDots = [
-  // Corona superiore (alcuni sormontano leggermente il bordo alto del cerchio, lasciando libero il testo centrale)
-  ['x' => 42,  'y' => 44,  's' => 11, 'c' => 'yellow'],
-  ['x' => 52,  'y' => 34,  's' => 22, 'c' => 'purple'],
-  ['x' => 60,  'y' => 22,  's' => 13, 'c' => 'yellow'],
-  ['x' => 84,  'y' => 46,  's' => 24, 'c' => 'red'],
-  ['x' => 94,  'y' => 26,  's' => 14, 'c' => 'red'],
-  ['x' => 104, 'y' => 38,  's' => 18, 'c' => 'blue'],
-  ['x' => 112, 'y' => 20,  's' => 13, 'c' => 'green'],
-  ['x' => 124, 'y' => 10,  's' => 22, 'c' => 'yellow'],
-  ['x' => 132, 'y' => 38,  's' => 15, 'c' => 'blue'],
-  ['x' => 146, 'y' => 36,  's' => 20, 'c' => 'yellow'],
-  ['x' => 136, 'y' => 56,  's' => 14, 'c' => 'purple'],
-  ['x' => 148, 'y' => 54,  's' => 20, 'c' => 'blue'],
-  ['x' => 144, 'y' => 74,  's' => 15, 'c' => 'red'],
+  // Corona superiore aderente al bordo alto
+  ['x' => 48,  'y' => 56,  's' => 11, 'c' => 'yellow'],
+  ['x' => 56,  'y' => 46,  's' => 22, 'c' => 'purple'],
+  ['x' => 64,  'y' => 36,  's' => 13, 'c' => 'yellow'],
+  ['x' => 84,  'y' => 54,  's' => 24, 'c' => 'red'],
+  ['x' => 94,  'y' => 38,  's' => 14, 'c' => 'red'],
+  ['x' => 104, 'y' => 48,  's' => 18, 'c' => 'blue'],
+  ['x' => 110, 'y' => 34,  's' => 13, 'c' => 'green'],
+  ['x' => 120, 'y' => 26,  's' => 22, 'c' => 'yellow'],
+  ['x' => 128, 'y' => 48,  's' => 15, 'c' => 'blue'],
+  ['x' => 138, 'y' => 46,  's' => 20, 'c' => 'yellow'],
+  ['x' => 132, 'y' => 62,  's' => 14, 'c' => 'purple'],
+  ['x' => 142, 'y' => 62,  's' => 20, 'c' => 'blue'],
+  ['x' => 140, 'y' => 78,  's' => 15, 'c' => 'red'],
   // Lato destro e sinistra alta/bassa (libero il centro-sinistra per la freccia)
-  ['x' => 168, 'y' => 90,  's' => 19, 'c' => 'green'],
-  ['x' => 24,  'y' => 64,  's' => 14, 'c' => 'blue'],
-  // Corona inferiore (alcuni sormontano leggermente il bordo basso del cerchio)
-  ['x' => 28,  'y' => 148, 's' => 21, 'c' => 'purple'],
-  ['x' => 46,  'y' => 152, 's' => 15, 'c' => 'blue'],
-  ['x' => 66,  'y' => 160, 's' => 14, 'c' => 'red'],
-  ['x' => 72,  'y' => 174, 's' => 19, 'c' => 'yellow'],
-  ['x' => 60,  'y' => 184, 's' => 23, 'c' => 'blue'],
-  ['x' => 82,  'y' => 194, 's' => 15, 'c' => 'purple'],
-  ['x' => 98,  'y' => 178, 's' => 24, 'c' => 'green'],
-  ['x' => 116, 'y' => 194, 's' => 20, 'c' => 'red'],
-  ['x' => 130, 'y' => 154, 's' => 15, 'c' => 'blue'],
-  ['x' => 144, 'y' => 152, 's' => 22, 'c' => 'purple'],
+  ['x' => 154, 'y' => 94,  's' => 19, 'c' => 'green'],
+  ['x' => 34,  'y' => 72,  's' => 14, 'c' => 'blue'],
+  // Corona inferiore aderente al bordo basso
+  ['x' => 36,  'y' => 144, 's' => 21, 'c' => 'purple'],
+  ['x' => 52,  'y' => 148, 's' => 15, 'c' => 'blue'],
+  ['x' => 68,  'y' => 154, 's' => 14, 'c' => 'red'],
+  ['x' => 74,  'y' => 164, 's' => 19, 'c' => 'yellow'],
+  ['x' => 64,  'y' => 172, 's' => 23, 'c' => 'blue'],
+  ['x' => 84,  'y' => 180, 's' => 15, 'c' => 'purple'],
+  ['x' => 98,  'y' => 168, 's' => 24, 'c' => 'green'],
+  ['x' => 114, 'y' => 180, 's' => 20, 'c' => 'red'],
+  ['x' => 126, 'y' => 150, 's' => 15, 'c' => 'blue'],
+  ['x' => 138, 'y' => 146, 's' => 22, 'c' => 'purple'],
 ];
 ?>
 <div class="block-diagram" data-marea-diagram role="img" aria-label="Schema del funzionamento di Marea: dalla Storia Zero alle Storie Parametrizzate">

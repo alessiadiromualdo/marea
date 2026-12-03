@@ -556,7 +556,7 @@ b {
   align-items: center;
   flex-shrink: 0;
   gap: 6px;
-  padding-right: 48px; /* Spazio per la costellazione di pallini sul lato destro */
+  padding-right: 34px; /* Spazio per la costellazione di pallini sul lato destro */
   transform-origin: top center;
 }
 
