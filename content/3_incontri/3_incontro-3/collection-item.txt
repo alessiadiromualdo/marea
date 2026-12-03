@@ -1,0 +1,29 @@
+Title: Incontro 3
+
+----
+
+Cover: - 'file://5d9bn5oljtgxajcp'
+
+----
+
+Cardcolor: auto
+
+----
+
+Carddate: 3 dicembre 2026
+
+----
+
+Cardmeta: Risma
+
+----
+
+Cardexcerpt: Ho creato delle pagine che sono in realtà delle collection (OHo creato delle pagine che sono in realtà delle collection (OHo creato delle pagine che sono in realtà delle collection (OHo creato delle pagine che sono in realtà delle collection (O
+
+----
+
+Layout: 
+
+----
+
+Uuid: uvgqywaw51n9ef51

@@ -1,0 +1,29 @@
+Title: Incontro 1
+
+----
+
+Cover: - 'file://nbob7i8ovry17kdh'
+
+----
+
+Cardcolor: auto
+
+----
+
+Carddate: 3 dicembre 2026
+
+----
+
+Cardmeta: Risma
+
+----
+
+Cardexcerpt: Ho creato delle pagine che sono in realtà delle collection (OHo creato delle pagine che sono in realtà delle collection (OHo creato delle pagine che sono in realtà delle collection (OHo creato delle pagine che sono in realtà delle collection (O
+
+----
+
+Layout: 
+
+----
+
+Uuid: hajzibxrxf6wlp2y

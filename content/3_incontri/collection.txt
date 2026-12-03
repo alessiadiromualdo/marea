@@ -6,4 +6,8 @@ Layout: [{"attrs":[],"columns":[{"blocks":[{"content":{"level":"section","align"
 
 ----
 
+Collectioncolumns: 4 colonne
+
+----
+
 Uuid: swiiqim3rny7xag9

@@ -13,58 +13,33 @@ $pickColor = static function (string $mode, string $fixed, array $palette, int $
   return $fixed;
 };
 
-// 1. Impostazioni Didascalie (Site -> Impostazioni + eventuale override blocco)
-$siteCaptionMode    = $site->captionColorMode()->or('fixed')->value();
-$siteCaptionColor   = $site->captionColor()->or('#1A1D20')->value();
-$siteCaptionPalette = $parsePalette($site->captionPalette(), $defaultPalette);
-$siteCaptionOpacity = $site->captionOpacity()->isNotEmpty()
-  ? (float)$site->captionOpacity()->value()
-  : 100.0;
-
-$rawCaptionMode  = $block->captionColorMode()->or('inherit')->value();
-$captionMode     = $rawCaptionMode === 'inherit' ? $siteCaptionMode : $rawCaptionMode;
-$captionFixed    = $block->captionColor()->or($siteCaptionColor)->value();
-$captionPalette  = $rawCaptionMode === 'variable'
-  ? $parsePalette($block->captionPalette(), $siteCaptionPalette)
-  : $siteCaptionPalette;
+// 1. Impostazioni Didascalie (configurate sul singolo blocco)
+$rawCaptionMode  = $block->captionColorMode()->or('fixed')->value();
+$captionMode     = $rawCaptionMode === 'inherit' ? 'fixed' : $rawCaptionMode;
+$captionFixed    = $block->captionColor()->or('#1A1D20')->value();
+$captionPalette  = $parsePalette($block->captionPalette(), $defaultPalette);
 $captionOpacityVal = $block->captionOpacity()->isNotEmpty()
   ? (float)$block->captionOpacity()->value()
-  : $siteCaptionOpacity;
+  : 100.0;
 $captionOpacity = max(0.1, min(1, $captionOpacityVal / 100));
 
-// 2. Impostazioni Foto / Viraggio (Site -> Impostazioni + eventuale override blocco)
-$siteTintMode      = $site->sliderTintMode()->or('multiply')->value();
-$siteTintColorMode = $site->sliderTintColorMode()->or('fixed')->value();
-$siteTintColor     = $site->sliderTintColor()->or('#80BFFF')->value();
-$siteTintPalette   = $parsePalette($site->sliderTintPalette(), $defaultPalette);
-$siteTintIntensity = $site->sliderTintIntensity()->isNotEmpty()
-  ? (float)$site->sliderTintIntensity()->value()
-  : 100.0;
-
-$rawTintMode      = $block->tintMode()->or('inherit')->value();
-$tintMode         = $rawTintMode === 'inherit' ? $siteTintMode : $rawTintMode;
-$rawTintColorMode = $block->tintColorMode()->or('inherit')->value();
-$tintColorMode    = $rawTintColorMode === 'inherit' ? $siteTintColorMode : $rawTintColorMode;
-$tintFixed        = $block->tintColor()->or($siteTintColor)->value();
-$tintPalette      = $rawTintColorMode === 'variable'
-  ? $parsePalette($block->tintPalette(), $siteTintPalette)
-  : $siteTintPalette;
+// 2. Impostazioni Foto / Viraggio (configurate sul singolo blocco)
+$rawTintMode      = $block->tintMode()->or('multiply')->value();
+$tintMode         = $rawTintMode === 'inherit' ? 'multiply' : $rawTintMode;
+$rawTintColorMode = $block->tintColorMode()->or('fixed')->value();
+$tintColorMode    = $rawTintColorMode === 'inherit' ? 'fixed' : $rawTintColorMode;
+$tintFixed        = $block->tintColor()->or('#80BFFF')->value();
+$tintPalette      = $parsePalette($block->tintPalette(), $defaultPalette);
 $tintIntensity    = $block->tintIntensity()->isNotEmpty()
   ? (float)$block->tintIntensity()->value()
-  : $siteTintIntensity;
+  : 100.0;
 $tintOpacity      = max(0, min(1, $tintIntensity / 100));
 
 // 3. Impostazioni Pallini 10x10 (completamente separate; i non attivi restano #D9D9D9)
-$siteDotMode    = $site->sliderDotColorMode()->or('fixed')->value();
-$siteDotColor   = $site->sliderDotColor()->or('#80BFFF')->value();
-$siteDotPalette = $parsePalette($site->sliderDotPalette(), $defaultPalette);
-
-$rawDotMode = $block->dotColorMode()->or('inherit')->value();
-$dotMode    = $rawDotMode === 'inherit' ? $siteDotMode : $rawDotMode;
-$dotFixed   = $block->dotColor()->or($siteDotColor)->value();
-$dotPalette = $rawDotMode === 'variable'
-  ? $parsePalette($block->dotPalette(), $siteDotPalette)
-  : $siteDotPalette;
+$rawDotMode = $block->dotColorMode()->or('fixed')->value();
+$dotMode    = $rawDotMode === 'inherit' ? 'fixed' : $rawDotMode;
+$dotFixed   = $block->dotColor()->or('#80BFFF')->value();
+$dotPalette = $parsePalette($block->dotPalette(), $defaultPalette);
 
 $slidesStructure = $block->slides()->toStructure();
 $items = [];

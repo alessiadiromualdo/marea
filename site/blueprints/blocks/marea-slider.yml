@@ -62,7 +62,7 @@ fields:
     type: line
 
   captionHeadline:
-    label: 1. Impostazioni didascalie (override locale)
+    label: 1. Impostazioni didascalie
     type: headline
     numbered: false
 
@@ -73,7 +73,7 @@ fields:
     empty: false
     width: 1/2
     options:
-      inherit: Eredita da Site → Impostazioni
+      inherit: Predefinito
       fixed: Colore fisso
       variable: Variabile (palette)
 
@@ -84,7 +84,7 @@ fields:
     max: 100
     step: 5
     after: "%"
-    placeholder: Eredita da Site → Impostazioni
+    placeholder: "100"
     width: 1/2
 
   captionColor:
@@ -124,7 +124,7 @@ fields:
     type: line
 
   tintHeadline:
-    label: 2. Impostazioni foto / Viraggio (override locale)
+    label: 2. Impostazioni foto / Viraggio
     type: headline
     numbered: false
 
@@ -135,7 +135,7 @@ fields:
     empty: false
     width: 1/3
     options:
-      inherit: Eredita da Site → Impostazioni
+      inherit: Predefinito (Multiply)
       multiply: Duotono morbido (Multiply)
       color: Viraggio cromatico puro (Color)
       screen: Viraggio luminoso (Screen)
@@ -149,7 +149,7 @@ fields:
     empty: false
     width: 1/3
     options:
-      inherit: Eredita da Site → Impostazioni
+      inherit: Predefinito
       fixed: Colore fisso
       variable: Variabile (palette)
 
@@ -160,7 +160,7 @@ fields:
     max: 100
     step: 5
     after: "%"
-    placeholder: Eredita da Site → Impostazioni
+    placeholder: "100"
     width: 1/3
 
   tintColor:
@@ -199,7 +199,7 @@ fields:
     type: line
 
   dotHeadline:
-    label: 3. Impostazioni pallini slider 10×10 (override locale)
+    label: 3. Impostazioni pallini slider 10×10
     type: headline
     numbered: false
 
@@ -210,7 +210,7 @@ fields:
     empty: false
     width: 1/2
     options:
-      inherit: Eredita da Site → Impostazioni
+      inherit: Predefinito
       fixed: Colore fisso
       variable: Variabile (palette)
     help: Solo il pallino selezionato cambia colore; i non attivi restano sempre #D9D9D9.
