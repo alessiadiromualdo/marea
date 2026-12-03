@@ -545,6 +545,8 @@ b {
 
 .block-diagram {
   position: relative;
+  display: flex;
+  justify-content: center;
   width: 100%;
   overflow: visible;
 }
@@ -552,9 +554,10 @@ b {
 .block-diagram__stage {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 6px;
-  padding-right: 78px; /* Spazio per la costellazione di pallini sul lato destro */
-  transform-origin: top left;
+  padding-right: 48px; /* Spazio per la costellazione di pallini sul lato destro */
+  transform-origin: top center;
 }
 
 .block-diagram__circle {
@@ -666,8 +669,13 @@ b {
 
 .block-diagram__circle--finale {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   font-size: 10.5px;
+}
+
+.block-diagram__circle--finale .block-diagram__label {
+  position: relative;
+  z-index: 4;
 }
 
 .block-diagram__burst {
@@ -677,7 +685,7 @@ b {
   width: 210px;
   height: 240px;
   pointer-events: none;
-  z-index: 1;
+  z-index: 3;
 }
 
 .block-diagram__burst-dot {

@@ -16,6 +16,7 @@
 
       const scale = Math.min(1, availW / naturalW);
       stage.style.transform = `scale(${scale})`;
+      stage.style.transformOrigin = 'top center';
       container.style.height = `${Math.ceil(naturalH * scale)}px`;
     }
 
