@@ -1,79 +1,33 @@
-name: Griglia 4 Rettangoli (Schema narrativo)
+name: Schema narrativo
 icon: grid
 wysiwyg: true
 preview: fields
 
 fields:
-  card1Headline:
-    label: Rettangolo 1 — Bianco (in alto a sinistra)
-    type: headline
-    numbered: false
-  card1Subtitle:
-    label: Sottotitolo (32px)
-    type: text
-    placeholder: Inserisci il sottotitolo...
-  card1Text:
-    label: Testo (18px, interlinea 20px)
-    type: writer
-    marks:
-      - italic
-      - underline
-      - link
-    placeholder: Scrivi il testo del primo rettangolo...
-
-  card2Line:
-    type: line
-  card2Headline:
-    label: Rettangolo 2 — Grigio #D9D9D9 (in alto a destra)
-    type: headline
-    numbered: false
-  card2Subtitle:
-    label: Sottotitolo (32px)
-    type: text
-    placeholder: Inserisci il sottotitolo...
-  card2Text:
-    label: Testo (18px, interlinea 20px)
-    type: writer
-    marks:
-      - italic
-      - underline
-      - link
-    placeholder: Scrivi il testo del secondo rettangolo...
-
-  card3Line:
-    type: line
-  card3Headline:
-    label: Rettangolo 3 — Grigio #D9D9D9 (in basso a sinistra)
-    type: headline
-    numbered: false
-  card3Subtitle:
-    label: Sottotitolo (32px)
-    type: text
-    placeholder: Inserisci il sottotitolo...
-  card3Text:
-    label: Testo (18px, interlinea 20px)
-    type: writer
-    marks:
-      - italic
-      - underline
-      - link
-    placeholder: Scrivi il testo del terzo rettangolo...
-
-  card4Line:
-    type: line
-  card4Headline:
-    label: Rettangolo 4 — Bianco (in basso a destra)
-    type: headline
-    numbered: false
-  card4Subtitle:
-    label: Sottotitolo (32px)
-    type: text
-    placeholder: Inserisci il sottotitolo...
-  card4Text:
-    label: Testo (18px, interlinea 20px)
-    type: writer
-    marks:
-      - italic
-      - underline
-      - link
-    placeholder: Scrivi il testo del quarto rettangolo...
+  schede:
+    label: Schede (da 1 a 4 rettangoli)
+    type: structure
+    min: 1
+    max: 4
+    empty: Nessuna scheda inserita. Aggiungi da 1 a 4 schede per comporre la griglia 2×2.
+    help: Aggiungi da 1 a 4 schede. I colori bianco (#FFFFFF) e grigio (#D9D9D9) si alternano automaticamente a scacchiera.
+    columns:
+      sottotitolo:
+        label: Sottotitolo
+        width: 1/2
+      testo:
+        label: Testo
+        width: 1/2
+    fields:
+      sottotitolo:
+        label: Sottotitolo (36px Bold)
+        type: text
+        placeholder: Inserisci il sottotitolo...
+      testo:
+        label: Testo (18px, interlinea 20px)
+        type: writer
+        marks:
+          - italic
+          - underline
+          - link
+        placeholder: Scrivi il testo della scheda...
