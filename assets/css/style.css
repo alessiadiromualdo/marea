@@ -402,9 +402,10 @@ b {
   margin-top: 60px;
 }
 
-/* Distanza di 80px tra il blocco slider foto (o lo schema Come funziona) e la sezione successiva (20px gap + 60px margin-top) */
+/* Distanza di 80px tra slider foto, schema Come funziona o blocco Figure di riferimento e la sezione successiva (20px gap + 60px margin-top) */
 .layout-row:has(.block-slider) + .layout-row,
-.layout-row:has(.block-diagram) + .layout-row {
+.layout-row:has(.block-diagram) + .layout-row,
+.layout-row:has(.block-references) + .layout-row {
   margin-top: 60px;
 }
 
