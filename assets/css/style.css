@@ -299,8 +299,8 @@ b {
 .block-text {
   font-family: 'Parabole Variable Text', var(--font-text);
   font-size: 18px;
-  font-weight: 64;
-  font-variation-settings: "wght" 64;
+  font-weight: 90;
+  font-variation-settings: "wght" 90;
   line-height: 20px;
   text-wrap: pretty;
   orphans: 2;
@@ -309,11 +309,6 @@ b {
 
 .parabole-text {
   font-family: 'Parabole Variable Text', var(--font-text);
-}
-
-.parabole-text--64 {
-  font-weight: 64;
-  font-variation-settings: "wght" 64;
 }
 
 .parabole-text--90 {
