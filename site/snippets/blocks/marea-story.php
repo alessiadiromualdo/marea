@@ -2,6 +2,10 @@
 $rawHtml = trim($block->text()->value());
 $useDropcap = $block->dropcap()->isEmpty() ? true : $block->dropcap()->toBool();
 
+if ($rawHtml !== '' && function_exists('marea_typography')) {
+  $rawHtml = marea_typography($rawHtml);
+}
+
 if ($rawHtml !== '' && $useDropcap) {
   if (preg_match('/<p\b[^>]*>/i', $rawHtml)) {
     $html = preg_replace(

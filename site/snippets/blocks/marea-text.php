@@ -1,8 +1,12 @@
 <?php
 $align = $block->align()->or('left')->value();
+$html  = $block->text()->value();
+if ($html !== '' && function_exists('marea_typography')) {
+  $html = marea_typography($html);
+}
 ?>
-<?php if ($block->text()->isNotEmpty()): ?>
+<?php if ($html !== ''): ?>
 <div class="block-text align-<?= esc($align) ?>">
-  <?= $block->text() ?>
+  <?= $html ?>
 </div>
 <?php endif ?>

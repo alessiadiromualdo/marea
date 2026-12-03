@@ -302,6 +302,9 @@ b {
   font-weight: 400;
   font-variation-settings: "wght" var(--weight-parabole-regular);
   line-height: 20px;
+  text-wrap: pretty;
+  orphans: 2;
+  widows: 2;
 }
 
 .block-text a {
@@ -765,6 +768,9 @@ b {
   font-variation-settings: "wght" var(--weight-parabole-regular);
   line-height: 20px;
   color: var(--color-ink);
+  text-wrap: pretty;
+  orphans: 2;
+  widows: 2;
 }
 
 .block-grid4__text a {
@@ -831,6 +837,9 @@ b {
   font-variation-settings: "wght" var(--weight-parabole-regular);
   line-height: 20px;
   color: var(--color-ink);
+  text-wrap: pretty;
+  orphans: 2;
+  widows: 2;
 }
 
 .block-references__text a {
@@ -855,6 +864,9 @@ b {
   line-height: 28px;
   color: var(--color-ink);
   text-align: left;
+  text-wrap: pretty;
+  orphans: 2;
+  widows: 2;
 }
 
 .layout-column:only-child .block-story {
