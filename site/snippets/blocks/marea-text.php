@@ -1,8 +1,8 @@
 <?php
 $align = $block->align()->or('left')->value();
-$peso  = $block->peso()->or('75')->value();
-if (!in_array($peso, ['75', '90'], true)) {
-  $peso = '75';
+$peso  = $block->peso()->or('64')->value();
+if (!in_array($peso, ['64', '90'], true)) {
+  $peso = '64';
 }
 $html = $block->text()->or($block->testo())->value();
 if ($html !== '' && function_exists('marea_typography')) {

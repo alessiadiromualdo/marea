@@ -7,10 +7,10 @@ fields:
   peso:
     label: Peso
     type: radio
-    default: "75"
+    default: "64"
     columns: 2
     options:
-      "75": Regular / Testo (75)
+      "64": Regular / Testo (64)
       "90": Medium / Evidenza (90)
   text:
     label: Testo
