@@ -777,7 +777,8 @@ b {
    ========================================================================== */
 
 .block-references {
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   min-height: 600px;
   background-color: var(--color-white);
   padding: 20px; /* 20px a sinistra, destra, sopra (distanza sottotitoli dal rettangolo bianco) e sotto */
@@ -789,7 +790,6 @@ b {
   align-items: flex-start;
   gap: 80px;
   width: max-content;
-  min-width: 100%;
 }
 
 .block-references__item {
@@ -1143,6 +1143,7 @@ b {
   }
 
   .block-references {
+    width: 100%;
     min-height: auto;
   }
 
