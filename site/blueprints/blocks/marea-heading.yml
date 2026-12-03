@@ -4,28 +4,16 @@ wysiwyg: true
 preview: fields
 
 fields:
-  level:
-    label: Tipologia
-    type: select
-    default: section
-    empty: false
-    width: 1/2
-    options:
-      section: Titolo di sezione (36px Parabole Display con pallino #D9D9D9)
-      h1: Titolo principale (Parabole Display)
-      h2: Sottotitolo H2 (Parabole Text)
-      h3: Sottotitolo H3 (Parabole Text)
+  text:
+    label: Testo
+    type: text
+    placeholder: Inserisci il titolo...
   align:
     label: Allineamento
     type: toggles
     default: left
     reset: false
-    width: 1/2
     options:
       left: Sinistra
       center: Centro
       right: Destra
-  text:
-    label: Testo
-    type: text
-    placeholder: Inserisci il titolo...
