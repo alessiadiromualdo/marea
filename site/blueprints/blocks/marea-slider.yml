@@ -16,7 +16,7 @@ fields:
         multiple: false
         uploads: image
         layout: cards
-        help: Foto in bianco e nero (max 553px di altezza); quando è in primo piano applica il viraggio colore.
+        help: Foto in bianco e nero (altezza fissa 553px, larghezza proporzionale); quando è in primo piano applica il viraggio colore.
       caption:
         label: Didascalia
         type: textarea

@@ -462,17 +462,17 @@ b {
 .block-slider__frame {
   position: relative;
   display: block;
+  height: 553px;
   overflow: hidden;
   isolation: isolate;
 }
 
-/* Tutte le foto sono in bianco e nero e non superano i 553px di altezza; larghezza proporzionale alla foto */
+/* Tutte le foto hanno la stessa altezza fissa di 553px e larghezza variabile proporzionale alla foto */
 .block-slider__img {
   display: block;
+  height: 553px;
   width: auto;
-  height: auto;
-  max-height: 553px;
-  max-width: calc(100vw - (var(--grid-margin) * 2));
+  max-width: none;
   filter: grayscale(100%) contrast(1.06);
   user-select: none;
 }
@@ -820,5 +820,10 @@ b {
   .block-intro__dot {
     width: 15px;
     height: 15px;
+  }
+
+  .block-slider__frame,
+  .block-slider__img {
+    height: 320px;
   }
 }
