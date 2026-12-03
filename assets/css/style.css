@@ -906,6 +906,75 @@ b {
   color: var(--color-ink);
 }
 
+/* ==========================================================================
+   Blocco Custom Layer Binari Interattivi (5 pallini 26x26 a destra, etichette 15px a sinistra)
+   ========================================================================== */
+
+.block-layers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
+  padding-top: 7px; /* Centra il 1° pallino (26px) sull'asse verticale del titolo Trama (40px) */
+}
+
+.block-layers__item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.block-layers__label {
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 400;
+  font-variation-settings: "wght" var(--weight-parabole-regular);
+  line-height: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-ink);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+}
+
+.block-layers__item.is-active .block-layers__label {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.block-layers__dot {
+  display: block;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid var(--layer-color, var(--color-ink));
+  background-color: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.16s ease;
+}
+
+.block-layers__dot:hover {
+  transform: scale(1.08);
+}
+
+.block-layers__dot:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.block-layers__item.is-active .block-layers__dot {
+  background-color: var(--layer-color, var(--color-ink));
+}
+
 /* Blocco Intro Marea (solo Home) — sinistra, 40px fluido Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */
@@ -924,6 +993,15 @@ b {
 
 .layout-row:has(.block-intro) + .layout-row > .layout-column,
 .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column {
+  grid-column: auto;
+}
+
+/* Righe a 3 colonne: titolo a sinistra | blocco centrato pari al rettangolo Marea | controlli a destra (margine 20px) */
+.layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
+  grid-template-columns: 1fr min(var(--header-active-max-width), 55vw) 1fr;
+}
+
+.layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) > .layout-column {
   grid-column: auto;
 }
 
@@ -1156,7 +1234,8 @@ b {
 /* Responsive mobile */
 @media (max-width: 720px) {
   .layout-row:has(.block-intro) + .layout-row,
-  .layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) {
+  .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)),
+  .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
     grid-template-columns: 1fr;
   }
 
@@ -1239,5 +1318,9 @@ b {
 
   .block-story {
     width: 100%;
+  }
+
+  .block-layers {
+    padding-top: 0;
   }
 }

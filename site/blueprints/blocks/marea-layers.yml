@@ -1,0 +1,29 @@
+name: Layer Binari Interattivi (5 Pallini)
+icon: circle-outline
+preview: fields
+fields:
+  label1:
+    label: 1. Etichetta (#FF6666 — Rosso)
+    type: text
+    width: 1/2
+    default: EMOZIONI
+  label2:
+    label: 2. Etichetta (#FFF176 — Giallo)
+    type: text
+    width: 1/2
+    default: AMBIENTAZIONE
+  label3:
+    label: 3. Etichetta (#83E6A0 — Verde)
+    type: text
+    width: 1/2
+    default: ANIMALI
+  label4:
+    label: 4. Etichetta (#80BFFF — Azzurro)
+    type: text
+    width: 1/2
+    default: METEO
+  label5:
+    label: 5. Etichetta (#C49AFF — Viola)
+    type: text
+    width: 1/2
+    default: ESOTERISMO

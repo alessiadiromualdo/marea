@@ -31,6 +31,7 @@ tabs:
           - marea-grid4
           - marea-references
           - marea-story
+          - marea-layers
           - marea-heading
           - marea-text
           - marea-image
