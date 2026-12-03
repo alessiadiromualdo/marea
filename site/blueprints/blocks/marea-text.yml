@@ -4,6 +4,14 @@ wysiwyg: true
 preview: fields
 
 fields:
+  peso:
+    label: Peso
+    type: radio
+    default: "75"
+    columns: 2
+    options:
+      "75": Regular / Testo (75)
+      "90": Medium / Evidenza (90)
   text:
     label: Testo
     type: writer

@@ -297,14 +297,28 @@ b {
 }
 
 .block-text {
-  font-family: var(--font-text);
+  font-family: 'Parabole Variable Text', var(--font-text);
   font-size: 18px;
-  font-weight: 400;
-  font-variation-settings: "wght" var(--weight-parabole-regular);
+  font-weight: 75;
+  font-variation-settings: "wght" 75;
   line-height: 20px;
   text-wrap: pretty;
   orphans: 2;
   widows: 2;
+}
+
+.parabole-text {
+  font-family: 'Parabole Variable Text', var(--font-text);
+}
+
+.parabole-text--75 {
+  font-weight: 75;
+  font-variation-settings: "wght" 75;
+}
+
+.parabole-text--90 {
+  font-weight: 90;
+  font-variation-settings: "wght" 90;
 }
 
 .block-text a {

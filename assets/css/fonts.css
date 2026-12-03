@@ -11,11 +11,19 @@
   font-display: swap;
 }
 
-/* Parabole Variable Text — Testi e sottotitoli (asse wght reale: 64 Regular, 90 Medium, 116 Bold) */
+/* Parabole Variable Text — Testi e sottotitoli (asse wght reale: 64 Regular, 75 Testo, 90 Medium, 116 Bold) */
 @font-face {
   font-family: 'Parabole Text';
   src: url('../fonts/parabole-variabletext.ttf') format('truetype');
   font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Parabole Variable Text';
+  src: url('../fonts/parabole-variabletext.ttf') format('truetype');
+  font-weight: 64 116;
   font-style: normal;
   font-display: swap;
 }
