@@ -538,6 +538,173 @@ b {
   background-color: var(--dot-active-color, var(--color-ink));
 }
 
+/* ==========================================================================
+   Blocco Custom Schema "Come funziona" (20px sotto il titolo)
+   Cerchi bianchi 120x120, 5 cerchi colorati 130x130, frecce 30px #1A1D20, gap 6px
+   ========================================================================== */
+
+.block-diagram {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.block-diagram__stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 78px; /* Spazio per la costellazione di pallini sul lato destro */
+  transform-origin: top left;
+}
+
+.block-diagram__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  text-align: center;
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 500;
+  font-variation-settings: "wght" var(--weight-parabole-medium);
+  line-height: 1.25;
+  text-transform: uppercase;
+  padding: 10px;
+  flex-shrink: 0;
+}
+
+.block-diagram__circle--white {
+  width: 120px;
+  height: 120px;
+  background-color: var(--color-white);
+}
+
+.block-diagram__circle--dense {
+  font-size: 10px;
+  line-height: 1.22;
+  padding: 8px;
+}
+
+.block-diagram__circle--layer {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  font-size: 12px;
+}
+
+.block-diagram__label {
+  display: block;
+  max-width: 100%;
+}
+
+.block-diagram__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 14px;
+  flex: 0 0 30px;
+}
+
+.block-diagram__arrow svg {
+  display: block;
+  width: 30px;
+  height: 14px;
+}
+
+/* Cluster centrale a 5 cerchi colorati 130x130 */
+.block-diagram__cluster {
+  position: relative;
+  width: 326px;
+  height: 326px;
+  flex: 0 0 326px;
+}
+
+.block-diagram__layer--green {
+  left: 0;
+  top: 0;
+  background-color: var(--color-accent-green);
+}
+
+.block-diagram__layer--yellow {
+  right: 0;
+  top: 0;
+  background-color: var(--color-accent-yellow);
+}
+
+.block-diagram__layer--purple {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--color-accent-purple);
+  z-index: 2;
+}
+
+.block-diagram__layer--red {
+  left: 0;
+  bottom: 0;
+  background-color: var(--color-accent-red);
+}
+
+.block-diagram__layer--blue {
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-accent-blue);
+}
+
+/* Cerchio finale "STORIE PARAMETRIZZATE" 120x120 con costellazione di pallini colorati */
+.block-diagram__finale {
+  position: relative;
+  width: 120px;
+  height: 240px;
+  flex: 0 0 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.block-diagram__circle--finale {
+  position: relative;
+  z-index: 2;
+  font-size: 10.5px;
+}
+
+.block-diagram__burst {
+  position: absolute;
+  left: -38px;
+  top: 0;
+  width: 210px;
+  height: 240px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.block-diagram__burst-dot {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.block-diagram__burst-dot--yellow {
+  background-color: var(--color-accent-yellow);
+}
+
+.block-diagram__burst-dot--green {
+  background-color: var(--color-accent-green);
+}
+
+.block-diagram__burst-dot--red {
+  background-color: var(--color-accent-red);
+}
+
+.block-diagram__burst-dot--purple {
+  background-color: var(--color-accent-purple);
+}
+
+.block-diagram__burst-dot--blue {
+  background-color: var(--color-accent-blue);
+}
+
 /* Blocco Intro Marea (solo Home) — sinistra, 40px fluido Bold, 40px sotto header, pallini 22x22 come badge sopra lettere/parole */
 .layout-row:first-child .block-intro {
   margin-top: 20px; /* 20px di .site-main + 20px = 40px esatti sotto la header */

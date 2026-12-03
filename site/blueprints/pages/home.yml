@@ -27,6 +27,7 @@ tabs:
           - marea-intro
           - marea-chart
           - marea-slider
+          - marea-diagram
           - marea-heading
           - marea-text
           - marea-image
