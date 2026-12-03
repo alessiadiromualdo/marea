@@ -53,11 +53,8 @@ foreach ($chars as $char) {
 }
 ?>
 <?php if ($block->text()->isNotEmpty()): ?>
-<?php
-$align = $block->align()->or('left')->value();
-$size  = $block->size()->or('display')->value();
-?>
-<div class="block-intro block-intro--align-<?= esc($align) ?> block-intro--size-<?= esc($size) ?>">
+<?php $align = $block->align()->or('left')->value(); ?>
+<div class="block-intro block-intro--align-<?= esc($align) ?>">
   <p class="block-intro__text"><?= $rendered ?></p>
 </div>
 <?php endif ?>

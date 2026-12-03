@@ -1105,24 +1105,12 @@ b {
 
 .block-intro__text {
   font-family: var(--font-text);
-  font-size: clamp(26px, 2.8vw, 40px);
+  font-size: 40px;
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
   line-height: 48px;
   color: var(--color-ink);
   margin: 0;
-}
-
-.block-intro--size-body .block-intro__text {
-  font-size: 18px;
-  font-weight: 400;
-  font-variation-settings: "wght" var(--weight-parabole-regular);
-  line-height: 24px;
-}
-
-.block-intro--size-body .block-intro__dot {
-  width: 12px;
-  height: 12px;
 }
 
 .block-intro__anchor {

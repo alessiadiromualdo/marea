@@ -15,17 +15,7 @@ fields:
     type: toggles
     default: left
     reset: false
-    width: 1/2
     options:
       left: Sinistra
       center: Centro
       right: Destra
-  size:
-    label: Dimensione testo
-    type: select
-    default: display
-    empty: false
-    width: 1/2
-    options:
-      display: Grande (40px Bold — default)
-      body: Normale (18px Regular)
