@@ -38,7 +38,8 @@ if (empty($items)) {
 }
 ?>
 <?php if (!empty($items)): ?>
-<div class="block-references">
+<?php $count = count($items); ?>
+<div class="block-references" data-count="<?= $count ?>" style="--references-count: <?= $count ?>;">
   <div class="block-references__list">
     <?php foreach ($items as $idx => $item): ?>
       <?php
