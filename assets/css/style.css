@@ -300,6 +300,7 @@ b {
 .layout-row:has(.block-grid4) .block-heading--section,
 .layout-row:has(.block-references) .block-heading--section {
   padding-top: 20px;
+  transition: padding-top 0.25s ease;
 }
 
 .block-text {
@@ -775,22 +776,18 @@ b {
 }
 
 /* ==========================================================================
-   Blocco Custom Griglia 2x2 (adattiva, gap 0, fino a 4 adattamenti fluidi)
+   Blocco Custom Griglia 2x2 (ex Schema Narrativo — adattiva, gap 0)
+   3 stati controllati: 2x2 (>1150px), intermedio fluido (721px–1150px), 1 colonna (<=720px)
    Alternanza automatica a scacchiera: 1 e 4 bianco (#FFFFFF), 2 e 3 grigio (#D9D9D9)
-   Sottotitolo Parabole Variable Text wght 116 + testo 18px/20px
+   Sottotitolo e Testo scalano con la stessa curva fluida del Titolo (senza scatti)
    ========================================================================== */
 
 .block-grid4 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: auto;
+  grid-auto-rows: 1fr;
   gap: 0;
   width: 100%;
-}
-
-/* Con 1 sola scheda (minimo), il rettangolo occupa l'intera larghezza disponibile senza spazi vuoti */
-.block-grid4:has(> .block-grid4__card:only-child) {
-  grid-template-columns: 1fr;
 }
 
 .block-grid4__card {
@@ -798,22 +795,17 @@ b {
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
-  gap: clamp(20px, 2.8vw, 40px);
+  gap: clamp(20px, calc(-13.488px + 4.6512vw), 40px);
   padding: 20px;
   min-width: 0;
-  min-height: 20px;
-  height: auto;
-  max-height: none;
+  min-height: 0;
   color: var(--color-ink);
-  transition:
-    padding 0.25s linear,
-    gap 0.25s linear,
-    min-height 0.25s linear;
+  transition: padding 0.25s ease, background-color 0.25s ease;
 }
 
+/* Se è presente 1 sola scheda, occupa l'intera larghezza del blocco senza spazi vuoti */
 .block-grid4__card:only-child {
   grid-column: 1 / -1;
-  width: 100%;
 }
 
 /* Alternanza a scacchiera su griglia a 2 colonne: 1 e 4 bianchi, 2 e 3 #D9D9D9 */
@@ -828,24 +820,23 @@ b {
 }
 
 .block-grid4__subtitle {
-  width: 100%;
   font-family: 'Parabole Variable Text', var(--font-text);
-  font-size: clamp(28px, 2.5vw, 36px);
+  font-size: clamp(24px, calc(3.907px + 2.7907vw), 36px);
   font-weight: 116;
   font-variation-settings: "wght" 116;
-  line-height: 1.1;
+  line-height: clamp(28px, calc(7.907px + 2.7907vw), 40px);
   color: var(--color-ink);
   margin: 0;
-  transition: font-size 0.25s linear;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .block-grid4__text {
-  width: 100%;
   font-family: 'Parabole Variable Text', var(--font-text);
-  font-size: 18px;
+  font-size: clamp(15px, calc(9.977px + 0.6977vw), 18px);
   font-weight: 90;
   font-variation-settings: "wght" 90;
-  line-height: 20px;
+  line-height: clamp(18px, calc(14.651px + 0.4651vw), 20px);
   color: var(--color-ink);
   text-wrap: pretty;
   orphans: 2;
@@ -855,27 +846,6 @@ b {
 .block-grid4__text a {
   text-decoration: underline;
   text-underline-offset: 0.18em;
-}
-
-/* Adattamenti fluidi (4 livelli complessivi: >1280px, <=1280px, <=1024px, <=720px) */
-@media (max-width: 1280px) {
-  .block-grid4__card {
-    gap: clamp(20px, 2.5vw, 32px);
-  }
-
-  .block-grid4__subtitle {
-    font-size: clamp(24px, 2.5vw, 32px);
-  }
-}
-
-@media (max-width: 1024px) {
-  .block-grid4__card {
-    gap: 20px;
-  }
-
-  .block-grid4__subtitle {
-    font-size: clamp(22px, 2.6vw, 28px);
-  }
 }
 
 /* ==========================================================================
@@ -1583,24 +1553,25 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   max-width: 710px;
 }
 
-/* Adattamento su schermi medi per mantenere il titolo di sezione dentro la colonna sinistra senza sovrapporsi */
+/* Adattamento fluido su schermi intermedi (1150px -> 720px) senza scatti, sincronizzato con Griglia 2x2 */
 @media (max-width: 1150px) {
   .collection-cards {
     grid-template-columns: repeat(min(var(--collection-columns, 3), 2), minmax(0, 1fr));
   }
+
   .layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) .block-heading--section {
-    font-size: clamp(22px, 2.8vw, 34px);
-    line-height: clamp(26px, 3.1vw, 38px);
-    gap: 12px;
+    font-size: clamp(24px, calc(3.907px + 2.7907vw), 36px);
+    line-height: clamp(28px, calc(7.907px + 2.7907vw), 40px);
+    gap: clamp(12px, calc(-1.395px + 1.8605vw), 20px);
   }
 
   .layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) .block-heading__bullet {
-    width: clamp(22px, 2.8vw, 34px);
-    height: clamp(22px, 2.8vw, 34px);
+    width: clamp(24px, calc(3.907px + 2.7907vw), 36px);
+    height: clamp(24px, calc(3.907px + 2.7907vw), 36px);
   }
 }
 
-/* Responsive mobile */
+/* Responsive mobile (colonna singola <= 720px, in continuità con la curva fluida) */
 @media (max-width: 720px) {
   .layout-row.layout-grid--marea-half,
   .layout-row:has(.block-intro) + .layout-row:has(.block-chart),
@@ -1628,9 +1599,9 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   }
 
   .block-heading--section {
-    font-size: 28px;
-    line-height: 32px;
-    gap: 14px;
+    font-size: 24px;
+    line-height: 28px;
+    gap: 12px;
   }
 
   .layout-row:has(.block-grid4) .block-heading--section,
@@ -1639,8 +1610,8 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   }
 
   .block-heading__bullet {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     margin-top: 2px;
   }
 
@@ -1661,8 +1632,7 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 
   .block-grid4__card {
     padding: 20px;
-    gap: 20px;
-    min-height: 20px;
+    min-height: 0;
   }
 
   .block-grid4__card:nth-child(odd) {
@@ -1671,10 +1641,6 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 
   .block-grid4__card:nth-child(even) {
     background-color: var(--color-header-active); /* #D9D9D9 */
-  }
-
-  .block-grid4__subtitle {
-    font-size: clamp(22px, 6vw, 28px);
   }
 
   .block-references {
