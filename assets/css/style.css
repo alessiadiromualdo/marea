@@ -1040,11 +1040,11 @@ b {
   margin-top: 38px; /* 20px di gap .page-layouts + 38px = 58px esatti */
 }
 
-/* Righe a 2 colonne allineate al lato sinistro del rettangolo Marea (griglia 1/2, grafico o titolo sezione) */
+/* Righe a 2 colonne allineate al lato sinistro del rettangolo Marea / lato corto header (griglia 1/2, grafico o titolo sezione) */
 .layout-row.layout-grid--marea-half,
 .layout-row:has(.block-intro) + .layout-row:has(.block-chart),
 .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) {
-  grid-template-columns: calc((100% - min(var(--header-active-max-width), 55vw)) / 2 - var(--grid-gutter)) 1fr;
+  grid-template-columns: calc(var(--marea-header-short, (100% + var(--grid-margin) * 2 - min(var(--header-active-max-width), 55vw)) / 2) - var(--grid-margin) - var(--grid-gutter)) 1fr;
 }
 
 .layout-row.layout-grid--marea-half > .layout-column,

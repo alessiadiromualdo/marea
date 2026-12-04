@@ -12,7 +12,7 @@ $excerpt = trim($page->cardExcerpt()->value());
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $page->title()->html() . ' | ' . $site->title()->html() ?></title>
-  <?= css(['assets/css/fonts.css', 'assets/css/style.css']) ?>
+  <?= css(['assets/css/fonts.css', 'assets/css/style.css?v=' . filemtime(kirby()->root('index') . '/assets/css/style.css')]) ?>
 </head>
 <body>
   <header class="site-header">
@@ -62,6 +62,6 @@ $excerpt = trim($page->cardExcerpt()->value());
     <?php endif ?>
   </main>
 
-  <?= js(['assets/js/marea-chart.js', 'assets/js/marea-slider.js', 'assets/js/marea-diagram.js', 'assets/js/marea-layers.js'], ['defer' => true]) ?>
+  <?= js(['assets/js/marea-layout.js', 'assets/js/marea-chart.js', 'assets/js/marea-slider.js', 'assets/js/marea-diagram.js', 'assets/js/marea-layers.js'], ['defer' => true]) ?>
 </body>
 </html>
