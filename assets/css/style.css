@@ -264,7 +264,7 @@ body.is-navigating .site-main {
   text-align: right;
 }
 
-/* Titoli di sezione (36px Parabole Display Bold con bullet circolare decorativo 36x36 #D9D9D9) */
+/* Titoli di sezione (37.5px Parabole Display Bold con bullet circolare decorativo 36x36 #D9D9D9) */
 .layout-row:has(.block-heading--section) {
   margin-top: 56px;
 }
@@ -274,7 +274,7 @@ body.is-navigating .site-main {
   align-items: flex-start;
   gap: var(--grid-gutter);
   font-family: var(--font-display);
-  font-size: 36px;
+  font-size: 37.5px;
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
   line-height: 40px;
@@ -1575,7 +1575,7 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   }
 
   .layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) .block-heading--section {
-    font-size: clamp(24px, calc(3.907px + 2.7907vw), 36px);
+    font-size: clamp(25.5px, calc(5.407px + 2.7907vw), 37.5px);
     line-height: clamp(28px, calc(7.907px + 2.7907vw), 40px);
     gap: clamp(12px, calc(-1.395px + 1.8605vw), 20px);
   }
@@ -1619,7 +1619,7 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   }
 
   .block-heading--section {
-    font-size: 24px;
+    font-size: 25.5px;
     line-height: 28px;
     gap: 12px;
   }
