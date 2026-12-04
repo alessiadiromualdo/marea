@@ -7,17 +7,9 @@
   headerList.style.setProperty('--header-inactive-count', String(inactiveCount));
 
   function syncHeaderShortWidth() {
-    const activeItem = headerList.querySelector('.site-header__item.is-active');
-    const shortItem = headerList.querySelector('.site-header__item:not(.is-active)');
-    let shortWidth = null;
-
-    if (activeItem && shortItem) {
-      shortWidth = shortItem.getBoundingClientRect().width;
-    } else {
-      const headerWidth = headerList.getBoundingClientRect().width;
-      const activeWidth = Math.min(710, window.innerWidth * 0.55);
-      shortWidth = Math.max(0, (headerWidth - activeWidth) / inactiveCount);
-    }
+    const headerWidth = headerList.getBoundingClientRect().width;
+    const activeWidth = Math.min(710, window.innerWidth * 0.55);
+    const shortWidth = Math.max(0, (headerWidth - activeWidth) / inactiveCount);
 
     if (shortWidth > 0) {
       document.documentElement.style.setProperty('--marea-header-short', `${shortWidth.toFixed(2)}px`);
@@ -89,6 +81,9 @@
       prefetch.href = targetUrl.href;
       document.head.appendChild(prefetch);
 
+      // Attiva la transizione fluida dell'header solo durante il click di navigazione
+      headerList.classList.add('is-transitioning');
+
       // Attiva visivamente il blocco cliccato con transizione fluida di flex-basis e colori
       headerItems.forEach((otherItem) => {
         const otherLink = otherItem.querySelector('.site-header__link');
@@ -128,6 +123,8 @@
   // Ripristina lo stato se la pagina viene recuperata dalla bfcache (Indietro/Avanti)
   window.addEventListener('pageshow', () => {
     isNavigating = false;
+    headerList.classList.remove('is-transitioning');
     document.body.classList.remove('is-navigating');
+    syncHeaderShortWidth();
   });
 })();
