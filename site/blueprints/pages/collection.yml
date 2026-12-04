@@ -12,37 +12,8 @@ tabs:
     icon: text
     fields:
       layout:
-        label: Layout introduttivo (8 colonne e 1/3)
-        type: layout
-        layouts:
-          - "1/1"
-          - "1/2, 1/2"
-          - "1/3, 1/3, 1/3"
-          - "1/3, 2/3"
-          - "2/3, 1/3"
-          - "1/4, 3/4"
-          - "3/4, 1/4"
-          - "1/4, 1/2, 1/4"
-          - "1/2, 1/4, 1/4"
-          - "1/4, 1/4, 1/2"
-          - "1/8, 6/8, 1/8"
-        selector:
-          columns: 3
-          size: medium
-        fieldsets:
-          - marea-intro
-          - marea-heading
-          - marea-text
-          - marea-collection
-          - marea-slider
-          - marea-diagram
-          - marea-grid4
-          - marea-references
-          - marea-story
-          - marea-layers
-          - marea-image
-          - marea-button
-          - marea-spacer
+        extends: fields/layout
+        label: Layout introduttivo (griglia Marea)
 
       itemsDivider:
         type: line

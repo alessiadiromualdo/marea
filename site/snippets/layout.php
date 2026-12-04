@@ -5,21 +5,29 @@ $layouts = ($field ?? $page->layout())->toLayouts();
   <div class="page-layouts">
     <?php foreach ($layouts as $layout): ?>
       <?php
+      $columns = $layout->columns();
       $usesThirds = false;
-      foreach ($layout->columns() as $col) {
+      foreach ($columns as $col) {
         if (str_ends_with($col->width(), '/3')) {
           $usesThirds = true;
           break;
         }
       }
+      $isMareaHalf = $columns->count() === 2
+        && $columns->nth(0)?->width() === '1/2'
+        && $columns->nth(1)?->width() === '1/2';
+
       $gridColumns = $usesThirds ? 3 : 8;
+      $rowClasses = 'layout-row layout-grid'
+        . ($usesThirds ? ' layout-grid--thirds' : '')
+        . ($isMareaHalf ? ' layout-grid--marea-half' : '');
       ?>
       <section
-        class="layout-row layout-grid<?= $usesThirds ? ' layout-grid--thirds' : '' ?>"
+        class="<?= $rowClasses ?>"
         id="<?= esc($layout->id()) ?>"
         style="--grid-columns: <?= $gridColumns ?>"
       >
-        <?php foreach ($layout->columns() as $column): ?>
+        <?php foreach ($columns as $column): ?>
           <div class="layout-column" style="--span: <?= $column->span($gridColumns) ?>">
             <div class="layout-blocks">
               <?php foreach ($column->blocks() as $block): ?>
