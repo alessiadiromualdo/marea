@@ -831,7 +831,7 @@ b {
 }
 
 /* ==========================================================================
-   Blocco Custom Figure di Riferimento (rettangolo bianco adattivo, griglia 3 colonne gap 0)
+   Blocco Custom Figure di Riferimento (rettangolo bianco adattivo, griglia 3 colonne gap 10px)
    Sottotitoli 2 (20px Parabole Variable Text wght 116) + gap 40px + foto + gap 40px + testo 18px/20px
    ========================================================================== */
 
@@ -844,7 +844,7 @@ b {
 .block-references__list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
+  gap: 10px;
   width: 100%;
 }
 
