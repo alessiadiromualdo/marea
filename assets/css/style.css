@@ -296,6 +296,12 @@ b {
   overflow-wrap: break-word;
 }
 
+/* Allinea otticamente in altezza il Titolo al Sottotitolo nei blocchi con padding interno (Griglia 2x2 e Layout a 3 colonne) */
+.layout-row:has(.block-grid4) .block-heading--section,
+.layout-row:has(.block-references) .block-heading--section {
+  padding-top: 20px;
+}
+
 .block-text {
   font-family: 'Parabole Variable Text', var(--font-text);
   font-size: 18px;
@@ -1583,6 +1589,11 @@ body:has([data-marea-chart]) .block-intro__dot::after {
     font-size: 28px;
     line-height: 32px;
     gap: 14px;
+  }
+
+  .layout-row:has(.block-grid4) .block-heading--section,
+  .layout-row:has(.block-references) .block-heading--section {
+    padding-top: 0;
   }
 
   .block-heading__bullet {
