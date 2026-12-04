@@ -14,8 +14,11 @@ $layouts = ($field ?? $page->layout())->toLayouts();
         }
       }
       $isMareaHalf = $columns->count() === 2
-        && $columns->nth(0)?->width() === '1/2'
-        && $columns->nth(1)?->width() === '1/2';
+        && in_array(
+          $columns->nth(0)?->width() . ',' . $columns->nth(1)?->width(),
+          ['1/2,1/2', '1/3,2/3', '1/4,3/4'],
+          true
+        );
 
       $gridColumns = $usesThirds ? 3 : 8;
       $rowClasses = 'layout-row layout-grid'
