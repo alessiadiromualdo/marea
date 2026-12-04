@@ -450,10 +450,12 @@ b {
   transition: color 0.25s ease, opacity 0.25s ease;
 }
 
-/* Distanza di 20px tra didascalia e slider foto */
+/* Distanza di 20px tra didascalia e slider foto; lo slider è full-bleed (ignora i margini laterali di 20px) */
 .block-slider__viewport {
+  position: relative;
   margin-top: 20px;
-  width: 100%;
+  width: calc(100% + var(--grid-margin) * 2);
+  margin-inline: calc(var(--grid-margin) * -1);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -477,7 +479,7 @@ b {
 .block-slider__track {
   display: flex;
   align-items: flex-start;
-  gap: 32px;
+  gap: 20px;
   width: max-content;
 }
 
