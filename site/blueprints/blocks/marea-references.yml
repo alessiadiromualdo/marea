@@ -1,78 +1,42 @@
-name: Figure di riferimento (3 foto)
+name: Figure di riferimento
 icon: images
 wysiwyg: true
 preview: fields
 
 fields:
-  item1Headline:
-    label: Figura 1
-    type: headline
-    numbered: false
-  item1Subtitle:
-    label: Sottotitolo sopra la foto (20px)
-    type: text
-    placeholder: Es. Italo Calvino
-  item1Image:
-    label: Foto 1 (altezza fissa 299px, larghezza variabile)
-    type: filepicker
-    multiple: false
-    uploads: image
-    layout: cards
-  item1Text:
-    label: Testo sotto la foto (18px, interlinea 20px)
-    type: writer
-    marks:
-      - italic
-      - underline
-      - link
-    placeholder: Inserisci la descrizione della prima figura di riferimento...
-
-  item2Line:
-    type: line
-  item2Headline:
-    label: Figura 2
-    type: headline
-    numbered: false
-  item2Subtitle:
-    label: Sottotitolo sopra la foto (20px)
-    type: text
-    placeholder: Es. Raymond Queneau
-  item2Image:
-    label: Foto 2 (altezza fissa 299px, larghezza variabile)
-    type: filepicker
-    multiple: false
-    uploads: image
-    layout: cards
-  item2Text:
-    label: Testo sotto la foto (18px, interlinea 20px)
-    type: writer
-    marks:
-      - italic
-      - underline
-      - link
-    placeholder: Inserisci la descrizione della seconda figura di riferimento...
-
-  item3Line:
-    type: line
-  item3Headline:
-    label: Figura 3
-    type: headline
-    numbered: false
-  item3Subtitle:
-    label: Sottotitolo sopra la foto (20px)
-    type: text
-    placeholder: Es. Georges Perec
-  item3Image:
-    label: Foto 3 (altezza fissa 299px, larghezza variabile)
-    type: filepicker
-    multiple: false
-    uploads: image
-    layout: cards
-  item3Text:
-    label: Testo sotto la foto (18px, interlinea 20px)
-    type: writer
-    marks:
-      - italic
-      - underline
-      - link
-    placeholder: Inserisci la descrizione della terza figura di riferimento...
+  schede:
+    label: Schede (da 1 a 3 elementi)
+    type: structure
+    min: 1
+    max: 3
+    empty: Nessuna scheda inserita. Aggiungi da 1 a 3 schede.
+    help: Aggiungi da 1 a 3 schede disposte su una griglia a 3 colonne dentro un rettangolo bianco.
+    columns:
+      sottotitolo:
+        label: Sottotitoli 2
+        width: 1/3
+      immagine:
+        label: Immagine
+        width: 1/3
+      testo:
+        label: Testo
+        width: 1/3
+    fields:
+      sottotitolo:
+        label: Sottotitoli 2
+        type: text
+        placeholder: Es. Italo Calvino
+      immagine:
+        label: Immagine
+        type: filepicker
+        multiple: false
+        uploads: image
+        layout: cards
+      testo:
+        label: Testo
+        type: writer
+        marks:
+          - italic
+          - underline
+          - link
+        placeholder: Inserisci la descrizione...

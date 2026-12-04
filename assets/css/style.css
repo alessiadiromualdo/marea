@@ -831,21 +831,20 @@ b {
 }
 
 /* ==========================================================================
-   Blocco Custom Figure di Riferimento (rettangolo bianco allineato a Marea)
-   Padding 20px, 3 foto altezza 299px con gap 80px, sottotitolo 20px a 40px sopra foto, testo 18px/20px sotto
+   Blocco Custom Figure di Riferimento (rettangolo bianco adattivo, griglia 3 colonne gap 0)
+   Sottotitoli 2 (20px Parabole Variable Text wght 116) + gap 40px + foto + gap 40px + testo 18px/20px
    ========================================================================== */
 
 .block-references {
   width: 100%;
-  min-height: 600px;
   background-color: var(--color-white);
-  padding: 20px; /* 20px a sinistra, destra, sopra (distanza sottotitoli dal rettangolo bianco) e sotto */
+  padding: 20px;
 }
 
 .block-references__list {
-  display: flex;
-  align-items: flex-start;
-  gap: 80px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
   width: 100%;
 }
 
@@ -853,18 +852,20 @@ b {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  flex: var(--ref-ratio, 1) 1 0;
+  justify-content: flex-start;
+  gap: 40px;
   min-width: 0;
 }
 
-.block-references__subtitle {
-  font-family: var(--font-text);
+.block-references__subtitle,
+.sottotitoli-2 {
+  font-family: 'Parabole Variable Text', var(--font-text);
   font-size: 20px;
-  font-weight: 700;
-  font-variation-settings: "wght" var(--weight-parabole-bold);
+  font-weight: 116;
+  font-variation-settings: "wght" 116;
   line-height: 24px;
   color: var(--color-ink);
-  margin: 0 0 40px; /* Distanza di 40px sopra la foto */
+  margin: 0;
 }
 
 .block-references__media {
@@ -877,16 +878,16 @@ b {
 .block-references__img {
   display: block;
   width: 100%;
-  height: 299px;
+  height: 100%;
   object-fit: cover;
 }
 
 .block-references__text {
-  margin-top: 20px;
-  font-family: var(--font-text);
+  margin: 0;
+  font-family: 'Parabole Variable Text', var(--font-text);
   font-size: 18px;
-  font-weight: 400;
-  font-variation-settings: "wght" var(--weight-parabole-regular);
+  font-weight: 90;
+  font-variation-settings: "wght" 90;
   line-height: 20px;
   color: var(--color-ink);
   text-wrap: pretty;
@@ -1621,17 +1622,15 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 
   .block-references {
     width: 100%;
-    min-height: auto;
   }
 
   .block-references__list {
-    flex-direction: column;
+    grid-template-columns: 1fr;
     gap: 40px;
     width: 100%;
   }
 
   .block-references__item {
-    flex: none;
     width: 100%;
   }
 

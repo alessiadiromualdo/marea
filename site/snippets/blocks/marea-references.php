@@ -7,47 +7,50 @@ $makePlaceholder = static function (int $w, int $h, string $label): string {
   return 'data:image/svg+xml;charset=UTF-8,' . rawurlencode($svg);
 };
 
-$items = [
-  [
-    'subtitle'     => $block->item1Subtitle()->value(),
-    'file'         => $block->item1Image()->toFile(),
-    'text'         => $block->item1Text()->value(),
-    'placeholder'  => $makePlaceholder(230, 299, 'Foto 01'),
-    'defaultRatio' => round(230 / 299, 4),
-  ],
-  [
-    'subtitle'     => $block->item2Subtitle()->value(),
-    'file'         => $block->item2Image()->toFile(),
-    'text'         => $block->item2Text()->value(),
-    'placeholder'  => $makePlaceholder(280, 299, 'Foto 02'),
-    'defaultRatio' => round(280 / 299, 4),
-  ],
-  [
-    'subtitle'     => $block->item3Subtitle()->value(),
-    'file'         => $block->item3Image()->toFile(),
-    'text'         => $block->item3Text()->value(),
-    'placeholder'  => $makePlaceholder(210, 299, 'Foto 03'),
-    'defaultRatio' => round(210 / 299, 4),
-  ],
-];
+$items = [];
+
+if ($block->schede()->isNotEmpty()) {
+  foreach ($block->schede()->toStructure()->limit(3) as $idx => $entry) {
+    $items[] = [
+      'subtitle'    => $entry->sottotitolo()->value(),
+      'file'        => $entry->immagine()->toFile(),
+      'text'        => $entry->testo()->value(),
+      'placeholder' => $makePlaceholder(320, 299, 'Foto 0' . ($idx + 1)),
+    ];
+  }
+}
+
+// Retrocompatibilità con eventuali blocchi salvati con i vecchi campi item1..item3
+if (empty($items)) {
+  for ($i = 1; $i <= 3; $i++) {
+    $sub  = $block->content()->get('item' . $i . 'subtitle')->value();
+    $file = $block->content()->get('item' . $i . 'image')->toFile();
+    $txt  = $block->content()->get('item' . $i . 'text')->value();
+    if ($sub !== '' || $file !== null || $txt !== '') {
+      $items[] = [
+        'subtitle'    => $sub,
+        'file'        => $file,
+        'text'        => $txt,
+        'placeholder' => $makePlaceholder(320, 299, 'Foto 0' . $i),
+      ];
+    }
+  }
+}
 ?>
+<?php if (!empty($items)): ?>
 <div class="block-references">
   <div class="block-references__list">
     <?php foreach ($items as $idx => $item): ?>
       <?php
-      $file  = $item['file'];
-      $src   = $file ? $file->url() : $item['placeholder'];
-      $alt   = $file
+      $file = $item['file'];
+      $src  = $file ? $file->url() : $item['placeholder'];
+      $alt  = $file
         ? $file->alt()->or($item['subtitle'])->or('Figura di riferimento ' . ($idx + 1))->value()
         : ($item['subtitle'] ?: 'Figura di riferimento ' . ($idx + 1));
-      $ratio = ($file && $file->height() > 0)
-        ? round($file->width() / $file->height(), 4)
-        : $item['defaultRatio'];
-      $ratio = max(0.4, min(2.5, (float)$ratio));
       ?>
-      <article class="block-references__item" style="--ref-ratio: <?= $ratio ?>;">
+      <article class="block-references__item">
         <?php if ($item['subtitle'] !== ''): ?>
-          <h3 class="block-references__subtitle"><?= esc($item['subtitle']) ?></h3>
+          <h3 class="block-references__subtitle sottotitoli-2"><?= esc($item['subtitle']) ?></h3>
         <?php endif ?>
 
         <div class="block-references__media">
@@ -68,3 +71,4 @@ $items = [
     <?php endforeach ?>
   </div>
 </div>
+<?php endif ?>
