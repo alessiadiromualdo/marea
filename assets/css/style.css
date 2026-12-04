@@ -891,6 +891,12 @@ body.is-navigating .site-main {
   min-width: 0;
 }
 
+/* Se è presente 1 sola scheda (minimo), occupa l'intera larghezza del rettangolo senza spazi vuoti */
+.block-references__item:only-child {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
 .block-references__subtitle,
 .sottotitoli-2 {
   font-family: 'Parabole Variable Text', var(--font-text);
