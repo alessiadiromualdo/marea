@@ -492,6 +492,7 @@ body.is-navigating .site-main {
   display: flex;
   align-items: flex-start;
   gap: 20px;
+  padding-right: var(--grid-margin);
   width: max-content;
 }
 

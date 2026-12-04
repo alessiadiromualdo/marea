@@ -50,7 +50,9 @@
       if (!targetSlide) return;
 
       const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-      const targetLeft = Math.min(targetSlide.offsetLeft, maxScrollLeft);
+      const targetLeft = activeIndex === slides.length - 1
+        ? maxScrollLeft
+        : Math.min(targetSlide.offsetLeft, maxScrollLeft);
 
       programmaticUntil = Date.now() + (animate ? 600 : 50);
       viewport.scrollTo({
