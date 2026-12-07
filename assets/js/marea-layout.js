@@ -1,39 +1,39 @@
 (() => {
   const headerList = document.querySelector('.site-header__list');
-  if (!headerList) return;
-
-  const headerItems = Array.from(headerList.querySelectorAll('.site-header__item'));
-  const inactiveCount = Math.max(1, headerItems.length - 1);
-  headerList.style.setProperty('--header-inactive-count', String(inactiveCount));
-
-  function syncHeaderShortWidth() {
-    const headerWidth = headerList.getBoundingClientRect().width;
-    const activeWidth = Math.min(710, window.innerWidth * 0.55);
-    const shortWidth = Math.max(0, (headerWidth - activeWidth) / inactiveCount);
-
-    if (shortWidth > 0) {
-      document.documentElement.style.setProperty('--marea-header-short', `${shortWidth.toFixed(2)}px`);
-    }
-  }
-
-  syncHeaderShortWidth();
-
-  let raf = null;
-  window.addEventListener('resize', () => {
-    if (raf) cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(syncHeaderShortWidth);
-  });
-
-  if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(syncHeaderShortWidth);
-    ro.observe(headerList);
-  }
-
-  // Transizione fluida tra i blocchi dell'header (About, Marea, Risma) prima della navigazione
-  let isNavigating = false;
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let isNavigating = false;
+  let syncHeaderShortWidth = () => {};
 
-  headerItems.forEach((item) => {
+  if (headerList) {
+    const headerItems = Array.from(headerList.querySelectorAll('.site-header__item'));
+    const inactiveCount = Math.max(1, headerItems.length - 1);
+    headerList.style.setProperty('--header-inactive-count', String(inactiveCount));
+
+    syncHeaderShortWidth = function () {
+      const headerWidth = headerList.getBoundingClientRect().width;
+      const activeWidth = Math.min(710, window.innerWidth * 0.55);
+      const shortWidth = Math.max(0, (headerWidth - activeWidth) / inactiveCount);
+
+      if (shortWidth > 0) {
+        document.documentElement.style.setProperty('--marea-header-short', `${shortWidth.toFixed(2)}px`);
+      }
+    };
+
+    syncHeaderShortWidth();
+
+    let raf = null;
+    window.addEventListener('resize', () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(syncHeaderShortWidth);
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(syncHeaderShortWidth);
+      ro.observe(headerList);
+    }
+
+    // Transizione fluida tra i blocchi dell'header (About, Marea, Risma) prima della navigazione
+    headerItems.forEach((item) => {
     const link = item.querySelector('.site-header__link');
     if (!link) return;
 
@@ -119,6 +119,7 @@
       window.setTimeout(go, 480);
     });
   });
+  }
 
   // Transizione fluida bidirezionale (destra -> sinistra / sinistra -> destra) con animazione flex-basis
   const STORIA_TRANSITION_KEY = 'marea-storia-transition';
@@ -283,11 +284,103 @@
     syncEdgeColorFromLayers(activeLayers);
   });
 
+  // Barra di avanzamento lettura nella pagina "MAREA - STORIA"
+  // Si adatta alla lunghezza del testo, allo scroll e ai capitoli cliccati
+  const progressWrap = document.querySelector('[data-storia-progress]');
+  const progressBar = document.querySelector('[data-storia-progress-bar]');
+
+  if (progressWrap && progressBar) {
+    let progressRaf = null;
+    let overrideProgress = null;
+
+    function updateReadingProgress() {
+      progressRaf = null;
+      let ratio = 0;
+
+      if (typeof overrideProgress === 'number' && !Number.isNaN(overrideProgress)) {
+        ratio = Math.min(1, Math.max(0, overrideProgress));
+      } else {
+        const scrollHeight = document.documentElement.scrollHeight;
+        const maxScroll = Math.max(0, scrollHeight - window.innerHeight);
+        if (maxScroll > 0) {
+          ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        } else {
+          ratio = 0;
+        }
+      }
+
+      progressBar.style.transform = `scaleX(${ratio.toFixed(5)})`;
+      progressWrap.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+    }
+
+    function scheduleReadingProgress() {
+      if (progressRaf) return;
+      progressRaf = requestAnimationFrame(updateReadingProgress);
+    }
+
+    window.addEventListener('scroll', () => {
+      overrideProgress = null;
+      scheduleReadingProgress();
+    }, { passive: true });
+    window.addEventListener('resize', scheduleReadingProgress, { passive: true });
+    window.addEventListener('load', scheduleReadingProgress);
+    window.addEventListener('hashchange', scheduleReadingProgress);
+
+    // Adattamento automatico quando cambia la lunghezza del testo o il capitolo attivo
+    if (mainEl && typeof ResizeObserver !== 'undefined') {
+      const mainRo = new ResizeObserver(scheduleReadingProgress);
+      mainRo.observe(mainEl);
+    }
+
+    // Aggiornamento su click di link ancora / selettori di capitolo
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element
+        ? event.target.closest('a[href^="#"], [data-chapter], [data-chapter-target]')
+        : null;
+      if (!target) return;
+
+      const chapterIdx = target.getAttribute('data-chapter-index');
+      const chapterTotal = target.getAttribute('data-chapter-total');
+      if (chapterIdx !== null && chapterTotal !== null) {
+        const idx = Number(chapterIdx);
+        const total = Number(chapterTotal);
+        if (total > 1 && idx >= 0) {
+          overrideProgress = idx / (total - 1);
+          scheduleReadingProgress();
+          return;
+        }
+      }
+
+      overrideProgress = null;
+      requestAnimationFrame(scheduleReadingProgress);
+      window.setTimeout(scheduleReadingProgress, 350);
+    });
+
+    // Evento custom per eventuali cambi capitolo o layer che modificano il testo
+    document.addEventListener('marea:chapter-change', (event) => {
+      const detail = event.detail || {};
+      if (typeof detail.progress === 'number') {
+        overrideProgress = detail.progress;
+      } else if (typeof detail.index === 'number' && typeof detail.total === 'number' && detail.total > 1) {
+        overrideProgress = detail.index / (detail.total - 1);
+      } else {
+        overrideProgress = null;
+      }
+      scheduleReadingProgress();
+    });
+
+    document.addEventListener('marea:layers-change', scheduleReadingProgress);
+
+    updateReadingProgress();
+  }
+
   // Ripristina lo stato se la pagina viene recuperata dalla bfcache (Indietro/Avanti)
   window.addEventListener('pageshow', () => {
     isNavigating = false;
     isStoriaNavigating = false;
-    headerList.classList.remove('is-transitioning');
+    if (headerList) {
+      headerList.classList.remove('is-transitioning');
+    }
     document.documentElement.classList.remove('is-entering-storia', 'is-entering-storia-back');
     document.body.classList.remove('is-navigating', 'is-navigating-storia', 'is-navigating-storia-back');
     storiaPortals.forEach((portal) => portal.classList.remove('is-transitioning'));

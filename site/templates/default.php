@@ -1,3 +1,8 @@
+<?php
+$storiaPage = $kirby->page('page://zuf1b4ilppfvhigg') ?? $site->find('marea-storia');
+$isStoriaPage = $storiaPage && $page->is($storiaPage);
+$siteLogo = $isStoriaPage ? $site->logo()->toFile() : null;
+?>
 <!doctype html>
 <html lang="it">
 <head>
@@ -7,10 +12,35 @@
   <?= css(['assets/css/fonts.css', 'assets/css/style.css?v=' . filemtime(kirby()->root('index') . '/assets/css/style.css')]) ?>
   <script>(function(){try{var t=sessionStorage.getItem('marea-storia-transition');if(!t)return;var p=t.split(':'),ts=Number(p[1]||0);if(ts&&Date.now()-ts<3000&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add(p[0]==='left'?'is-entering-storia-back':'is-entering-storia');}sessionStorage.removeItem('marea-storia-transition');}catch(e){}})();</script>
 </head>
-<body>
-  <header class="site-header">
-    <?php snippet('menu') ?>
-  </header>
+<body<?= $isStoriaPage ? ' class="page--storia"' : '' ?>>
+  <?php if ($isStoriaPage): ?>
+    <header class="storia-header" role="banner">
+      <div class="storia-header__logo">
+        <?php if ($siteLogo): ?>
+          <img
+            class="storia-header__logo-img"
+            src="<?= esc($siteLogo->url()) ?>"
+            alt="<?= esc($siteLogo->alt()->or($site->title())->value()) ?>"
+          >
+        <?php endif ?>
+      </div>
+      <div
+        class="storia-progress"
+        role="progressbar"
+        aria-label="Avanzamento di lettura"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        data-storia-progress
+      >
+        <div class="storia-progress__bar" data-storia-progress-bar></div>
+      </div>
+    </header>
+  <?php else: ?>
+    <header class="site-header">
+      <?php snippet('menu') ?>
+    </header>
+  <?php endif ?>
 
   <main class="site-main">
     <?php snippet('layout', ['field' => $page->layout()]) ?>
