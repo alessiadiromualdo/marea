@@ -62,6 +62,8 @@ $excerpt = trim($page->cardExcerpt()->value());
     <?php endif ?>
   </main>
 
+  <?php snippet('storia-edge') ?>
+
   <?= js(['assets/js/marea-layout.js', 'assets/js/marea-chart.js', 'assets/js/marea-slider.js', 'assets/js/marea-diagram.js', 'assets/js/marea-layers.js'], ['defer' => true]) ?>
 </body>
 </html>

@@ -120,11 +120,119 @@
     });
   });
 
+  // Transizione fluida da destra a sinistra verso "MAREA - STORIA" (animazione flex-basis)
+  const STORIA_TRANSITION_KEY = 'marea-storia-transition';
+  const storiaPortal = document.querySelector('[data-storia-portal]');
+  const storiaTrigger = document.querySelector('[data-storia-trigger]');
+  let isStoriaNavigating = false;
+  let storiaPrefetched = false;
+
+  try {
+    const ts = Number(sessionStorage.getItem(STORIA_TRANSITION_KEY) || 0);
+    if (ts && Date.now() - ts < 3000) {
+      sessionStorage.removeItem(STORIA_TRANSITION_KEY);
+      if (!reduceMotionQuery.matches) {
+        document.body.classList.add('is-entering-storia');
+        const mainEl = document.querySelector('.site-main');
+        if (mainEl) {
+          mainEl.addEventListener(
+            'animationend',
+            () => {
+              document.body.classList.remove('is-entering-storia');
+            },
+            { once: true }
+          );
+        }
+      }
+    }
+  } catch {
+    // Ignora eventuali restrizioni su sessionStorage
+  }
+
+  function prefetchStoria(url) {
+    if (storiaPrefetched || !url) return;
+    storiaPrefetched = true;
+    const prefetch = document.createElement('link');
+    prefetch.rel = 'prefetch';
+    prefetch.href = url;
+    document.head.appendChild(prefetch);
+  }
+
+  if (storiaPortal && storiaTrigger) {
+    storiaTrigger.addEventListener('mouseenter', () => prefetchStoria(storiaTrigger.href), { once: true });
+    storiaTrigger.addEventListener('focus', () => prefetchStoria(storiaTrigger.href), { once: true });
+
+    storiaTrigger.addEventListener('click', (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        storiaTrigger.target === '_blank' ||
+        reduceMotionQuery.matches
+      ) {
+        return;
+      }
+
+      let targetUrl;
+      try {
+        targetUrl = new URL(storiaTrigger.href, window.location.href);
+      } catch {
+        return;
+      }
+
+      if (targetUrl.origin !== window.location.origin) {
+        return;
+      }
+
+      event.preventDefault();
+      if (isStoriaNavigating) return;
+      isStoriaNavigating = true;
+
+      prefetchStoria(targetUrl.href);
+
+      try {
+        sessionStorage.setItem(STORIA_TRANSITION_KEY, String(Date.now()));
+      } catch {
+        // Ignora eventuali restrizioni su sessionStorage
+      }
+
+      let navigated = false;
+      const go = () => {
+        if (navigated) return;
+        navigated = true;
+        window.location.assign(targetUrl.href);
+      };
+
+      const onTransitionEnd = (e) => {
+        if (e.target === storiaTrigger && e.propertyName === 'flex-basis') {
+          storiaTrigger.removeEventListener('transitionend', onTransitionEnd);
+          go();
+        }
+      };
+
+      storiaTrigger.addEventListener('transitionend', onTransitionEnd);
+
+      requestAnimationFrame(() => {
+        storiaPortal.classList.add('is-transitioning');
+        document.body.classList.add('is-navigating-storia');
+      });
+
+      window.setTimeout(go, 620);
+    });
+  }
+
   // Ripristina lo stato se la pagina viene recuperata dalla bfcache (Indietro/Avanti)
   window.addEventListener('pageshow', () => {
     isNavigating = false;
+    isStoriaNavigating = false;
     headerList.classList.remove('is-transitioning');
-    document.body.classList.remove('is-navigating');
+    document.body.classList.remove('is-navigating', 'is-navigating-storia', 'is-entering-storia');
+    if (storiaPortal) {
+      storiaPortal.classList.remove('is-transitioning');
+    }
     syncHeaderShortWidth();
   });
 })();

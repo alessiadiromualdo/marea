@@ -224,6 +224,115 @@ body.is-navigating .site-main {
   opacity: 0;
 }
 
+/* ==========================================================================
+   Ombra / Bottone Laterale Destro verso "MAREA - STORIA" (margine destro 60px)
+   ========================================================================== */
+
+.marea-storia-portal {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  align-items: stretch;
+  pointer-events: none;
+}
+
+.marea-storia-portal__spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.marea-storia-edge {
+  position: relative;
+  flex: 0 0 36px;
+  min-width: 0;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+  background: linear-gradient(
+    90deg,
+    rgba(247, 245, 240, 0) 0%,
+    rgba(247, 245, 240, 0.24) 22%,
+    rgba(26, 29, 32, 0.14) 52%,
+    rgba(26, 29, 32, 0.48) 80%,
+    #1A1D20 100%
+  );
+  transition: flex-basis 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: flex-basis;
+}
+
+.marea-storia-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+}
+
+.marea-storia-edge:hover,
+.marea-storia-edge:focus-visible {
+  flex-basis: 54px;
+  outline: none;
+}
+
+.marea-storia-edge:active {
+  flex-basis: 60px;
+}
+
+.marea-storia-portal.is-transitioning {
+  pointer-events: auto;
+}
+
+.marea-storia-portal.is-transitioning .marea-storia-edge {
+  flex-basis: 100%;
+  transition: flex-basis 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.marea-storia-portal.is-transitioning .marea-storia-edge::after {
+  opacity: 1;
+}
+
+body.is-navigating-storia .site-main {
+  transform: translateX(-28px);
+  opacity: 0;
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease;
+}
+
+body.is-entering-storia .site-main {
+  animation: marea-storia-enter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes marea-storia-enter {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marea-storia-edge,
+  .marea-storia-edge::after,
+  body.is-navigating-storia .site-main,
+  body.is-entering-storia .site-main {
+    transition: none;
+    animation: none;
+  }
+}
+
 .page-layouts {
   display: flex;
   flex-direction: column;
