@@ -397,9 +397,16 @@ html.is-entering-storia-back .site-main {
   backface-visibility: hidden;
 }
 
-html.is-entering-storia .marea-storia-portal,
-html.is-entering-storia-back .marea-storia-portal {
-  animation: marea-storia-edge-fade-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+/* Nasconde il portal finché resta dentro .site-main durante l'ingresso pre-paint (poi JS lo sposta in body) */
+html.is-entering-storia .site-main .marea-storia-portal,
+html.is-entering-storia-back .site-main .marea-storia-portal {
+  visibility: hidden;
+  opacity: 0;
+}
+
+html.is-entering-storia body > .marea-storia-portal,
+html.is-entering-storia-back body > .marea-storia-portal {
+  animation: marea-storia-edge-fade-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 }
 
 @keyframes marea-storia-enter-from-right {

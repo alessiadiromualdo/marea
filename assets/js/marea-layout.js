@@ -154,7 +154,12 @@
     }
   }
 
+  // Sposta i portal direttamente in <body> così il transform di .site-main non altera mai position: fixed
   storiaPortals.forEach((portal) => {
+    if (portal.parentElement !== document.body) {
+      document.body.appendChild(portal);
+    }
+
     const trigger = portal.querySelector('[data-storia-trigger]');
     if (!trigger) return;
 
