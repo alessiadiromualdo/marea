@@ -232,6 +232,57 @@
     });
   });
 
+  // Colora la sfumatura laterale in base ai 5 layer binari interattivi attivi (1 colore, sfumatura multipla, arcobaleno a 5 colori)
+  const LAYER_COLOR_MAP = {
+    emozioni: '#FF6666',
+    ambientazione: '#FFF176',
+    animali: '#83E6A0',
+    meteo: '#80BFFF',
+    esoterismo: '#C49AFF',
+  };
+
+  function syncEdgeColorFromLayers(activeLayerKeys) {
+    if (!storiaPortals.length) return;
+
+    const colors = (activeLayerKeys || [])
+      .map((key) => {
+        const itemEl = document.querySelector(`.block-layers__item[data-layer="${key}"]`);
+        const cssColor = itemEl ? itemEl.style.getPropertyValue('--layer-color').trim() : '';
+        return cssColor || LAYER_COLOR_MAP[key] || '';
+      })
+      .filter(Boolean);
+
+    if (colors.length === 0) {
+      storiaPortals.forEach((portal) => {
+        portal.classList.remove('has-layer-color');
+      });
+      return;
+    }
+
+    let fill;
+    if (colors.length === 1) {
+      fill = colors[0];
+    } else {
+      const stops = colors.map((color, idx) => {
+        const pct = ((idx / (colors.length - 1)) * 100).toFixed(2);
+        return `${color} ${pct}%`;
+      });
+      fill = `linear-gradient(180deg, ${stops.join(', ')})`;
+    }
+
+    storiaPortals.forEach((portal) => {
+      portal.style.setProperty('--storia-layer-fill', fill);
+      portal.classList.add('has-layer-color');
+    });
+  }
+
+  document.addEventListener('marea:layers-change', (event) => {
+    const activeLayers = event.detail && Array.isArray(event.detail.activeLayers)
+      ? event.detail.activeLayers
+      : [];
+    syncEdgeColorFromLayers(activeLayers);
+  });
+
   // Ripristina lo stato se la pagina viene recuperata dalla bfcache (Indietro/Avanti)
   window.addEventListener('pageshow', () => {
     isNavigating = false;

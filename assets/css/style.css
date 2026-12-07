@@ -262,32 +262,33 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
 }
 
 .marea-storia-portal {
-  --storia-gradient-right: linear-gradient(
+  --storia-mask-right: linear-gradient(
     90deg,
-    rgba(26, 29, 32, 0) 0%,
-    rgba(26, 29, 32, 0.015) 14%,
-    rgba(26, 29, 32, 0.045) 28%,
-    rgba(26, 29, 32, 0.095) 42%,
-    rgba(26, 29, 32, 0.17) 56%,
-    rgba(26, 29, 32, 0.28) 68%,
-    rgba(26, 29, 32, 0.43) 80%,
-    rgba(26, 29, 32, 0.64) 90%,
-    rgba(26, 29, 32, 0.84) 96%,
-    #1A1D20 100%
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.015) 14%,
+    rgba(0, 0, 0, 0.045) 28%,
+    rgba(0, 0, 0, 0.095) 42%,
+    rgba(0, 0, 0, 0.17) 56%,
+    rgba(0, 0, 0, 0.28) 68%,
+    rgba(0, 0, 0, 0.43) 80%,
+    rgba(0, 0, 0, 0.64) 90%,
+    rgba(0, 0, 0, 0.84) 96%,
+    rgba(0, 0, 0, 1) 100%
   );
-  --storia-gradient-left: linear-gradient(
+  --storia-mask-left: linear-gradient(
     270deg,
-    rgba(26, 29, 32, 0) 0%,
-    rgba(26, 29, 32, 0.015) 14%,
-    rgba(26, 29, 32, 0.045) 28%,
-    rgba(26, 29, 32, 0.095) 42%,
-    rgba(26, 29, 32, 0.17) 56%,
-    rgba(26, 29, 32, 0.28) 68%,
-    rgba(26, 29, 32, 0.43) 80%,
-    rgba(26, 29, 32, 0.64) 90%,
-    rgba(26, 29, 32, 0.84) 96%,
-    #1A1D20 100%
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.015) 14%,
+    rgba(0, 0, 0, 0.045) 28%,
+    rgba(0, 0, 0, 0.095) 42%,
+    rgba(0, 0, 0, 0.17) 56%,
+    rgba(0, 0, 0, 0.28) 68%,
+    rgba(0, 0, 0, 0.43) 80%,
+    rgba(0, 0, 0, 0.64) 90%,
+    rgba(0, 0, 0, 0.84) 96%,
+    rgba(0, 0, 0, 1) 100%
   );
+  --storia-layer-fill: #1A1D20;
   position: fixed;
   top: var(--header-height);
   left: 0;
@@ -321,32 +322,56 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
   outline: none;
 }
 
-.marea-storia-edge::before {
+.marea-storia-edge::before,
+.marea-storia-edge::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--storia-gradient-right);
   transform-origin: right center;
   transform: scaleX(0.785);
-  opacity: 1;
+  -webkit-mask-image: var(--storia-mask-right);
+  mask-image: var(--storia-mask-right);
   will-change: transform, opacity;
   backface-visibility: hidden;
   transition:
     transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.marea-storia-edge--left::before {
-  background: var(--storia-gradient-left);
+.marea-storia-edge::before {
+  background: #1A1D20;
+  opacity: 1;
+}
+
+.marea-storia-edge::after {
+  background: var(--storia-layer-fill);
+  opacity: 0;
+}
+
+.marea-storia-edge--left::before,
+.marea-storia-edge--left::after {
   transform-origin: left center;
+  -webkit-mask-image: var(--storia-mask-left);
+  mask-image: var(--storia-mask-left);
+}
+
+.marea-storia-portal.has-layer-color .marea-storia-edge::before {
+  opacity: 0;
+}
+
+.marea-storia-portal.has-layer-color .marea-storia-edge::after {
+  opacity: 1;
 }
 
 .marea-storia-edge:hover::before,
-.marea-storia-edge:focus-visible::before {
+.marea-storia-edge:focus-visible::before,
+.marea-storia-edge:hover::after,
+.marea-storia-edge:focus-visible::after {
   transform: scaleX(1);
 }
 
-.marea-storia-edge:active::before {
+.marea-storia-edge:active::before,
+.marea-storia-edge:active::after {
   transform: scaleX(1.07);
 }
 
@@ -359,7 +384,8 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
   pointer-events: none;
 }
 
-.marea-storia-portal.is-transitioning .marea-storia-edge::before {
+.marea-storia-portal.is-transitioning .marea-storia-edge::before,
+.marea-storia-portal.is-transitioning .marea-storia-edge::after {
   transform: scaleX(1.07);
   opacity: 0;
 }
@@ -442,6 +468,7 @@ html.is-entering-storia-back body > .marea-storia-portal {
 
 @media (prefers-reduced-motion: reduce) {
   .marea-storia-edge::before,
+  .marea-storia-edge::after,
   .marea-storia-portal,
   body.is-navigating-storia .site-main,
   body.is-navigating-storia-back .site-main,
