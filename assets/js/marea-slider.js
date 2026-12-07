@@ -43,16 +43,36 @@
       }
     }
 
+    function getTrackMetrics() {
+      const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      const firstSlide = slides[0];
+      const lastSlide = slides[slides.length - 1];
+      const firstCenter = firstSlide.offsetLeft + firstSlide.offsetWidth / 2;
+      const lastCenter = lastSlide.offsetLeft + lastSlide.offsetWidth / 2;
+      return { maxScrollLeft, firstCenter, lastCenter };
+    }
+
+    function getTargetScrollLeft(index) {
+      const { maxScrollLeft, firstCenter, lastCenter } = getTrackMetrics();
+      if (maxScrollLeft <= 0 || slides.length <= 1 || index <= 0) return 0;
+      if (index >= slides.length - 1) return maxScrollLeft;
+
+      const span = lastCenter - firstCenter;
+      if (span <= 0) return 0;
+
+      const slide = slides[index];
+      const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+      const ratio = (slideCenter - firstCenter) / span;
+      return Math.min(maxScrollLeft, Math.max(0, ratio * maxScrollLeft));
+    }
+
     function scrollToSlide(nextIndex, { animate = true } = {}) {
       applyActiveState(nextIndex);
 
       const targetSlide = slides[activeIndex];
       if (!targetSlide) return;
 
-      const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-      const targetLeft = activeIndex === slides.length - 1
-        ? maxScrollLeft
-        : Math.min(targetSlide.offsetLeft, maxScrollLeft);
+      const targetLeft = getTargetScrollLeft(activeIndex);
 
       programmaticUntil = Date.now() + (animate ? 600 : 50);
       viewport.scrollTo({
@@ -138,15 +158,21 @@
 
       scrollRaf = requestAnimationFrame(() => {
         const scrollLeft = viewport.scrollLeft;
-        const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+        const { maxScrollLeft, firstCenter, lastCenter } = getTrackMetrics();
 
         let nextIndex = 0;
-        if (maxScrollLeft > 0 && scrollLeft >= maxScrollLeft - 2) {
+        if (maxScrollLeft <= 0 || slides.length <= 1) {
+          nextIndex = 0;
+        } else if (scrollLeft >= maxScrollLeft - 2) {
           nextIndex = slides.length - 1;
         } else {
+          const progress = Math.min(1, Math.max(0, scrollLeft / maxScrollLeft));
+          const focusX = firstCenter + progress * (lastCenter - firstCenter);
+
           let bestDist = Infinity;
           slides.forEach((slide, i) => {
-            const dist = Math.abs(slide.offsetLeft - scrollLeft);
+            const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+            const dist = Math.abs(slideCenter - focusX);
             if (dist < bestDist) {
               bestDist = dist;
               nextIndex = i;
