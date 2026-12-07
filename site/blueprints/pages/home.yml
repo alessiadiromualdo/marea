@@ -21,6 +21,7 @@ tabs:
           - marea-text
           - marea-image
           - marea-button
+          - marea-edge-button
           - marea-spacer
 
   files:

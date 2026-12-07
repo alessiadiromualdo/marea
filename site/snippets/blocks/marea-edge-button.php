@@ -20,9 +20,6 @@ $label = $side === 'left'
   : $targetPage->title()->value();
 ?>
 <div class="marea-storia-portal marea-storia-portal--<?= $side ?>" data-storia-portal data-storia-side="<?= $side ?>">
-  <?php if ($side === 'right'): ?>
-    <div class="marea-storia-portal__spacer" aria-hidden="true"></div>
-  <?php endif ?>
   <a
     class="marea-storia-edge marea-storia-edge--<?= $side ?>"
     href="<?= esc($targetPage->url()) ?>"
@@ -30,7 +27,13 @@ $label = $side === 'left'
     title="<?= esc($label) ?>"
     data-storia-trigger
   ></a>
-  <?php if ($side === 'left'): ?>
-    <div class="marea-storia-portal__spacer" aria-hidden="true"></div>
-  <?php endif ?>
+  <div class="marea-storia-curtain marea-storia-curtain--<?= $side ?>" data-storia-curtain aria-hidden="true">
+    <?php if ($side === 'right'): ?>
+      <div class="marea-storia-curtain__shadow"></div>
+      <div class="marea-storia-curtain__sheet"></div>
+    <?php else: ?>
+      <div class="marea-storia-curtain__sheet"></div>
+      <div class="marea-storia-curtain__shadow"></div>
+    <?php endif ?>
+  </div>
 </div>

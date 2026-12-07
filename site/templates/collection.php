@@ -29,6 +29,6 @@ $columns = (int)$page->collectionColumns()->or('3')->value();
     <?php endif ?>
   </main>
 
-  <?= js(['assets/js/marea-layout.js', 'assets/js/marea-chart.js', 'assets/js/marea-slider.js', 'assets/js/marea-diagram.js', 'assets/js/marea-layers.js'], ['defer' => true]) ?>
+  <?= js(['assets/js/marea-layout.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-layout.js'), 'assets/js/marea-chart.js', 'assets/js/marea-slider.js', 'assets/js/marea-diagram.js', 'assets/js/marea-layers.js'], ['defer' => true]) ?>
 </body>
 </html>

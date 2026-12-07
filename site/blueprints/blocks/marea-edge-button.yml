@@ -8,14 +8,15 @@ fields:
     label: Posizione sfumatura
     type: select
     default: right
+    empty: false
     width: 1/2
-    required: true
     options:
       right: Lato destro (scorrimento destra → sinistra)
       left: Lato sinistro (scorrimento sinistra → destra)
+
   target:
     label: Pagina di destinazione
-    type: pages
-    max: 1
+    type: pagepicker
+    multiple: false
     width: 1/2
     help: "Opzionale. Se vuoto: Destra → MAREA - STORIA, Sinistra → MAREA."

@@ -262,35 +262,8 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
 }
 
 .marea-storia-portal {
-  position: fixed;
-  top: var(--header-height);
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 90;
-  display: flex;
-  align-items: stretch;
-  pointer-events: none;
-}
-
-.marea-storia-portal__spacer {
-  flex: 1 1 auto;
-  min-width: 0;
-  pointer-events: none;
-}
-
-.marea-storia-edge {
-  --storia-gradient-dir: 90deg;
-  position: relative;
-  flex: 0 0 44px;
-  min-width: 0;
-  height: 100%;
-  display: block;
-  overflow: hidden;
-  pointer-events: auto;
-  cursor: pointer;
-  background: linear-gradient(
-    var(--storia-gradient-dir),
+  --storia-gradient-right: linear-gradient(
+    90deg,
     rgba(26, 29, 32, 0) 0%,
     rgba(26, 29, 32, 0.015) 14%,
     rgba(26, 29, 32, 0.045) 28%,
@@ -302,33 +275,111 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
     rgba(26, 29, 32, 0.84) 96%,
     #1A1D20 100%
   );
-  transition: flex-basis 0.48s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: flex-basis;
+  --storia-gradient-left: linear-gradient(
+    270deg,
+    rgba(26, 29, 32, 0) 0%,
+    rgba(26, 29, 32, 0.015) 14%,
+    rgba(26, 29, 32, 0.045) 28%,
+    rgba(26, 29, 32, 0.095) 42%,
+    rgba(26, 29, 32, 0.17) 56%,
+    rgba(26, 29, 32, 0.28) 68%,
+    rgba(26, 29, 32, 0.43) 80%,
+    rgba(26, 29, 32, 0.64) 90%,
+    rgba(26, 29, 32, 0.84) 96%,
+    #1A1D20 100%
+  );
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.marea-storia-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 56px;
+  display: block;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.marea-storia-edge--right {
+  right: 0;
 }
 
 .marea-storia-edge--left {
-  --storia-gradient-dir: 270deg;
+  left: 0;
 }
 
-.marea-storia-edge::after {
+.marea-storia-edge::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-color: var(--color-bg);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
-  will-change: opacity;
+  background: var(--storia-gradient-right);
+  transform-origin: right center;
+  transform: scaleX(0.785);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-.marea-storia-edge:hover,
+.marea-storia-edge--left::before {
+  background: var(--storia-gradient-left);
+  transform-origin: left center;
+}
+
+.marea-storia-edge:hover::before,
+.marea-storia-edge:focus-visible::before {
+  transform: scaleX(1);
+}
+
 .marea-storia-edge:focus-visible {
-  flex-basis: 56px;
   outline: none;
 }
 
-.marea-storia-edge:active {
-  flex-basis: 60px;
+.marea-storia-edge:active::before {
+  transform: scaleX(1.07);
+}
+
+/* Tendina GPU full-viewport: 60px di sfumatura + 100vw di sfondo #F7F5F0, animata solo via translate3d */
+.marea-storia-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100vw + 60px);
+  display: flex;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.marea-storia-curtain__shadow {
+  flex: 0 0 60px;
+  height: 100%;
+  background: var(--storia-gradient-right);
+}
+
+.marea-storia-curtain--left .marea-storia-curtain__shadow {
+  background: var(--storia-gradient-left);
+}
+
+.marea-storia-curtain__sheet {
+  flex: 1 1 auto;
+  height: 100%;
+  background-color: var(--color-bg);
+}
+
+.marea-storia-curtain--right {
+  transform: translate3d(calc(100vw - 60px), 0, 0);
+}
+
+.marea-storia-curtain--left {
+  transform: translate3d(-100vw, 0, 0);
 }
 
 .marea-storia-portal.is-transitioning {
@@ -337,46 +388,55 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
 }
 
 .marea-storia-portal.is-transitioning .marea-storia-edge {
-  flex-basis: 100%;
-  transition: flex-basis 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.marea-storia-portal.is-transitioning .marea-storia-edge::after {
-  opacity: 1;
+.marea-storia-portal.is-transitioning .marea-storia-curtain {
+  visibility: visible;
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.marea-storia-portal.is-transitioning .marea-storia-curtain--right {
+  transform: translate3d(-60px, 0, 0);
+}
+
+.marea-storia-portal.is-transitioning .marea-storia-curtain--left {
+  transform: translate3d(0, 0, 0);
 }
 
 body.is-navigating-storia .site-main {
-  transform: translate3d(-7vw, 0, 0);
+  transform: translate3d(-4vw, 0, 0);
   opacity: 0;
   will-change: transform, opacity;
   transition:
-    transform 0.64s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.is-navigating-storia-back .site-main {
-  transform: translate3d(7vw, 0, 0);
+  transform: translate3d(4vw, 0, 0);
   opacity: 0;
   will-change: transform, opacity;
   transition:
-    transform 0.64s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.is-entering-storia .site-main {
-  animation: marea-storia-enter-from-right 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: marea-storia-enter-from-right 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
 html.is-entering-storia-back .site-main {
-  animation: marea-storia-enter-from-left 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: marea-storia-enter-from-left 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
 @keyframes marea-storia-enter-from-right {
   from {
     opacity: 0;
-    transform: translate3d(6vw, 0, 0);
+    transform: translate3d(4vw, 0, 0);
   }
   to {
     opacity: 1;
@@ -387,7 +447,7 @@ html.is-entering-storia-back .site-main {
 @keyframes marea-storia-enter-from-left {
   from {
     opacity: 0;
-    transform: translate3d(-6vw, 0, 0);
+    transform: translate3d(-4vw, 0, 0);
   }
   to {
     opacity: 1;
@@ -396,8 +456,8 @@ html.is-entering-storia-back .site-main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marea-storia-edge,
-  .marea-storia-edge::after,
+  .marea-storia-edge::before,
+  .marea-storia-curtain,
   body.is-navigating-storia .site-main,
   body.is-navigating-storia-back .site-main,
   html.is-entering-storia .site-main,

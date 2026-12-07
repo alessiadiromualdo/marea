@@ -153,6 +153,7 @@
 
   storiaPortals.forEach((portal) => {
     const trigger = portal.querySelector('[data-storia-trigger]');
+    const curtain = portal.querySelector('[data-storia-curtain]');
     if (!trigger) return;
 
     const side = portal.dataset.storiaSide === 'left' ? 'left' : 'right';
@@ -204,24 +205,23 @@
         window.location.assign(targetUrl.href);
       };
 
+      const transitionTarget = curtain || trigger;
       const onTransitionEnd = (e) => {
-        if (e.target === trigger && e.propertyName === 'flex-basis') {
-          trigger.removeEventListener('transitionend', onTransitionEnd);
+        if (e.target === transitionTarget && e.propertyName === 'transform') {
+          transitionTarget.removeEventListener('transitionend', onTransitionEnd);
           go();
         }
       };
 
-      trigger.addEventListener('transitionend', onTransitionEnd);
+      transitionTarget.addEventListener('transitionend', onTransitionEnd);
 
       const navBodyClass = side === 'left' ? 'is-navigating-storia-back' : 'is-navigating-storia';
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          portal.classList.add('is-transitioning');
-          document.body.classList.add(navBodyClass);
-        });
+        portal.classList.add('is-transitioning');
+        document.body.classList.add(navBodyClass);
       });
 
-      window.setTimeout(go, 740);
+      window.setTimeout(go, 620);
     });
   });
 
