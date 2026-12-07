@@ -26,14 +26,13 @@ $label = $side === 'left'
     aria-label="<?= esc($label) ?>"
     title="<?= esc($label) ?>"
     data-storia-trigger
-  ></a>
-  <div class="marea-storia-curtain marea-storia-curtain--<?= $side ?>" data-storia-curtain aria-hidden="true">
+  >
     <?php if ($side === 'right'): ?>
-      <div class="marea-storia-curtain__shadow"></div>
-      <div class="marea-storia-curtain__sheet"></div>
+      <span class="marea-storia-edge__shadow" aria-hidden="true"></span>
+      <span class="marea-storia-edge__sheet" aria-hidden="true"></span>
     <?php else: ?>
-      <div class="marea-storia-curtain__sheet"></div>
-      <div class="marea-storia-curtain__shadow"></div>
+      <span class="marea-storia-edge__sheet" aria-hidden="true"></span>
+      <span class="marea-storia-edge__shadow" aria-hidden="true"></span>
     <?php endif ?>
-  </div>
+  </a>
 </div>

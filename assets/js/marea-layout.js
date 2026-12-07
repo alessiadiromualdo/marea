@@ -149,11 +149,13 @@
     prefetch.rel = 'prefetch';
     prefetch.href = url;
     document.head.appendChild(prefetch);
+    if (typeof fetch === 'function') {
+      fetch(url, { credentials: 'same-origin' }).catch(() => {});
+    }
   }
 
   storiaPortals.forEach((portal) => {
     const trigger = portal.querySelector('[data-storia-trigger]');
-    const curtain = portal.querySelector('[data-storia-curtain]');
     if (!trigger) return;
 
     const side = portal.dataset.storiaSide === 'left' ? 'left' : 'right';
@@ -205,15 +207,14 @@
         window.location.assign(targetUrl.href);
       };
 
-      const transitionTarget = curtain || trigger;
       const onTransitionEnd = (e) => {
-        if (e.target === transitionTarget && e.propertyName === 'transform') {
-          transitionTarget.removeEventListener('transitionend', onTransitionEnd);
+        if (e.target === trigger && e.propertyName === 'transform') {
+          trigger.removeEventListener('transitionend', onTransitionEnd);
           go();
         }
       };
 
-      transitionTarget.addEventListener('transitionend', onTransitionEnd);
+      trigger.addEventListener('transitionend', onTransitionEnd);
 
       const navBodyClass = side === 'left' ? 'is-navigating-storia-back' : 'is-navigating-storia';
       requestAnimationFrame(() => {
@@ -221,7 +222,7 @@
         document.body.classList.add(navBodyClass);
       });
 
-      window.setTimeout(go, 620);
+      window.setTimeout(go, 580);
     });
   });
 
