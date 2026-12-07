@@ -225,8 +225,14 @@ body.is-navigating .site-main {
 }
 
 /* ==========================================================================
-   Ombra / Bottone Laterale Destro verso "MAREA - STORIA" (margine destro 60px)
+   Ombra / Bottone Laterale verso/da "MAREA - STORIA" (margine 60px)
    ========================================================================== */
+
+/* Nella pagina MAREA - STORIA il margine da 60px è a sinistra (speculare) */
+body:has(.marea-storia-portal--left) {
+  --grid-margin-left: 60px;
+  --grid-margin-right: 20px;
+}
 
 .marea-storia-portal {
   position: fixed;
@@ -247,8 +253,9 @@ body.is-navigating .site-main {
 }
 
 .marea-storia-edge {
+  --storia-gradient-dir: 90deg;
   position: relative;
-  flex: 0 0 36px;
+  flex: 0 0 44px;
   min-width: 0;
   height: 100%;
   display: block;
@@ -256,15 +263,24 @@ body.is-navigating .site-main {
   pointer-events: auto;
   cursor: pointer;
   background: linear-gradient(
-    90deg,
-    rgba(247, 245, 240, 0) 0%,
-    rgba(247, 245, 240, 0.24) 22%,
-    rgba(26, 29, 32, 0.14) 52%,
-    rgba(26, 29, 32, 0.48) 80%,
+    var(--storia-gradient-dir),
+    rgba(26, 29, 32, 0) 0%,
+    rgba(26, 29, 32, 0.015) 14%,
+    rgba(26, 29, 32, 0.045) 28%,
+    rgba(26, 29, 32, 0.095) 42%,
+    rgba(26, 29, 32, 0.17) 56%,
+    rgba(26, 29, 32, 0.28) 68%,
+    rgba(26, 29, 32, 0.43) 80%,
+    rgba(26, 29, 32, 0.64) 90%,
+    rgba(26, 29, 32, 0.84) 96%,
     #1A1D20 100%
   );
   transition: flex-basis 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: flex-basis;
+}
+
+.marea-storia-edge--left {
+  --storia-gradient-dir: 270deg;
 }
 
 .marea-storia-edge::after {
@@ -279,7 +295,7 @@ body.is-navigating .site-main {
 
 .marea-storia-edge:hover,
 .marea-storia-edge:focus-visible {
-  flex-basis: 54px;
+  flex-basis: 56px;
   outline: none;
 }
 
@@ -308,14 +324,37 @@ body.is-navigating-storia .site-main {
     opacity 0.38s ease;
 }
 
-body.is-entering-storia .site-main {
-  animation: marea-storia-enter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+body.is-navigating-storia-back .site-main {
+  transform: translateX(28px);
+  opacity: 0;
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease;
 }
 
-@keyframes marea-storia-enter {
+body.is-entering-storia .site-main {
+  animation: marea-storia-enter-from-right 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.is-entering-storia-back .site-main {
+  animation: marea-storia-enter-from-left 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes marea-storia-enter-from-right {
   from {
     opacity: 0;
     transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes marea-storia-enter-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
   }
   to {
     opacity: 1;
@@ -327,7 +366,9 @@ body.is-entering-storia .site-main {
   .marea-storia-edge,
   .marea-storia-edge::after,
   body.is-navigating-storia .site-main,
-  body.is-entering-storia .site-main {
+  body.is-navigating-storia-back .site-main,
+  body.is-entering-storia .site-main,
+  body.is-entering-storia-back .site-main {
     transition: none;
     animation: none;
   }

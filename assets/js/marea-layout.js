@@ -120,25 +120,30 @@
     });
   });
 
-  // Transizione fluida da destra a sinistra verso "MAREA - STORIA" (animazione flex-basis)
+  // Transizione fluida bidirezionale verso/da "MAREA - STORIA" (animazione flex-basis)
   const STORIA_TRANSITION_KEY = 'marea-storia-transition';
+  const STORIA_ORIGIN_KEY = 'marea-storia-origin';
   const storiaPortal = document.querySelector('[data-storia-portal]');
   const storiaTrigger = document.querySelector('[data-storia-trigger]');
+  const storiaSide = storiaPortal ? storiaPortal.dataset.storiaSide || 'right' : 'right';
   let isStoriaNavigating = false;
   let storiaPrefetched = false;
 
   try {
-    const ts = Number(sessionStorage.getItem(STORIA_TRANSITION_KEY) || 0);
-    if (ts && Date.now() - ts < 3000) {
+    const rawTransition = sessionStorage.getItem(STORIA_TRANSITION_KEY);
+    if (rawTransition) {
       sessionStorage.removeItem(STORIA_TRANSITION_KEY);
-      if (!reduceMotionQuery.matches) {
-        document.body.classList.add('is-entering-storia');
+      const [dir, tsRaw] = rawTransition.split(':');
+      const ts = Number(tsRaw || 0);
+      if (ts && Date.now() - ts < 3000 && !reduceMotionQuery.matches) {
+        const enterClass = dir === 'left' ? 'is-entering-storia-back' : 'is-entering-storia';
+        document.body.classList.add(enterClass);
         const mainEl = document.querySelector('.site-main');
         if (mainEl) {
           mainEl.addEventListener(
             'animationend',
             () => {
-              document.body.classList.remove('is-entering-storia');
+              document.body.classList.remove(enterClass);
             },
             { once: true }
           );
@@ -147,6 +152,24 @@
     }
   } catch {
     // Ignora eventuali restrizioni su sessionStorage
+  }
+
+  function resolveStoriaTargetHref() {
+    if (!storiaTrigger) return '';
+    if (storiaSide === 'left') {
+      try {
+        const savedOrigin = sessionStorage.getItem(STORIA_ORIGIN_KEY);
+        if (savedOrigin) {
+          const parsed = new URL(savedOrigin, window.location.href);
+          if (parsed.origin === window.location.origin && parsed.href !== window.location.href) {
+            return parsed.href;
+          }
+        }
+      } catch {
+        // Usa il fallback href del link (home)
+      }
+    }
+    return storiaTrigger.href;
   }
 
   function prefetchStoria(url) {
@@ -159,8 +182,13 @@
   }
 
   if (storiaPortal && storiaTrigger) {
-    storiaTrigger.addEventListener('mouseenter', () => prefetchStoria(storiaTrigger.href), { once: true });
-    storiaTrigger.addEventListener('focus', () => prefetchStoria(storiaTrigger.href), { once: true });
+    const resolvedHref = resolveStoriaTargetHref();
+    if (resolvedHref) {
+      storiaTrigger.href = resolvedHref;
+    }
+
+    storiaTrigger.addEventListener('mouseenter', () => prefetchStoria(resolveStoriaTargetHref()), { once: true });
+    storiaTrigger.addEventListener('focus', () => prefetchStoria(resolveStoriaTargetHref()), { once: true });
 
     storiaTrigger.addEventListener('click', (event) => {
       if (
@@ -178,7 +206,7 @@
 
       let targetUrl;
       try {
-        targetUrl = new URL(storiaTrigger.href, window.location.href);
+        targetUrl = new URL(resolveStoriaTargetHref(), window.location.href);
       } catch {
         return;
       }
@@ -194,7 +222,10 @@
       prefetchStoria(targetUrl.href);
 
       try {
-        sessionStorage.setItem(STORIA_TRANSITION_KEY, String(Date.now()));
+        if (storiaSide === 'right') {
+          sessionStorage.setItem(STORIA_ORIGIN_KEY, window.location.href);
+        }
+        sessionStorage.setItem(STORIA_TRANSITION_KEY, `${storiaSide}:${Date.now()}`);
       } catch {
         // Ignora eventuali restrizioni su sessionStorage
       }
@@ -215,9 +246,10 @@
 
       storiaTrigger.addEventListener('transitionend', onTransitionEnd);
 
+      const navBodyClass = storiaSide === 'left' ? 'is-navigating-storia-back' : 'is-navigating-storia';
       requestAnimationFrame(() => {
         storiaPortal.classList.add('is-transitioning');
-        document.body.classList.add('is-navigating-storia');
+        document.body.classList.add(navBodyClass);
       });
 
       window.setTimeout(go, 620);
@@ -229,7 +261,13 @@
     isNavigating = false;
     isStoriaNavigating = false;
     headerList.classList.remove('is-transitioning');
-    document.body.classList.remove('is-navigating', 'is-navigating-storia', 'is-entering-storia');
+    document.body.classList.remove(
+      'is-navigating',
+      'is-navigating-storia',
+      'is-navigating-storia-back',
+      'is-entering-storia',
+      'is-entering-storia-back'
+    );
     if (storiaPortal) {
       storiaPortal.classList.remove('is-transitioning');
     }
