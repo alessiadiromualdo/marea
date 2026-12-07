@@ -1,17 +1,21 @@
 <?php
-$storiaPage = $kirby->page('page://zuf1b4ilppfvhigg') ?? $site->find('marea-storia');
-if (!$storiaPage) {
-  return;
+$side = $block->side()->or('right')->value();
+if ($side !== 'left' && $side !== 'right') {
+  $side = 'right';
 }
 
-$isStoriaPage = $page->is($storiaPage);
-$targetPage = $isStoriaPage ? $site->homePage() : $storiaPage;
+$targetPage = $block->target()->toPage();
 if (!$targetPage) {
+  $targetPage = $side === 'left'
+    ? $site->homePage()
+    : ($kirby->page('page://zuf1b4ilppfvhigg') ?? $site->find('marea-storia'));
+}
+
+if (!$targetPage || $page->is($targetPage)) {
   return;
 }
 
-$side = $isStoriaPage ? 'left' : 'right';
-$label = $isStoriaPage
+$label = $side === 'left'
   ? 'Torna a ' . $targetPage->title()->value()
   : $targetPage->title()->value();
 ?>

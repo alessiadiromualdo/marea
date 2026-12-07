@@ -120,77 +120,47 @@
     });
   });
 
-  // Transizione fluida bidirezionale verso/da "MAREA - STORIA" (animazione flex-basis)
+  // Transizione fluida bidirezionale (destra -> sinistra / sinistra -> destra) con animazione flex-basis
   const STORIA_TRANSITION_KEY = 'marea-storia-transition';
-  const STORIA_ORIGIN_KEY = 'marea-storia-origin';
-  const storiaPortal = document.querySelector('[data-storia-portal]');
-  const storiaTrigger = document.querySelector('[data-storia-trigger]');
-  const storiaSide = storiaPortal ? storiaPortal.dataset.storiaSide || 'right' : 'right';
+  const storiaPortals = Array.from(document.querySelectorAll('[data-storia-portal]'));
+  const prefetchedUrls = new Set();
   let isStoriaNavigating = false;
-  let storiaPrefetched = false;
 
-  try {
-    const rawTransition = sessionStorage.getItem(STORIA_TRANSITION_KEY);
-    if (rawTransition) {
-      sessionStorage.removeItem(STORIA_TRANSITION_KEY);
-      const [dir, tsRaw] = rawTransition.split(':');
-      const ts = Number(tsRaw || 0);
-      if (ts && Date.now() - ts < 3000 && !reduceMotionQuery.matches) {
-        const enterClass = dir === 'left' ? 'is-entering-storia-back' : 'is-entering-storia';
-        document.body.classList.add(enterClass);
-        const mainEl = document.querySelector('.site-main');
-        if (mainEl) {
-          mainEl.addEventListener(
-            'animationend',
-            () => {
-              document.body.classList.remove(enterClass);
-            },
-            { once: true }
-          );
-        }
-      }
-    }
-  } catch {
-    // Ignora eventuali restrizioni su sessionStorage
+  // Rimuove le classi di ingresso al termine dell'animazione (aggiunte pre-paint in <head>)
+  const mainEl = document.querySelector('.site-main');
+  if (
+    mainEl &&
+    (document.documentElement.classList.contains('is-entering-storia') ||
+      document.documentElement.classList.contains('is-entering-storia-back'))
+  ) {
+    mainEl.addEventListener(
+      'animationend',
+      () => {
+        document.documentElement.classList.remove('is-entering-storia', 'is-entering-storia-back');
+      },
+      { once: true }
+    );
   }
 
-  function resolveStoriaTargetHref() {
-    if (!storiaTrigger) return '';
-    if (storiaSide === 'left') {
-      try {
-        const savedOrigin = sessionStorage.getItem(STORIA_ORIGIN_KEY);
-        if (savedOrigin) {
-          const parsed = new URL(savedOrigin, window.location.href);
-          if (parsed.origin === window.location.origin && parsed.href !== window.location.href) {
-            return parsed.href;
-          }
-        }
-      } catch {
-        // Usa il fallback href del link (home)
-      }
-    }
-    return storiaTrigger.href;
-  }
-
-  function prefetchStoria(url) {
-    if (storiaPrefetched || !url) return;
-    storiaPrefetched = true;
+  function prefetchUrl(url) {
+    if (!url || prefetchedUrls.has(url)) return;
+    prefetchedUrls.add(url);
     const prefetch = document.createElement('link');
     prefetch.rel = 'prefetch';
     prefetch.href = url;
     document.head.appendChild(prefetch);
   }
 
-  if (storiaPortal && storiaTrigger) {
-    const resolvedHref = resolveStoriaTargetHref();
-    if (resolvedHref) {
-      storiaTrigger.href = resolvedHref;
-    }
+  storiaPortals.forEach((portal) => {
+    const trigger = portal.querySelector('[data-storia-trigger]');
+    if (!trigger) return;
 
-    storiaTrigger.addEventListener('mouseenter', () => prefetchStoria(resolveStoriaTargetHref()), { once: true });
-    storiaTrigger.addEventListener('focus', () => prefetchStoria(resolveStoriaTargetHref()), { once: true });
+    const side = portal.dataset.storiaSide === 'left' ? 'left' : 'right';
 
-    storiaTrigger.addEventListener('click', (event) => {
+    trigger.addEventListener('mouseenter', () => prefetchUrl(trigger.href), { once: true });
+    trigger.addEventListener('focus', () => prefetchUrl(trigger.href), { once: true });
+
+    trigger.addEventListener('click', (event) => {
       if (
         event.defaultPrevented ||
         event.button !== 0 ||
@@ -198,7 +168,7 @@
         event.ctrlKey ||
         event.shiftKey ||
         event.altKey ||
-        storiaTrigger.target === '_blank' ||
+        trigger.target === '_blank' ||
         reduceMotionQuery.matches
       ) {
         return;
@@ -206,7 +176,7 @@
 
       let targetUrl;
       try {
-        targetUrl = new URL(resolveStoriaTargetHref(), window.location.href);
+        targetUrl = new URL(trigger.href, window.location.href);
       } catch {
         return;
       }
@@ -219,13 +189,10 @@
       if (isStoriaNavigating) return;
       isStoriaNavigating = true;
 
-      prefetchStoria(targetUrl.href);
+      prefetchUrl(targetUrl.href);
 
       try {
-        if (storiaSide === 'right') {
-          sessionStorage.setItem(STORIA_ORIGIN_KEY, window.location.href);
-        }
-        sessionStorage.setItem(STORIA_TRANSITION_KEY, `${storiaSide}:${Date.now()}`);
+        sessionStorage.setItem(STORIA_TRANSITION_KEY, `${side}:${Date.now()}`);
       } catch {
         // Ignora eventuali restrizioni su sessionStorage
       }
@@ -238,39 +205,34 @@
       };
 
       const onTransitionEnd = (e) => {
-        if (e.target === storiaTrigger && e.propertyName === 'flex-basis') {
-          storiaTrigger.removeEventListener('transitionend', onTransitionEnd);
+        if (e.target === trigger && e.propertyName === 'flex-basis') {
+          trigger.removeEventListener('transitionend', onTransitionEnd);
           go();
         }
       };
 
-      storiaTrigger.addEventListener('transitionend', onTransitionEnd);
+      trigger.addEventListener('transitionend', onTransitionEnd);
 
-      const navBodyClass = storiaSide === 'left' ? 'is-navigating-storia-back' : 'is-navigating-storia';
+      const navBodyClass = side === 'left' ? 'is-navigating-storia-back' : 'is-navigating-storia';
       requestAnimationFrame(() => {
-        storiaPortal.classList.add('is-transitioning');
-        document.body.classList.add(navBodyClass);
+        requestAnimationFrame(() => {
+          portal.classList.add('is-transitioning');
+          document.body.classList.add(navBodyClass);
+        });
       });
 
-      window.setTimeout(go, 620);
+      window.setTimeout(go, 740);
     });
-  }
+  });
 
   // Ripristina lo stato se la pagina viene recuperata dalla bfcache (Indietro/Avanti)
   window.addEventListener('pageshow', () => {
     isNavigating = false;
     isStoriaNavigating = false;
     headerList.classList.remove('is-transitioning');
-    document.body.classList.remove(
-      'is-navigating',
-      'is-navigating-storia',
-      'is-navigating-storia-back',
-      'is-entering-storia',
-      'is-entering-storia-back'
-    );
-    if (storiaPortal) {
-      storiaPortal.classList.remove('is-transitioning');
-    }
+    document.documentElement.classList.remove('is-entering-storia', 'is-entering-storia-back');
+    document.body.classList.remove('is-navigating', 'is-navigating-storia', 'is-navigating-storia-back');
+    storiaPortals.forEach((portal) => portal.classList.remove('is-transitioning'));
     syncHeaderShortWidth();
   });
 })();

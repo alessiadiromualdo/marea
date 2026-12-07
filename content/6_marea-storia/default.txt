@@ -2,7 +2,7 @@ Title: MAREA - STORIA
 
 ----
 
-Layout: 
+Layout: [{"attrs":[],"columns":[{"blocks":[{"content":{"side":"left","target":["page://nmr3oz1rok707lxb"]},"id":"marea-edge-button-storia","isHidden":false,"type":"marea-edge-button"}],"id":"marea-storia-edge-col","width":"1/1"}],"id":"marea-storia-edge-row"}]
 
 ----
 

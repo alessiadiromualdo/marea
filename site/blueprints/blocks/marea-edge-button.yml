@@ -1,0 +1,21 @@
+name: Sfumatura / Bottone laterale
+icon: angle-right
+wysiwyg: true
+preview: fields
+
+fields:
+  side:
+    label: Posizione sfumatura
+    type: select
+    default: right
+    width: 1/2
+    required: true
+    options:
+      right: Lato destro (scorrimento destra → sinistra)
+      left: Lato sinistro (scorrimento sinistra → destra)
+  target:
+    label: Pagina di destinazione
+    type: pages
+    max: 1
+    width: 1/2
+    help: "Opzionale. Se vuoto: Destra → MAREA - STORIA, Sinistra → MAREA."

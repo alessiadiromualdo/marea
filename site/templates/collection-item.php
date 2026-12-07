@@ -13,6 +13,7 @@ $excerpt = trim($page->cardExcerpt()->value());
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $page->title()->html() . ' | ' . $site->title()->html() ?></title>
   <?= css(['assets/css/fonts.css', 'assets/css/style.css?v=' . filemtime(kirby()->root('index') . '/assets/css/style.css')]) ?>
+  <script>(function(){try{var t=sessionStorage.getItem('marea-storia-transition');if(!t)return;var p=t.split(':'),ts=Number(p[1]||0);if(ts&&Date.now()-ts<3000&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add(p[0]==='left'?'is-entering-storia-back':'is-entering-storia');}sessionStorage.removeItem('marea-storia-transition');}catch(e){}})();</script>
 </head>
 <body>
   <header class="site-header">
@@ -61,8 +62,6 @@ $excerpt = trim($page->cardExcerpt()->value());
       </article>
     <?php endif ?>
   </main>
-
-  <?php snippet('storia-edge') ?>
 
   <?= js(['assets/js/marea-layout.js', 'assets/js/marea-chart.js', 'assets/js/marea-slider.js', 'assets/js/marea-diagram.js', 'assets/js/marea-layers.js'], ['defer' => true]) ?>
 </body>
