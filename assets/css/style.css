@@ -16,11 +16,9 @@
   --color-accent-purple: #C49AFF;
   --color-accent-blue: #80BFFF;
 
-  /* Griglia 8 colonne (margine sinistro 20px, margine/spazio destro 60px, gutter 20px) */
+  /* Griglia 8 colonne (margine 20px, gutter 20px) */
   --grid-columns: 8;
   --grid-margin: 20px;
-  --grid-margin-left: 20px;
-  --grid-margin-right: 60px;
   --grid-gutter: 20px;
 
   /* Header fissa */
@@ -230,33 +228,13 @@ body.is-navigating .site-main {
   gap: var(--grid-gutter);
 }
 
-.layout-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--grid-margin-right);
-  padding-left: var(--grid-margin-left);
-  padding-right: 0;
-  width: 100%;
-  align-items: stretch;
-}
-
 .layout-grid {
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
   column-gap: var(--grid-gutter);
   row-gap: var(--grid-gutter);
-  padding-inline: 0;
+  padding-inline: var(--grid-margin);
   width: 100%;
-  min-width: 0;
-}
-
-.layout-rail {
-  width: var(--grid-margin-right);
-  min-width: 0;
-  height: 100%;
-}
-
-.layout-blocks--rail {
-  height: 100%;
 }
 
 .layout-column {
@@ -484,13 +462,12 @@ body.is-navigating .site-main {
   transition: color 0.25s ease, opacity 0.25s ease;
 }
 
-/* Distanza di 20px tra didascalia e slider foto; full-bleed a sinistra (0px), lascia libero lo spazio destro di 60px */
+/* Distanza di 20px tra didascalia e slider foto; lo slider è full-bleed (ignora i margini laterali di 20px) */
 .block-slider__viewport {
   position: relative;
   margin-top: 20px;
-  width: calc(100% + var(--grid-margin-left));
-  margin-left: calc(var(--grid-margin-left) * -1);
-  margin-right: 0;
+  width: calc(100% + var(--grid-margin) * 2);
+  margin-inline: calc(var(--grid-margin) * -1);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -515,7 +492,7 @@ body.is-navigating .site-main {
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  padding-right: 0;
+  padding-right: var(--grid-margin);
   width: max-content;
 }
 
@@ -1115,24 +1092,24 @@ body.is-navigating .site-main {
 }
 
 /* Righe a 2 colonne allineate al lato sinistro del rettangolo Marea / lato corto header (griglia 1/2, grafico o titolo sezione) */
-.layout-row > .layout-grid.layout-grid--marea-half,
-.layout-row:has(.block-intro) + .layout-row:has(.block-chart) > .layout-grid,
-.layout-row > .layout-grid:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) {
-  grid-template-columns: minmax(0, calc(var(--marea-header-short, (100% + var(--grid-margin-left) + var(--grid-margin-right) - min(var(--header-active-max-width), 55vw)) / 2) - var(--grid-margin-left) - var(--grid-gutter))) minmax(0, 1fr);
+.layout-row.layout-grid--marea-half,
+.layout-row:has(.block-intro) + .layout-row:has(.block-chart),
+.layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) {
+  grid-template-columns: minmax(0, calc(var(--marea-header-short, (100% + var(--grid-margin) * 2 - min(var(--header-active-max-width), 55vw)) / 2) - var(--grid-margin) - var(--grid-gutter))) minmax(0, 1fr);
 }
 
-.layout-row > .layout-grid.layout-grid--marea-half > .layout-column,
-.layout-row:has(.block-intro) + .layout-row:has(.block-chart) > .layout-grid > .layout-column,
-.layout-row > .layout-grid:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column {
+.layout-row.layout-grid--marea-half > .layout-column,
+.layout-row:has(.block-intro) + .layout-row:has(.block-chart) > .layout-column,
+.layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column {
   grid-column: auto;
 }
 
-/* Righe a 3 colonne: titolo a sinistra | blocco allineato al rettangolo Marea | controlli a destra (prima dello spazio 60px) */
-.layout-row > .layout-grid:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
-  grid-template-columns: minmax(0, calc(var(--marea-header-short, (100% + var(--grid-margin-left) + var(--grid-margin-right) - min(var(--header-active-max-width), 55vw)) / 2) - var(--grid-margin-left) - var(--grid-gutter))) min(var(--header-active-max-width), 55vw) minmax(0, 1fr);
+/* Righe a 3 colonne: titolo a sinistra | blocco centrato pari al rettangolo Marea | controlli a destra (margine 20px) */
+.layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
+  grid-template-columns: minmax(0, 1fr) min(var(--header-active-max-width), 55vw) minmax(0, 1fr);
 }
 
-.layout-row > .layout-grid:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) > .layout-column {
+.layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) > .layout-column {
   grid-column: auto;
 }
 
@@ -1396,8 +1373,7 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 
 .collection-archive {
   margin-top: 56px;
-  padding-left: var(--grid-margin-left);
-  padding-right: var(--grid-margin-right);
+  padding-inline: var(--grid-margin);
   width: 100%;
 }
 
@@ -1568,8 +1544,7 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 
 /* Pagina dettaglio figlio della collection */
 .collection-item__breadcrumb {
-  padding-left: var(--grid-margin-left);
-  padding-right: var(--grid-margin-right);
+  padding-inline: var(--grid-margin);
   margin-bottom: var(--grid-gutter);
 }
 
@@ -1617,13 +1592,13 @@ body:has([data-marea-chart]) .block-intro__dot::after {
     grid-template-columns: repeat(min(var(--collection-columns, 3), 2), minmax(0, 1fr));
   }
 
-  .layout-row > .layout-grid:has(.block-heading--section):has(> .layout-column:nth-child(2)) .block-heading--section {
+  .layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) .block-heading--section {
     font-size: clamp(25.5px, calc(5.407px + 2.7907vw), 37.5px);
     line-height: clamp(28px, calc(7.907px + 2.7907vw), 40px);
     gap: clamp(12px, calc(-1.395px + 1.8605vw), 20px);
   }
 
-  .layout-row > .layout-grid:has(.block-heading--section):has(> .layout-column:nth-child(2)) .block-heading__bullet {
+  .layout-row:has(.block-heading--section):has(> .layout-column:nth-child(2)) .block-heading__bullet {
     width: clamp(24px, calc(3.907px + 2.7907vw), 36px);
     height: clamp(24px, calc(3.907px + 2.7907vw), 36px);
   }
@@ -1632,10 +1607,10 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 /* Responsive mobile (colonna singola <= 720px, in continuità con la curva fluida) */
 @media (max-width: 720px) {
   .layout-grid,
-  .layout-row > .layout-grid.layout-grid--marea-half,
-  .layout-row:has(.block-intro) + .layout-row:has(.block-chart) > .layout-grid,
-  .layout-row > .layout-grid:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)),
-  .layout-row > .layout-grid:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
+  .layout-row.layout-grid--marea-half,
+  .layout-row:has(.block-intro) + .layout-row:has(.block-chart),
+  .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)),
+  .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1645,10 +1620,10 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   }
 
   .layout-column,
-  .layout-row > .layout-grid.layout-grid--marea-half > .layout-column,
-  .layout-row:has(.block-intro) + .layout-row:has(.block-chart) > .layout-grid > .layout-column,
-  .layout-row > .layout-grid:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column,
-  .layout-row > .layout-grid:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) > .layout-column {
+  .layout-row.layout-grid--marea-half > .layout-column,
+  .layout-row:has(.block-intro) + .layout-row:has(.block-chart) > .layout-column,
+  .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column,
+  .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) > .layout-column {
     grid-column: 1 / -1;
   }
 

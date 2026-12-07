@@ -31,36 +31,33 @@ $excerpt = trim($page->cardExcerpt()->value());
     <?php if ($hasLayout): ?>
       <?php snippet('layout', ['field' => $page->layout()]) ?>
     <?php else: ?>
-      <article class="layout-row collection-item__fallback">
-        <div class="layout-grid" style="--grid-columns: 8">
-          <div class="layout-column" style="--span: 8">
-            <h1 class="block-heading block-heading--section">
-              <span class="block-heading__bullet" aria-hidden="true"></span>
-              <span class="block-heading__label"><?= $page->title()->html() ?></span>
-            </h1>
+      <article class="layout-row layout-grid collection-item__fallback" style="--grid-columns: 8">
+        <div class="layout-column" style="--span: 8">
+          <h1 class="block-heading block-heading--section">
+            <span class="block-heading__bullet" aria-hidden="true"></span>
+            <span class="block-heading__label"><?= $page->title()->html() ?></span>
+          </h1>
 
-            <?php if ($date !== '' || $meta !== ''): ?>
-              <p class="collection-item__meta">
-                <?= esc(trim($date . ($date !== '' && $meta !== '' ? ' · ' : '') . $meta)) ?>
-              </p>
-            <?php endif ?>
+          <?php if ($date !== '' || $meta !== ''): ?>
+            <p class="collection-item__meta">
+              <?= esc(trim($date . ($date !== '' && $meta !== '' ? ' · ' : '') . $meta)) ?>
+            </p>
+          <?php endif ?>
 
-            <?php if ($cover): ?>
-              <figure class="block-image collection-item__cover">
-                <div class="block-image__frame">
-                  <img src="<?= esc($cover->url()) ?>" alt="<?= esc($cover->alt()->or($page->title())->value()) ?>">
-                </div>
-              </figure>
-            <?php endif ?>
-
-            <?php if ($excerpt !== ''): ?>
-              <div class="block-text collection-item__excerpt">
-                <p><?= function_exists('marea_typography') ? marea_typography(nl2br(esc($excerpt))) : nl2br(esc($excerpt)) ?></p>
+          <?php if ($cover): ?>
+            <figure class="block-image collection-item__cover">
+              <div class="block-image__frame">
+                <img src="<?= esc($cover->url()) ?>" alt="<?= esc($cover->alt()->or($page->title())->value()) ?>">
               </div>
-            <?php endif ?>
-          </div>
+            </figure>
+          <?php endif ?>
+
+          <?php if ($excerpt !== ''): ?>
+            <div class="block-text collection-item__excerpt">
+              <p><?= function_exists('marea_typography') ? marea_typography(nl2br(esc($excerpt))) : nl2br(esc($excerpt)) ?></p>
+            </div>
+          <?php endif ?>
         </div>
-        <div class="layout-rail" data-layout-rail></div>
       </article>
     <?php endif ?>
   </main>

@@ -1,28 +1,5 @@
-/* Griglia interna a 24 tracce (mcm di 8 e 3) + 1 traccia destra dedicata allo spazio rettangolare da 60px */
+/* Griglia interna a 24 tracce (mcm di 8 e 3) per supportare nel Panel sia 8 colonne sia 1/3 e 2/3 */
 .k-layout-columns.k-grid,
-.k-layout-selector-option .k-grid {
+.k-layout-selector-option.k-grid {
   --columns: 24;
-}
-
-/* Righe con colonna destra 1/24 (spazio rettangolare 60px per custom block) */
-.k-layout-columns.k-grid:has(> .k-layout-column[style*="--width: 1/24"]),
-.k-layout-columns.k-grid:has(> .k-layout-column[style*="--width:1/24"]) {
-  grid-template-columns: repeat(24, minmax(0, 1fr)) 84px !important;
-}
-
-.k-layout-selector-option .k-grid:has(> .k-column[style*="--width: 1/24"]),
-.k-layout-selector-option .k-grid:has(> .k-column[style*="--width:1/24"]) {
-  grid-template-columns: repeat(24, minmax(0, 1fr)) 14% !important;
-}
-
-/* Evidenzia visivamente lo spazio rettangolare destro da 60px nel Panel */
-.k-layout-column[style*="--width: 1/24"],
-.k-layout-column[style*="--width:1/24"] {
-  background: color-mix(in srgb, var(--color-gray-200) 45%, var(--color-white));
-  border-left: 1px dashed var(--color-border);
-}
-
-.k-layout-selector-option .k-column[style*="--width: 1/24"],
-.k-layout-selector-option .k-column[style*="--width:1/24"] {
-  background: var(--color-gray-200);
 }
