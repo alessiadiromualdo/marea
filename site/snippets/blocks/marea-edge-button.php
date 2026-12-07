@@ -26,13 +26,5 @@ $label = $side === 'left'
     aria-label="<?= esc($label) ?>"
     title="<?= esc($label) ?>"
     data-storia-trigger
-  >
-    <?php if ($side === 'right'): ?>
-      <span class="marea-storia-edge__shadow" aria-hidden="true"></span>
-      <span class="marea-storia-edge__sheet" aria-hidden="true"></span>
-    <?php else: ?>
-      <span class="marea-storia-edge__sheet" aria-hidden="true"></span>
-      <span class="marea-storia-edge__shadow" aria-hidden="true"></span>
-    <?php endif ?>
-  </a>
+  ></a>
 </div>

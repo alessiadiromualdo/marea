@@ -207,14 +207,15 @@
         window.location.assign(targetUrl.href);
       };
 
+      const transitionTarget = mainEl || trigger;
       const onTransitionEnd = (e) => {
-        if (e.target === trigger && e.propertyName === 'transform') {
-          trigger.removeEventListener('transitionend', onTransitionEnd);
+        if (e.target === transitionTarget && e.propertyName === 'transform') {
+          transitionTarget.removeEventListener('transitionend', onTransitionEnd);
           go();
         }
       };
 
-      trigger.addEventListener('transitionend', onTransitionEnd);
+      transitionTarget.addEventListener('transitionend', onTransitionEnd);
 
       const navBodyClass = side === 'left' ? 'is-navigating-storia-back' : 'is-navigating-storia';
       requestAnimationFrame(() => {
@@ -222,7 +223,7 @@
         document.body.classList.add(navBodyClass);
       });
 
-      window.setTimeout(go, 580);
+      window.setTimeout(go, 450);
     });
   });
 
