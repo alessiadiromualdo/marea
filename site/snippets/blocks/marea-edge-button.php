@@ -8,7 +8,7 @@ $targetPage = $block->target()->toPage();
 if (!$targetPage) {
   $targetPage = $side === 'left'
     ? $site->homePage()
-    : ($kirby->page('page://zuf1b4ilppfvhigg') ?? $site->find('marea-storia'));
+    : ($kirby->page('page://dcciokq58pcquinl') ?? $site->find('marea-storia'));
 }
 
 if (!$targetPage || $page->is($targetPage)) {

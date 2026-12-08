@@ -288,25 +288,30 @@
   // Si adatta alla lunghezza del testo, allo scroll e ai capitoli cliccati
   const progressWrap = document.querySelector('[data-storia-progress]');
   const progressBar = document.querySelector('[data-storia-progress-bar]');
+  let syncReadingProgress = () => {};
 
   if (progressWrap && progressBar) {
     let progressRaf = null;
     let overrideProgress = null;
+    let activeChapter = null; // { index: number, total: number }
+
+    function clamp01(value) {
+      return Math.min(1, Math.max(0, value));
+    }
 
     function updateReadingProgress() {
       progressRaf = null;
-      let ratio = 0;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const maxScroll = Math.max(0, scrollHeight - window.innerHeight);
+      const scrollRatio = maxScroll > 0 ? clamp01(window.scrollY / maxScroll) : 0;
+
+      let ratio = scrollRatio;
 
       if (typeof overrideProgress === 'number' && !Number.isNaN(overrideProgress)) {
-        ratio = Math.min(1, Math.max(0, overrideProgress));
-      } else {
-        const scrollHeight = document.documentElement.scrollHeight;
-        const maxScroll = Math.max(0, scrollHeight - window.innerHeight);
-        if (maxScroll > 0) {
-          ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        } else {
-          ratio = 0;
-        }
+        ratio = clamp01(overrideProgress);
+      } else if (activeChapter && activeChapter.total > 0) {
+        const localRatio = maxScroll > 0 ? scrollRatio : 1;
+        ratio = clamp01((activeChapter.index + localRatio) / activeChapter.total);
       }
 
       progressBar.style.transform = `scaleX(${ratio.toFixed(5)})`;
@@ -318,6 +323,8 @@
       progressRaf = requestAnimationFrame(updateReadingProgress);
     }
 
+    syncReadingProgress = scheduleReadingProgress;
+
     window.addEventListener('scroll', () => {
       overrideProgress = null;
       scheduleReadingProgress();
@@ -326,10 +333,15 @@
     window.addEventListener('load', scheduleReadingProgress);
     window.addEventListener('hashchange', scheduleReadingProgress);
 
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleReadingProgress).catch(() => {});
+    }
+
     // Adattamento automatico quando cambia la lunghezza del testo o il capitolo attivo
-    if (mainEl && typeof ResizeObserver !== 'undefined') {
-      const mainRo = new ResizeObserver(scheduleReadingProgress);
-      mainRo.observe(mainEl);
+    if (typeof ResizeObserver !== 'undefined') {
+      const contentRo = new ResizeObserver(scheduleReadingProgress);
+      if (mainEl) contentRo.observe(mainEl);
+      contentRo.observe(document.body);
     }
 
     // Aggiornamento su click di link ancora / selettori di capitolo
@@ -344,13 +356,15 @@
       if (chapterIdx !== null && chapterTotal !== null) {
         const idx = Number(chapterIdx);
         const total = Number(chapterTotal);
-        if (total > 1 && idx >= 0) {
-          overrideProgress = idx / (total - 1);
+        if (Number.isFinite(idx) && Number.isFinite(total) && total > 0 && idx >= 0) {
+          activeChapter = { index: Math.min(idx, total - 1), total };
+          overrideProgress = null;
           scheduleReadingProgress();
           return;
         }
       }
 
+      activeChapter = null;
       overrideProgress = null;
       requestAnimationFrame(scheduleReadingProgress);
       window.setTimeout(scheduleReadingProgress, 350);
@@ -359,11 +373,19 @@
     // Evento custom per eventuali cambi capitolo o layer che modificano il testo
     document.addEventListener('marea:chapter-change', (event) => {
       const detail = event.detail || {};
-      if (typeof detail.progress === 'number') {
+      if (typeof detail.progress === 'number' && !Number.isNaN(detail.progress)) {
+        activeChapter = null;
         overrideProgress = detail.progress;
-      } else if (typeof detail.index === 'number' && typeof detail.total === 'number' && detail.total > 1) {
-        overrideProgress = detail.index / (detail.total - 1);
+      } else if (
+        typeof detail.index === 'number' &&
+        typeof detail.total === 'number' &&
+        detail.total > 0 &&
+        detail.index >= 0
+      ) {
+        activeChapter = { index: Math.min(detail.index, detail.total - 1), total: detail.total };
+        overrideProgress = null;
       } else {
+        activeChapter = null;
         overrideProgress = null;
       }
       scheduleReadingProgress();
@@ -385,5 +407,6 @@
     document.body.classList.remove('is-navigating', 'is-navigating-storia', 'is-navigating-storia-back');
     storiaPortals.forEach((portal) => portal.classList.remove('is-transitioning'));
     syncHeaderShortWidth();
+    syncReadingProgress();
   });
 })();

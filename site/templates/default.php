@@ -1,5 +1,5 @@
 <?php
-$storiaPage = $kirby->page('page://zuf1b4ilppfvhigg') ?? $site->find('marea-storia');
+$storiaPage = $kirby->page('page://dcciokq58pcquinl') ?? $site->find('marea-storia');
 $isStoriaPage = $storiaPage && $page->is($storiaPage);
 $siteLogo = $isStoriaPage ? $site->logo()->toFile() : null;
 ?>
