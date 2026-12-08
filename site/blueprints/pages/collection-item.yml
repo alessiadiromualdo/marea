@@ -1,4 +1,4 @@
-title: Elemento Collection
+title: Incontri — Card
 icon: page
 
 options:
@@ -12,59 +12,42 @@ tabs:
     icon: text
     fields:
       cardHeadline:
-        label: Anteprima Card (usata nella collection e nei blocchi card)
+        label: Card "Incontri"
         type: headline
         numbered: false
 
       cover:
-        label: Immagine di copertina
+        label: Immagine principale
         type: filepicker
         multiple: false
         uploads: image
         layout: cards
         width: 1/2
-        help: Foto mostrata nella card della collection (opzionale).
+        help: Immagine principale mostrata nella card Incontri.
 
-      cardColor:
-        label: Colore accento card
-        type: select
-        width: 1/2
-        default: auto
-        empty: false
-        options:
-          auto: Automatico (cicla i 5 colori della palette)
-          yellow: Giallo (#FFF176)
-          green: Verde (#83E6A0)
-          red: Rosso (#FF6666)
-          purple: Viola (#C49AFF)
-          blue: Azzurro (#80BFFF)
-        help: Colore del pallino e del viraggio foto al passaggio del mouse.
-
-      cardDate:
-        label: Data / Periodo
-        type: text
-        width: 1/2
-        placeholder: Es. 14 Maggio 2026
-
-      cardMeta:
-        label: Luogo / Sottotitolo breve
-        type: text
-        width: 1/2
-        placeholder: Es. Milano — Spazio Marea
-
-      cardExcerpt:
-        label: Breve descrizione per la card
+      cardBadge:
+        label: Testo badge circolare (100×100, #F7F5F0)
         type: textarea
         size: small
         buttons: false
-        placeholder: Testo sintetico mostrato nell'anteprima della card...
+        width: 1/2
+        placeholder: Es. 01 / 14 Maggio
+        help: Testo mostrato nel badge circolare in basso a destra sopra l'immagine (Parabole Text, 20px, weight 90).
+
+      cardLabel:
+        label: Testo etichetta inferiore (#D9D9D9)
+        type: textarea
+        size: small
+        buttons: false
+        placeholder: Es. Incontro 01 — Titolo
+        help: Testo centrato nell'etichetta #D9D9D9 sotto l'immagine (se vuoto usa il titolo della pagina).
 
       layoutDivider:
         type: line
 
       layout:
         extends: fields/layout
-        label: Layout pagina (griglia Marea)
+        label: Layout pagina interna (griglia Marea)
 
   files:
     label: File

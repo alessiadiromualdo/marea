@@ -8,64 +8,39 @@ if (!in_array($columns, [2, 3, 4], true)) {
 $parentCollection = $parentCollection ?? null;
 $showLink = (bool)($showLink ?? false);
 $linkLabel = (string)($linkLabel ?? '');
-
-$palette = ['yellow', 'green', 'red', 'purple', 'blue'];
 ?>
 <?php if ($items->isNotEmpty()): ?>
   <div class="collection-cards" style="--collection-columns: <?= $columns ?>">
-    <?php $idx = 0; ?>
     <?php foreach ($items as $item): ?>
       <?php
-      $rawColor = strtolower(trim($item->cardColor()->value()));
-      $accent = in_array($rawColor, $palette, true)
-        ? $rawColor
-        : $palette[$idx % count($palette)];
-
       $cover = $item->cover()->toFile() ?? $item->images()->first();
-      $date = trim($item->cardDate()->value());
-      $meta = trim($item->cardMeta()->value());
-      $excerpt = trim($item->cardExcerpt()->value());
-      $idx++;
+      $badgeText = trim($item->cardBadge()->or($item->cardDate())->value());
+      $labelText = trim($item->cardLabel()->or($item->title())->value());
       ?>
-      <article class="collection-card collection-card--<?= esc($accent) ?>">
+      <article class="collection-card collection-card--incontri">
         <a class="collection-card__link" href="<?= esc($item->url()) ?>">
-          <div class="collection-card__top">
-            <span class="collection-card__dot" aria-hidden="true"></span>
-            <?php if ($date !== '' || $meta !== ''): ?>
-              <div class="collection-card__meta">
-                <?php if ($date !== ''): ?>
-                  <span class="collection-card__date"><?= esc($date) ?></span>
-                <?php endif ?>
-                <?php if ($date !== '' && $meta !== ''): ?>
-                  <span class="collection-card__sep" aria-hidden="true">·</span>
-                <?php endif ?>
-                <?php if ($meta !== ''): ?>
-                  <span class="collection-card__place"><?= esc($meta) ?></span>
-                <?php endif ?>
-              </div>
-            <?php endif ?>
-          </div>
-
-          <?php if ($cover): ?>
-            <div class="collection-card__media">
+          <div class="collection-card__media">
+            <?php if ($cover): ?>
               <img
                 class="collection-card__img"
                 src="<?= esc($cover->url()) ?>"
                 alt="<?= esc($cover->alt()->or($item->title())->value()) ?>"
                 loading="lazy"
               >
-              <span class="collection-card__tint" aria-hidden="true"></span>
-            </div>
-          <?php endif ?>
+            <?php endif ?>
 
-          <div class="collection-card__body">
-            <h3 class="collection-card__title"><?= $item->title()->html() ?></h3>
-            <?php if ($excerpt !== ''): ?>
-              <p class="collection-card__excerpt">
-                <?= function_exists('marea_typography') ? marea_typography(nl2br(esc($excerpt))) : nl2br(esc($excerpt)) ?>
-              </p>
+            <?php if ($badgeText !== ''): ?>
+              <span class="collection-card__badge">
+                <span class="collection-card__badge-text"><?= nl2br(esc($badgeText)) ?></span>
+              </span>
             <?php endif ?>
           </div>
+
+          <?php if ($labelText !== ''): ?>
+            <div class="collection-card__label">
+              <span class="collection-card__label-text"><?= nl2br(esc($labelText)) ?></span>
+            </div>
+          <?php endif ?>
         </a>
       </article>
     <?php endforeach ?>
