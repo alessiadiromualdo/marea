@@ -22,6 +22,8 @@ tabs:
         multiple: false
         uploads: image
         layout: cards
+        image:
+          cover: false
         width: 1/2
         help: Foto mostrata nella card della collection (opzionale).
 
