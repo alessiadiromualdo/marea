@@ -77,9 +77,10 @@ h1,
 .title-display,
 .block-heading--h1 {
   font-family: var(--font-display);
-  font-size: var(--font-size-base);
+  font-size: 40px;
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
+  line-height: 44px;
   margin: 0;
 }
 
