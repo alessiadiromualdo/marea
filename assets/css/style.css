@@ -700,15 +700,13 @@ html.is-entering-storia-back body > .marea-storia-portal {
 
 .block-image {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  width: 100%;
 }
 
 .block-image__frame {
   position: relative;
-  display: inline-block;
-  max-width: 100%;
+  display: block;
+  width: 100%;
   overflow: hidden;
   isolation: isolate;
 }
@@ -716,22 +714,20 @@ html.is-entering-storia-back body > .marea-storia-portal {
 .block-image__frame img {
   display: block;
   width: 100%;
-  max-width: 100%;
   height: auto;
 }
 
-/* Quando più immagini sono nella stessa riga del layout (o riga contigua):
-   si adattano senza essere tagliate, con altezza massima di 553px */
+/* Quando più immagini sono nella stessa riga del layout (o riga contigua), hanno tutte la stessa grandezza (100% × 553px) */
 .layout-row--equal-images .block-image__frame {
-  max-height: 553px;
+  width: 100%;
+  height: 553px;
 }
 
 .layout-row--equal-images .block-image__frame img {
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: 553px;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
 }
 
 /* Tinte opzionali per le foto (visibili solo al passaggio del cursore o al click) */
@@ -2163,10 +2159,7 @@ body:has([data-marea-chart]) .block-intro__dot::after {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .layout-row--equal-images .block-image__frame,
-  .layout-row--equal-images .block-image__frame img {
-    max-height: none;
-    width: 100%;
-    height: auto;
+  .layout-row--equal-images .block-image__frame {
+    height: clamp(280px, 85vw, 553px);
   }
 }
