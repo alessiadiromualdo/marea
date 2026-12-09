@@ -35,7 +35,10 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let cachedLayout = null;
-  let scrollRaf = null;
+  let currentProgress = 0;
+  let targetProgress = 0;
+  let animRaf = null;
+  let lastFrameTime = 0;
   let resizeRaf = null;
 
   function clamp01(value) {
@@ -239,10 +242,10 @@
 
     if (layout.chartDocTop < vh * 0.85) {
       startScroll = 0;
-      distance = Math.min(300, Math.max(160, Math.round(layout.chartDocTop * 0.7)));
+      distance = Math.min(360, Math.max(210, Math.round(layout.chartDocTop * 0.85)));
     } else {
       startScroll = Math.max(0, layout.chartDocTop - vh * 0.85);
-      distance = Math.min(340, Math.max(180, Math.round(vh * 0.38)));
+      distance = Math.min(420, Math.max(240, Math.round(vh * 0.48)));
     }
 
     let endScroll = Math.min(maxScroll, startScroll + distance);
@@ -257,13 +260,12 @@
     return raw;
   }
 
-  function applyScrollProgress() {
+  function renderProgress(progress) {
     if (!cachedLayout) return;
 
-    const progress = getScrollProgress(cachedLayout);
     const { totalLen, deltas } = cachedLayout;
 
-    if (progress <= 0) {
+    if (progress <= 0.0005) {
       svg.style.opacity = '0';
       curvePath.style.strokeDashoffset = `${totalLen}`;
       chart.classList.remove('is-formed');
@@ -314,17 +316,49 @@
     }
   }
 
+  function stepAnimation(now) {
+    animRaf = null;
+    if (!cachedLayout) return;
+
+    const dt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 1 / 60;
+    lastFrameTime = now;
+
+    if (reducedMotion) {
+      currentProgress = targetProgress;
+      renderProgress(currentProgress);
+      return;
+    }
+
+    // Smorzamento leggero indipendente dal refresh rate per un movimento più lento e fluido
+    const smoothing = 1 - Math.exp(-dt * 6.5);
+    currentProgress += (targetProgress - currentProgress) * smoothing;
+
+    if (Math.abs(targetProgress - currentProgress) < 0.0008) {
+      currentProgress = targetProgress;
+      renderProgress(currentProgress);
+      lastFrameTime = 0;
+      return;
+    }
+
+    renderProgress(currentProgress);
+    animRaf = requestAnimationFrame(stepAnimation);
+  }
+
   function syncLayout() {
     cachedLayout = computeLayout();
-    applyScrollProgress();
+    if (!cachedLayout) return;
+    targetProgress = getScrollProgress(cachedLayout);
+    currentProgress = targetProgress;
+    renderProgress(currentProgress);
   }
 
   function onScroll() {
-    if (scrollRaf) return;
-    scrollRaf = requestAnimationFrame(() => {
-      scrollRaf = null;
-      applyScrollProgress();
-    });
+    if (!cachedLayout) return;
+    targetProgress = getScrollProgress(cachedLayout);
+    if (!animRaf) {
+      lastFrameTime = 0;
+      animRaf = requestAnimationFrame(stepAnimation);
+    }
   }
 
   // Inizializzazione
