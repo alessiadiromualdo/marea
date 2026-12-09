@@ -14,20 +14,12 @@ $layouts = ($field ?? $page->layout())->toLayouts();
         }
       }
       $isMareaHalf = $columns->count() === 2
-        && in_array(
-          $columns->nth(0)?->width() . ',' . $columns->nth(1)?->width(),
-          ['1/2,1/2', '1/3,2/3', '1/4,3/4'],
-          true
-        );
-
-      $isMareaOffsetTwo = $columns->count() === 3
-        && ($columns->nth(0)?->width() . ',' . $columns->nth(1)?->width() . ',' . $columns->nth(2)?->width()) === '1/2,1/4,1/4';
+        && ($columns->nth(0)?->width() . ',' . $columns->nth(1)?->width()) === '1/4,3/4';
 
       $gridColumns = $usesThirds ? 3 : 8;
       $rowClasses = 'layout-row layout-grid'
         . ($usesThirds ? ' layout-grid--thirds' : '')
-        . ($isMareaHalf ? ' layout-grid--marea-half' : '')
-        . ($isMareaOffsetTwo ? ' layout-grid--marea-offset-2' : '');
+        . ($isMareaHalf ? ' layout-grid--marea-half' : '');
       ?>
       <section
         class="<?= $rowClasses ?>"
