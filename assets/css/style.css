@@ -1468,6 +1468,14 @@ html.is-entering-storia-back body > .marea-storia-portal {
   margin-top: 38px; /* 20px di gap .page-layouts + 38px = 58px esatti */
 }
 
+/* Righe in terzi (1/3, 1/3, 1/3 | 1/3, 2/3 | 2/3, 1/3) allineate ai 3 blocchi uguali dell'header (100% / 3) */
+.layout-row.layout-grid--thirds {
+  grid-template-columns:
+    minmax(0, calc((100% + var(--grid-margin-left) + var(--grid-margin-right)) / 3 - var(--grid-margin-left) - var(--grid-gutter)))
+    minmax(0, calc((100% + var(--grid-margin-left) + var(--grid-margin-right)) / 3 - var(--grid-gutter)))
+    minmax(0, 1fr);
+}
+
 /* Righe 1/4 + 3/4 (e riga grafico) allineate al lato corto sinistro del rettangolo Marea nell'header */
 .layout-row.layout-grid--marea-half,
 .layout-row:has(.block-intro) + .layout-row:has(.block-chart) {
@@ -1982,6 +1990,7 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 /* Responsive mobile (colonna singola <= 720px, in continuità con la curva fluida) */
 @media (max-width: 720px) {
   .layout-grid,
+  .layout-row.layout-grid--thirds,
   .layout-row.layout-grid--marea-half,
   .layout-row:has(.block-intro) + .layout-row:has(.block-chart),
   .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)),
