@@ -52,14 +52,9 @@ if ($isItem && $collectionPage && !$collectionPage->is($page)) {
 ?>
 <?php if (!empty($links)): ?>
   <nav class="collection-item__breadcrumb" aria-label="Navigazione">
-    <?php foreach ($links as $i => $linkPage): ?>
-      <?php if ($i > 0): ?>
-        <span class="collection-item__breadcrumb-sep" aria-hidden="true">/</span>
-      <?php endif ?>
+    <?php foreach ($links as $linkPage): ?>
       <a class="collection-item__back" href="<?= esc($linkPage->url()) ?>">
-        <?php if ($i === 0): ?>
-          <span aria-hidden="true">←</span>
-        <?php endif ?>
+        <span aria-hidden="true">←</span>
         <?= $linkPage->title()->html() ?>
       </a>
     <?php endforeach ?>
