@@ -1,17 +1,17 @@
-name: Incontri (Collection Card)
+name: Collection (Card)
 icon: grid
 wysiwyg: true
 preview: fields
 
 fields:
   collection:
-    label: Pagina Incontri / Collection di riferimento
+    label: Collection di riferimento
     type: pagepicker
     multiple: false
     subpages: false
     query: site.index(true).filterBy('intendedTemplate', 'collection')
-    info: "{{ model.children.listed.count }} card"
-    help: Scegli la pagina collection "Incontri" di cui stampare le card.
+    info: "{{ model.children.listed.count }} elementi"
+    help: Scegli la pagina collection di cui stampare le card.
 
   columns:
     label: Colonne griglia
@@ -20,9 +20,12 @@ fields:
     reset: false
     width: 1/2
     options:
-      "2": 2 colonne
-      "3": 3 colonne
-      "4": 4 colonne
+      - value: "2"
+        text: 2 colonne
+      - value: "3"
+        text: 3 colonne
+      - value: "4"
+        text: 4 colonne
 
   limit:
     label: Numero massimo di card (0 = tutte)

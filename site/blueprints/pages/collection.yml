@@ -1,4 +1,4 @@
-title: Incontri
+title: Collection
 icon: grid
 
 options:
@@ -19,19 +19,22 @@ tabs:
         type: line
 
       collectionColumns:
-        label: Colonne griglia card Incontri
+        label: Colonne griglia elementi
         type: toggles
         default: "3"
         reset: false
         width: 1/2
         options:
-          "2": 2 colonne
-          "3": 3 colonne
-          "4": 4 colonne
+          - value: "2"
+            text: 2 colonne
+          - value: "3"
+            text: 3 colonne
+          - value: "4"
+            text: 4 colonne
         help: Numero di card per riga stampate automaticamente sotto il layout.
 
       items:
-        label: Card Incontri
+        label: Elementi della collection
         type: pagelist
         create:
           - collection-item
@@ -42,8 +45,8 @@ tabs:
           query: model.cover.toFile ?? model.images.first
           ratio: 4/3
           cover: true
-        info: "{{ model.cardBadge.or(model.cardLabel) }}"
-        empty: Nessun incontro ancora presente. Aggiungi la prima card Incontri.
+        info: "{{ model.cardDate }}"
+        empty: Nessun elemento ancora presente. Aggiungi il primo elemento della collection.
 
   files:
     label: File
