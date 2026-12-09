@@ -21,13 +21,7 @@ $excerpt = trim($page->cardExcerpt()->value());
   </header>
 
   <main class="site-main">
-    <?php if ($parent): ?>
-      <div class="collection-item__breadcrumb">
-        <a class="collection-item__back" href="<?= esc($parent->url()) ?>">
-          <span aria-hidden="true">←</span> <?= $parent->title()->html() ?>
-        </a>
-      </div>
-    <?php endif ?>
+    <?php snippet('collection-breadcrumb') ?>
 
     <?php if ($hasLayout): ?>
       <?php snippet('layout', ['field' => $page->layout()]) ?>

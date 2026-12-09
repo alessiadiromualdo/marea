@@ -29,13 +29,8 @@ foreach ($page->layout()->toLayouts() as $layoutRow) {
   </header>
 
   <main class="site-main">
-    <?php if ($page->layout()->toLayouts()->isNotEmpty()): ?>
-      <?php snippet('layout', ['field' => $page->layout()]) ?>
-    <?php else: ?>
-      <header class="collection-header">
-        <h1 class="block-heading block-heading--h1"><?= $page->title()->html() ?></h1>
-      </header>
-    <?php endif ?>
+    <?php snippet('collection-breadcrumb') ?>
+    <?php snippet('layout', ['field' => $page->layout()]) ?>
 
     <?php if (!$hasInlineGrid && $items->isNotEmpty()): ?>
       <section class="collection-archive" aria-label="<?= $page->title()->html() ?>">

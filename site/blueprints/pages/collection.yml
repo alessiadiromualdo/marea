@@ -32,6 +32,13 @@ tabs:
             text: 4 colonne
         help: Numero di card per riga stampate automaticamente sotto il layout.
 
+      backPage:
+        label: Pagina principale di ritorno
+        type: pagepicker
+        multiple: false
+        width: 1/2
+        help: Pagina a cui punta il link di navigazione in alto (es. Risma). Se vuoto viene rilevata automaticamente.
+
       items:
         label: Elementi della collection
         type: pagelist

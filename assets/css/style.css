@@ -1863,11 +1863,24 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   margin-top: 24px;
 }
 
-/* Pagina dettaglio figlio della collection */
+/* Pagina dettaglio figlio della collection e breadcrumb collection */
 .collection-item__breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   padding-left: var(--grid-margin-left);
   padding-right: var(--grid-margin-right);
   margin-bottom: var(--grid-gutter);
+}
+
+.collection-item__breadcrumb-sep {
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-ink);
+  opacity: 0.45;
+  user-select: none;
 }
 
 .collection-item__back {
