@@ -8,6 +8,11 @@ $makePlaceholder = static function (int $w, int $h, string $label): string {
 };
 
 $palette = ['yellow', 'green', 'red', 'purple', 'blue'];
+$positionMap = [
+  'top'    => 'center 20%',
+  'center' => 'center 55%',
+  'bottom' => 'center 80%',
+];
 $items = [];
 
 if ($block->schede()->isNotEmpty()) {
@@ -21,12 +26,16 @@ if ($block->schede()->isNotEmpty()) {
       $tint = $palette[$idx % count($palette)];
     }
 
+    $rawPos = strtolower(trim((string)$entry->posizione()->or('top')->value()));
+    $objectPosition = $positionMap[$rawPos] ?? 'center 20%';
+
     $items[] = [
-      'subtitle'    => $entry->sottotitolo()->value(),
-      'file'        => $entry->immagine()->toFile(),
-      'tint'        => $tint,
-      'text'        => $entry->testo()->value(),
-      'placeholder' => $makePlaceholder(320, 320, 'Foto 0' . ($idx + 1)),
+      'subtitle'       => $entry->sottotitolo()->value(),
+      'file'           => $entry->immagine()->toFile(),
+      'tint'           => $tint,
+      'objectPosition' => $objectPosition,
+      'text'           => $entry->testo()->value(),
+      'placeholder'    => $makePlaceholder(320, 320, 'Foto 0' . ($idx + 1)),
     ];
   }
 }
@@ -61,6 +70,7 @@ if (empty($items)) {
         ? $file->alt()->or($item['subtitle'])->or('Figura di riferimento ' . ($idx + 1))->value()
         : ($item['subtitle'] ?: 'Figura di riferimento ' . ($idx + 1));
       $tint = $item['tint'] ?? 'none';
+      $objectPosition = $item['objectPosition'] ?? 'center 20%';
       ?>
       <article class="block-references__item<?= $tint !== 'none' ? ' block-references__item--tint-' . esc($tint) : '' ?>">
         <?php if ($item['subtitle'] !== ''): ?>
@@ -72,6 +82,7 @@ if (empty($items)) {
             class="block-references__img"
             src="<?= esc($src) ?>"
             alt="<?= esc($alt) ?>"
+            style="object-position: <?= esc($objectPosition) ?>;"
             loading="lazy"
           >
           <?php if ($tint !== 'none'): ?>

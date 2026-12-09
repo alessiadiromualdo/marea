@@ -37,6 +37,7 @@ fields:
         type: select
         default: auto
         empty: false
+        width: 1/2
         options:
           auto: Automatico (cicla i 5 colori della palette)
           none: Nessuna tinta (colori originali su hover)
@@ -45,6 +46,16 @@ fields:
           red: Rosso (#FF6666)
           purple: Viola (#C49AFF)
           blue: Azzurro (#80BFFF)
+      posizione:
+        label: Inquadratura verticale foto
+        type: select
+        default: top
+        empty: false
+        width: 1/2
+        options:
+          top: Alto (default)
+          center: Centro (sposta foto più in su)
+          bottom: Basso (sposta foto ancora più in su)
       testo:
         label: Testo
         type: writer
