@@ -1796,13 +1796,13 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 12px;
   text-align: center;
   font-family: 'Parabole Variable Text', var(--font-text);
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 90;
   font-variation-settings: "wght" 90;
-  line-height: 20px;
+  line-height: 16px;
   overflow: hidden;
 }
 
@@ -1810,6 +1810,7 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   display: block;
   max-width: 100%;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 /* Etichetta inferiore (#D9D9D9) sotto l'immagine */
