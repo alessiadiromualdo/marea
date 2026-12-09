@@ -667,6 +667,10 @@ html.is-entering-storia-back body > .marea-storia-portal {
   text-underline-offset: 0.18em;
 }
 
+.block-heading__caption {
+  margin-top: 20px;
+}
+
 .block-caption {
   width: 100%;
   max-width: 100%;

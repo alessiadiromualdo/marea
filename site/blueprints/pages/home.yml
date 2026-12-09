@@ -19,7 +19,6 @@ tabs:
           - marea-layers
           - marea-heading
           - marea-text
-          - marea-caption
           - marea-image
           - marea-button
           - marea-edge-button

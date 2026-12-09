@@ -26,3 +26,20 @@ fields:
     text:
       - "No"
       - "Sì"
+  caption:
+    label: Didascalia (opzionale)
+    type: writer
+    marks:
+      - italic
+      - underline
+      - link
+    placeholder: Scrivi qui la didascalia...
+  captionAlign:
+    label: Allineamento didascalia
+    type: toggles
+    default: left
+    reset: false
+    options:
+      left: Sinistra
+      center: Centro
+      right: Destra
