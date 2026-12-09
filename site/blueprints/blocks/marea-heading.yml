@@ -13,7 +13,16 @@ fields:
     type: toggles
     default: left
     reset: false
+    width: 1/2
     options:
       left: Sinistra
       center: Centro
       right: Destra
+  showBullet:
+    label: Pallino grigio
+    type: toggle
+    default: true
+    width: 1/2
+    text:
+      - "No"
+      - "Sì"
