@@ -1909,12 +1909,27 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   text-align: center;
   font-family: 'Parabole Variable Text', var(--font-text);
   font-size: 18px;
   font-weight: 90;
   font-variation-settings: "wght" 90;
   line-height: 20px;
+}
+
+.collection-card__label:has(.collection-card__label-bullet) {
+  align-items: flex-start;
+}
+
+.collection-card__label-bullet {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background-color: var(--card-accent);
+  flex-shrink: 0;
 }
 
 .collection-card__label-text {

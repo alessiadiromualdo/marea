@@ -67,6 +67,15 @@ tabs:
           center: Centro
           right: Destra
 
+      cardExcerptBullet:
+        label: Pallino accanto alla breve descrizione
+        type: toggle
+        default: false
+        width: 1/2
+        text:
+          - "No"
+          - "Sì"
+
       layoutDivider:
         type: line
 

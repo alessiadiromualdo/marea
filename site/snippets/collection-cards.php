@@ -26,6 +26,7 @@ $palette = ['yellow', 'green', 'red', 'purple', 'blue'];
       $labelText = trim((string)$item->cardExcerpt()->or($item->cardLabel())->or($item->title())->value());
       $rawAlign = strtolower(trim((string)$item->cardExcerptAlign()->or('center')->value()));
       $labelAlign = in_array($rawAlign, ['left', 'center', 'right'], true) ? $rawAlign : 'center';
+      $showLabelBullet = $item->cardExcerptBullet()->toBool();
       $idx++;
       ?>
       <article class="collection-card collection-card--<?= esc($accent) ?>">
@@ -50,6 +51,9 @@ $palette = ['yellow', 'green', 'red', 'purple', 'blue'];
 
           <?php if ($labelText !== ''): ?>
             <div class="collection-card__label collection-card__label--<?= esc($labelAlign) ?>">
+              <?php if ($showLabelBullet): ?>
+                <span class="collection-card__label-bullet" aria-hidden="true"></span>
+              <?php endif ?>
               <span class="collection-card__label-text">
                 <?= function_exists('marea_typography') ? marea_typography(nl2br(esc($labelText))) : nl2br(esc($labelText)) ?>
               </span>
