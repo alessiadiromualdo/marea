@@ -33,12 +33,24 @@
   ];
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let isFormed = false;
-  let isLockedByClick = false;
-  let isHoveringIntro = false;
-  let isHoveringChart = false;
-  let curveTimer = null;
-  let returnTimer = null;
+
+  let cachedLayout = null;
+  let scrollRaf = null;
+  let resizeRaf = null;
+
+  function clamp01(value) {
+    if (value <= 0) return 0;
+    if (value >= 1) return 1;
+    return value;
+  }
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
 
   function createSvgEl(tag, attrs) {
     const el = document.createElementNS(SVG_NS, tag);
@@ -80,6 +92,33 @@
       d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
     }
     return d;
+  }
+
+  function measureDotBaseCenters() {
+    const prevTransitions = dots.map((dot) => dot.style.transition);
+    const prevTransforms = dots.map((dot) => dot.style.transform);
+
+    dots.forEach((dot) => {
+      dot.style.transition = 'none';
+      dot.style.transform = 'translate3d(0px, 0px, 0px)';
+    });
+
+    void chart.offsetWidth;
+
+    const centers = dots.map((dot) => {
+      const r = dot.getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2,
+        y: r.top + r.height / 2,
+      };
+    });
+
+    dots.forEach((dot, i) => {
+      dot.style.transform = prevTransforms[i];
+      dot.style.transition = prevTransitions[i];
+    });
+
+    return centers;
   }
 
   function computeLayout() {
@@ -164,197 +203,148 @@
     curvePath.setAttribute('d', d);
     const totalLen = curvePath.getTotalLength();
     curvePath.style.strokeDasharray = `${totalLen}`;
-    if (!isFormed) {
-      curvePath.style.strokeDashoffset = `${totalLen}`;
-    } else {
-      curvePath.style.strokeDashoffset = '0';
-    }
 
-    return { chartRect, points, totalLen };
-  }
-
-  function measureDotBaseCenters() {
-    const prevTransitions = dots.map((dot) => dot.style.transition);
-    const prevTransforms = dots.map((dot) => dot.style.transform);
-
-    dots.forEach((dot) => {
-      dot.style.transition = 'none';
-      dot.style.transform = 'translate3d(0px, 0px, 0px)';
-    });
-
-    void chart.offsetWidth;
-
-    const centers = dots.map((dot) => {
-      const r = dot.getBoundingClientRect();
+    const baseCenters = measureDotBaseCenters();
+    const deltas = dots.map((_, i) => {
+      const targetX = chartRect.left + points[i].x;
+      const targetY = chartRect.top + points[i].y;
       return {
-        x: r.left + r.width / 2,
-        y: r.top + r.height / 2,
+        dx: targetX - baseCenters[i].x,
+        dy: targetY - baseCenters[i].y,
       };
     });
 
-    dots.forEach((dot, i) => {
-      dot.style.transform = prevTransforms[i];
-      dot.style.transition = prevTransitions[i];
-    });
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const chartDocTop = chartRect.top + scrollY;
 
-    return centers;
+    return {
+      totalLen,
+      deltas,
+      chartDocTop,
+    };
   }
 
-  function moveDotsToChart({ animate = true } = {}) {
-    clearTimeout(returnTimer);
-    const layout = computeLayout();
-    if (!layout) return;
+  function getScrollProgress(layout) {
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
-    const baseCenters = measureDotBaseCenters();
-    const { chartRect, points } = layout;
-
-    isFormed = true;
-    clearTimeout(curveTimer);
-
-    dots.forEach((dot, i) => {
-      const targetX = chartRect.left + points[i].x;
-      const targetY = chartRect.top + points[i].y;
-      const dx = targetX - baseCenters[i].x;
-      const dy = targetY - baseCenters[i].y;
-
-      dot.classList.add('is-in-chart');
-
-      if (!animate || reducedMotion) {
-        dot.style.transition = 'none';
-        dot.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px)`;
-      } else {
-        const delay = i * 55;
-        dot.style.transition = `transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
-        dot.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0px)`;
-      }
-    });
-
-    if (!animate || reducedMotion) {
-      chart.classList.add('is-formed');
-      curvePath.style.transition = 'none';
-      curvePath.style.strokeDashoffset = '0';
-    } else {
-      curveTimer = setTimeout(() => {
-        chart.classList.add('is-formed');
-        curvePath.style.transition = 'stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
-        curvePath.style.strokeDashoffset = '0';
-      }, 420);
+    // Senza scorrimento il grafico non appare per niente
+    if (maxScroll <= 0 || scrollY <= 0) {
+      return 0;
     }
+
+    const vh = window.innerHeight || 800;
+    let startScroll = 0;
+    let distance = 240;
+
+    if (layout.chartDocTop < vh * 0.85) {
+      startScroll = 0;
+      distance = Math.min(300, Math.max(160, Math.round(layout.chartDocTop * 0.7)));
+    } else {
+      startScroll = Math.max(0, layout.chartDocTop - vh * 0.85);
+      distance = Math.min(340, Math.max(180, Math.round(vh * 0.38)));
+    }
+
+    let endScroll = Math.min(maxScroll, startScroll + distance);
+    if (endScroll <= startScroll) {
+      endScroll = startScroll + 1;
+    }
+
+    const raw = clamp01((scrollY - startScroll) / (endScroll - startScroll));
+    if (reducedMotion) {
+      return raw >= 0.25 ? 1 : 0;
+    }
+    return raw;
   }
 
-  function returnDotsToText({ animate = true } = {}) {
-    clearTimeout(curveTimer);
-    clearTimeout(returnTimer);
-    isFormed = false;
-    chart.classList.remove('is-formed');
+  function applyScrollProgress() {
+    if (!cachedLayout) return;
 
-    const totalLen = curvePath.getTotalLength();
-    curvePath.style.transition = animate && !reducedMotion ? 'stroke-dashoffset 0.35s ease' : 'none';
-    curvePath.style.strokeDashoffset = `${totalLen}`;
+    const progress = getScrollProgress(cachedLayout);
+    const { totalLen, deltas } = cachedLayout;
 
-    dots.forEach((dot, i) => {
-      dot.classList.remove('is-in-chart');
-      if (!animate || reducedMotion) {
+    if (progress <= 0) {
+      svg.style.opacity = '0';
+      curvePath.style.strokeDashoffset = `${totalLen}`;
+      chart.classList.remove('is-formed');
+      dots.forEach((dot) => {
+        dot.classList.remove('is-in-chart');
         dot.style.transition = 'none';
         dot.style.transform = '';
-      } else {
-        const delay = (dots.length - 1 - i) * 40;
-        dot.style.transition = `transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`;
-        dot.style.transform = '';
-      }
-    });
-  }
-
-  function scheduleReturnIfIdle() {
-    if (isLockedByClick || isHoveringIntro || isHoveringChart) {
+      });
       return;
     }
-    clearTimeout(returnTimer);
-    returnTimer = setTimeout(() => {
-      if (!isLockedByClick && !isHoveringIntro && !isHoveringChart && isFormed) {
-        returnDotsToText({ animate: true });
+
+    // Assi e griglia compaiono progressivamente mentre si scorre verso il basso
+    const frameOpacity = easeOutCubic(clamp01(progress / 0.45));
+    svg.style.opacity = frameOpacity.toFixed(3);
+
+    // I pallini migrano progressivamente dal testo introduttivo al grafico con leggero sfasamento
+    const totalDots = dots.length;
+    const maxStagger = 0.32;
+    const travelSpan = 0.48;
+
+    dots.forEach((dot, i) => {
+      const start = totalDots > 1 ? (i / (totalDots - 1)) * maxStagger : 0;
+      const localT = clamp01((progress - start) / travelSpan);
+      const eased = easeInOutCubic(localT);
+
+      dot.style.transition = 'none';
+
+      if (eased <= 0.001) {
+        dot.classList.remove('is-in-chart');
+        dot.style.transform = '';
+      } else {
+        dot.classList.add('is-in-chart');
+        const x = deltas[i].dx * eased;
+        const y = deltas[i].dy * eased;
+        dot.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0px)`;
       }
-    }, 420);
+    });
+
+    // La curva si disegna man mano che i pallini raggiungono il grafico
+    const curveT = easeOutCubic(clamp01((progress - 0.35) / 0.65));
+    curvePath.style.transition = 'none';
+    curvePath.style.strokeDashoffset = (totalLen * (1 - curveT)).toFixed(2);
+
+    if (progress >= 0.99) {
+      chart.classList.add('is-formed');
+    } else {
+      chart.classList.remove('is-formed');
+    }
   }
 
   function syncLayout() {
-    if (isFormed) {
-      moveDotsToChart({ animate: false });
-    } else {
-      computeLayout();
-    }
+    cachedLayout = computeLayout();
+    applyScrollProgress();
   }
 
-  // Passando sopra a uno qualsiasi dei pallini, tutti e 10 migrano a creare il grafico
-  dots.forEach((dot) => {
-    dot.addEventListener('pointerenter', () => {
-      clearTimeout(returnTimer);
-      if (!isFormed) {
-        moveDotsToChart({ animate: true });
-      }
-    });
-  });
-
-  // Mantieni il grafico visibile mentre il cursore resta sull'area del testo introduttivo o scende sul grafico
-  if (intro) {
-    intro.addEventListener('pointerenter', () => {
-      isHoveringIntro = true;
-      clearTimeout(returnTimer);
-    });
-    intro.addEventListener('pointerleave', () => {
-      isHoveringIntro = false;
-      scheduleReturnIfIdle();
+  function onScroll() {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = null;
+      applyScrollProgress();
     });
   }
 
-  chart.addEventListener('pointerenter', () => {
-    isHoveringChart = true;
-    clearTimeout(returnTimer);
-    if (!isFormed) {
-      moveDotsToChart({ animate: true });
-    }
-  });
-
-  chart.addEventListener('pointerleave', () => {
-    isHoveringChart = false;
-    scheduleReturnIfIdle();
-  });
-
-  // Click / tastiera (utile anche su touch): fissa o rilascia lo stato del grafico
-  function handleToggle() {
-    if (isFormed && isLockedByClick) {
-      isLockedByClick = false;
-      returnDotsToText({ animate: true });
-    } else {
-      isLockedByClick = true;
-      if (!isFormed) {
-        moveDotsToChart({ animate: true });
-      }
-    }
-  }
-
-  chart.addEventListener('click', handleToggle);
-  chart.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleToggle();
-    }
-  });
-
-  // Inizializza il grafico vuoto (i pallini restano in movimento sul primo blocco finché non ci si passa sopra)
-  computeLayout();
+  // Inizializzazione
+  syncLayout();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(syncLayout);
   }
 
-  let resizeRaf = null;
+  window.addEventListener('scroll', onScroll, { passive: true });
+
   window.addEventListener('resize', () => {
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(syncLayout);
   });
 
   if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => syncLayout());
+    const ro = new ResizeObserver(() => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(syncLayout);
+    });
     ro.observe(chart);
   }
 })();

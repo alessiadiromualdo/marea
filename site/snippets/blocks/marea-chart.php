@@ -4,10 +4,8 @@ $ariaLabel = $block->ariaLabel()->or('Grafico parametrico generato dai pallini d
 <div
   class="block-chart"
   data-marea-chart
-  role="button"
-  tabindex="0"
+  role="img"
   aria-label="<?= esc($ariaLabel) ?>"
-  title="Clicca per animare i pallini tra testo e grafico"
 >
   <svg class="block-chart__svg" aria-hidden="true" focusable="false">
     <g class="block-chart__grid"></g>

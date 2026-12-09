@@ -1585,12 +1585,7 @@ html.is-entering-storia-back body > .marea-storia-portal {
   inset: 0;
   width: 100%;
   height: 100%;
-  cursor: pointer;
-}
-
-.block-chart:focus-visible {
-  outline: 1px dashed var(--color-ink);
-  outline-offset: 4px;
+  pointer-events: none;
 }
 
 .block-chart__svg {
@@ -1598,6 +1593,7 @@ html.is-entering-storia-back body > .marea-storia-portal {
   width: 100%;
   height: 100%;
   overflow: visible;
+  opacity: 0;
 }
 
 .block-chart__gridline {
@@ -1677,19 +1673,6 @@ html.is-entering-storia-back body > .marea-storia-portal {
 .block-intro__dot {
   width: 22px;
   height: 22px;
-}
-
-body:has([data-marea-chart]) .block-intro__dot {
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-/* Area sensibile leggermente più comoda per facilitare l'hover sui pallini in movimento quando c'è un grafico */
-body:has([data-marea-chart]) .block-intro__dot::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
 }
 
 .marea-dot__core,
