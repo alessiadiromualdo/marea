@@ -766,6 +766,16 @@ html.is-entering-storia-back body > .marea-storia-portal {
   overflow-wrap: break-word;
 }
 
+.block-image__caption--w64 {
+  font-weight: 64;
+  font-variation-settings: "wght" 64;
+}
+
+.block-image__caption--w90 {
+  font-weight: 90;
+  font-variation-settings: "wght" 90;
+}
+
 .marea-button {
   display: inline-flex;
   align-items: center;

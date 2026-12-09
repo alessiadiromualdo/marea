@@ -16,9 +16,21 @@ fields:
     size: small
     buttons: false
     placeholder: Didascalia opzionale...
+  captionWeight:
+    label: Spessore didascalia
+    type: toggles
+    default: "64"
+    reset: false
+    width: 1/2
+    options:
+      - value: "64"
+        text: Regular (64)
+      - value: "90"
+        text: Medium (90)
   tint:
     label: Colore foto (opzionale)
     type: select
+    width: 1/2
     default: none
     empty: false
     options:
