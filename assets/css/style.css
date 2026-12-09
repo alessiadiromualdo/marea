@@ -661,9 +661,37 @@ html.is-entering-storia-back body > .marea-storia-portal {
   font-variation-settings: "wght" 90;
 }
 
-.block-text a {
+.block-text a,
+.block-caption a {
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+.block-caption {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-family: 'Parabole Variable Text', var(--font-text);
+  font-size: 15px;
+  font-weight: 64;
+  font-variation-settings: "wght" 64;
+  line-height: 18px;
+  color: var(--color-ink);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.block-caption p {
+  margin: 0 0 10px;
+  font-family: 'Parabole Variable Text', var(--font-text);
+  font-size: 15px;
+  font-weight: 64;
+  font-variation-settings: "wght" 64;
+  line-height: 18px;
+}
+
+.block-caption p:last-child {
+  margin-bottom: 0;
 }
 
 .block-image {

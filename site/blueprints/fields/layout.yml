@@ -19,6 +19,7 @@ fieldsets:
   - marea-intro
   - marea-heading
   - marea-text
+  - marea-caption
   - marea-collection-grid
   - marea-slider
   - marea-diagram
