@@ -1,18 +1,22 @@
 <?php
 $file = $block->image()->toFile();
 $tint = $block->tint()->or('none')->value();
+$hasTint = $tint !== 'none';
+$caption = trim((string)$block->caption()->value());
 ?>
 <?php if ($file): ?>
-<figure class="block-image<?= $tint !== 'none' ? ' block-image--tint-' . esc($tint) : '' ?>">
-  <div class="block-image__frame">
+<figure class="block-image<?= $hasTint ? ' block-image--tint-' . esc($tint) : '' ?>">
+  <div class="block-image__frame"<?= $hasTint ? ' data-image-tint-toggle tabindex="0" role="button" aria-pressed="false"' : '' ?>>
     <img
       src="<?= esc($file->url()) ?>"
       alt="<?= esc($file->alt()->or($block->caption())->or('')->value()) ?>"
       loading="lazy"
     >
   </div>
-  <?php if ($block->caption()->isNotEmpty()): ?>
-    <figcaption class="block-image__caption"><?= $block->caption()->html() ?></figcaption>
+  <?php if ($caption !== ''): ?>
+    <figcaption class="block-image__caption">
+      <?= function_exists('marea_typography') ? marea_typography(nl2br(esc($caption))) : nl2br(esc($caption)) ?>
+    </figcaption>
   <?php endif ?>
 </figure>
 <?php endif ?>

@@ -705,20 +705,34 @@ html.is-entering-storia-back body > .marea-storia-portal {
 .block-image__frame {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .block-image__frame img {
+  display: block;
   width: 100%;
   height: auto;
 }
 
-/* Tinte opzionali per le foto (attive solo se scelte nel blocco) */
+/* Tinte opzionali per le foto (visibili solo al passaggio del cursore o al click) */
+.block-image[class*="block-image--tint-"] .block-image__frame {
+  cursor: pointer;
+}
+
 .block-image[class*="block-image--tint-"] .block-image__frame::after {
   content: "";
   position: absolute;
   inset: 0;
   mix-blend-mode: multiply;
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.block-image[class*="block-image--tint-"] .block-image__frame:hover::after,
+.block-image[class*="block-image--tint-"] .block-image__frame:focus-visible::after,
+.block-image[class*="block-image--tint-"].is-tinted .block-image__frame::after {
+  opacity: 1;
 }
 
 .block-image--tint-yellow .block-image__frame::after {
@@ -743,10 +757,13 @@ html.is-entering-storia-back body > .marea-storia-portal {
 
 .block-image__caption {
   margin-top: 8px;
-  font-family: var(--font-text);
-  font-size: var(--font-size-base);
-  font-weight: 700;
-  font-variation-settings: "wght" var(--weight-parabole-bold);
+  font-family: 'Parabole Variable Text', var(--font-text);
+  font-size: 15px;
+  font-weight: 64;
+  font-variation-settings: "wght" 64;
+  line-height: 18px;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
 }
 
 .marea-button {

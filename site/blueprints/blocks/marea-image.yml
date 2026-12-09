@@ -12,7 +12,9 @@ fields:
     layout: cards
   caption:
     label: Didascalia
-    type: text
+    type: textarea
+    size: small
+    buttons: false
     placeholder: Didascalia opzionale...
   tint:
     label: Colore foto (opzionale)

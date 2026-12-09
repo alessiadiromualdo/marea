@@ -11,11 +11,8 @@
 
     syncHeaderShortWidth = function () {
       const headerWidth = headerList.getBoundingClientRect().width;
-      const hasActive = headerItems.some((item) => item.classList.contains('is-active'));
       const activeWidth = Math.min(710, window.innerWidth * 0.55);
-      const shortWidth = hasActive
-        ? Math.max(0, (headerWidth - activeWidth) / inactiveCount)
-        : Math.max(0, headerWidth / headerItems.length);
+      const shortWidth = Math.max(0, (headerWidth - activeWidth) / inactiveCount);
 
       if (shortWidth > 0) {
         document.documentElement.style.setProperty('--marea-header-short', `${shortWidth.toFixed(2)}px`);
@@ -398,6 +395,31 @@
 
     updateReadingProgress();
   }
+
+  // Toggle tinta colore al click sulle immagini del blocco Immagine
+  document.addEventListener('click', (event) => {
+    const frame = event.target instanceof Element
+      ? event.target.closest('[data-image-tint-toggle]')
+      : null;
+    if (!frame) return;
+    const figure = frame.closest('.block-image');
+    if (!figure) return;
+    const active = figure.classList.toggle('is-tinted');
+    frame.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const frame = event.target instanceof Element
+      ? event.target.closest('[data-image-tint-toggle]')
+      : null;
+    if (!frame) return;
+    event.preventDefault();
+    const figure = frame.closest('.block-image');
+    if (!figure) return;
+    const active = figure.classList.toggle('is-tinted');
+    frame.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
 
   // Ripristina lo stato se la pagina viene recuperata dalla bfcache (Indietro/Avanti)
   window.addEventListener('pageshow', () => {
