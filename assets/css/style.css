@@ -1868,7 +1868,7 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 12px;
   padding-left: var(--grid-margin-left);
   padding-right: var(--grid-margin-right);
   margin-bottom: var(--grid-gutter);
