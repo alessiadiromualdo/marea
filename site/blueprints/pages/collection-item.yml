@@ -56,6 +56,17 @@ tabs:
         placeholder: Breve descrizione mostrata nell'etichetta sotto l'immagine...
         help: Testo mostrato nell'etichetta #D9D9D9 sotto l'immagine (se vuoto usa il titolo della pagina).
 
+      cardExcerptAlign:
+        label: Allineamento breve descrizione
+        type: toggles
+        default: center
+        reset: false
+        width: 1/2
+        options:
+          left: Sinistra
+          center: Centro
+          right: Destra
+
       layoutDivider:
         type: line
 

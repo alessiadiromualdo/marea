@@ -1838,6 +1838,21 @@ body:has([data-marea-chart]) .block-intro__dot::after {
   overflow-wrap: break-word;
 }
 
+.collection-card__label--left {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.collection-card__label--center {
+  justify-content: center;
+  text-align: center;
+}
+
+.collection-card__label--right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
 .collection-cards__footer {
   margin-top: 24px;
 }
