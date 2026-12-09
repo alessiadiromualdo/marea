@@ -1432,15 +1432,6 @@ html.is-entering-storia-back body > .marea-storia-portal {
   grid-column: auto;
 }
 
-/* Righe 1/2, 1/4, 1/4: offset sinistro allineato al lato sinistro del rettangolo Marea + 2 colonne uguali */
-.layout-row.layout-grid--marea-offset-2 {
-  grid-template-columns: minmax(0, calc(var(--marea-header-short, (100% + var(--grid-margin-left) + var(--grid-margin-right) - min(var(--header-active-max-width), 55vw)) / 2) - var(--grid-margin-left) - var(--grid-gutter))) minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.layout-row.layout-grid--marea-offset-2 > .layout-column {
-  grid-column: auto;
-}
-
 /* Colonna del grafico: bloccata esattamente sull'altezza del blocco di testo accanto (mai più grande) */
 .layout-column:has(.block-chart) {
   position: relative;
@@ -1699,12 +1690,6 @@ body:has([data-marea-chart]) .block-intro__dot::after {
    Collection Archive, Card e Blocco Custom Collection
    ========================================================================== */
 
-.collection-header {
-  padding-left: var(--marea-header-short, calc((100% - min(var(--header-active-max-width), 55vw)) / 2));
-  padding-right: var(--grid-margin-right);
-  width: 100%;
-}
-
 .collection-archive {
   margin-top: 56px;
   padding-left: var(--marea-header-short, calc((100% - min(var(--header-active-max-width), 55vw)) / 2));
@@ -1858,13 +1843,9 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 
 /* Pagina dettaglio figlio della collection */
 .collection-item__breadcrumb {
-  padding-left: var(--marea-header-short, calc((100% - min(var(--header-active-max-width), 55vw)) / 2));
+  padding-left: var(--grid-margin-left);
   padding-right: var(--grid-margin-right);
   margin-bottom: var(--grid-gutter);
-}
-
-.collection-item__fallback {
-  padding-left: var(--marea-header-short, calc((100% - min(var(--header-active-max-width), 55vw)) / 2));
 }
 
 .collection-item__back {
@@ -1927,7 +1908,6 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 @media (max-width: 720px) {
   .layout-grid,
   .layout-row.layout-grid--marea-half,
-  .layout-row.layout-grid--marea-offset-2,
   .layout-row:has(.block-intro) + .layout-row:has(.block-chart),
   .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)),
   .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
@@ -1941,7 +1921,6 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 
   .layout-column,
   .layout-row.layout-grid--marea-half > .layout-column,
-  .layout-row.layout-grid--marea-offset-2 > .layout-column,
   .layout-row:has(.block-intro) + .layout-row:has(.block-chart) > .layout-column,
   .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(2)) > .layout-column,
   .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) > .layout-column {
@@ -2035,12 +2014,6 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 
   .block-layers {
     padding-top: 0;
-  }
-
-  .collection-header,
-  .collection-item__breadcrumb,
-  .collection-item__fallback {
-    padding-left: var(--grid-margin-left);
   }
 
   .collection-archive {
