@@ -16,15 +16,15 @@ $palette = ['yellow', 'green', 'red', 'purple', 'blue'];
     <?php $idx = 0; ?>
     <?php foreach ($items as $item): ?>
       <?php
-      $rawColor = strtolower(trim($item->cardColor()->value()));
+      $rawColor = strtolower(trim((string)$item->cardColor()->value()));
       $accent = in_array($rawColor, $palette, true)
         ? $rawColor
         : $palette[$idx % count($palette)];
 
       $cover = $item->cover()->toFile() ?? $item->images()->first();
-      $badgeText = trim($item->cardBadge()->or($item->cardDate())->value());
-      $labelText = trim($item->cardExcerpt()->or($item->cardLabel())->or($item->title())->value());
-      $rawAlign = strtolower(trim($item->cardExcerptAlign()->or('center')->value()));
+      $badgeText = trim((string)$item->cardBadge()->or($item->cardDate())->value());
+      $labelText = trim((string)$item->cardExcerpt()->or($item->cardLabel())->or($item->title())->value());
+      $rawAlign = strtolower(trim((string)$item->cardExcerptAlign()->or('center')->value()));
       $labelAlign = in_array($rawAlign, ['left', 'center', 'right'], true) ? $rawAlign : 'center';
       $idx++;
       ?>

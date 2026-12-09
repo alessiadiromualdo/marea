@@ -2,9 +2,9 @@
 $parent = $page->parent();
 $hasLayout = $page->layout()->toLayouts()->isNotEmpty();
 $cover = $page->cover()->toFile() ?? $page->images()->first();
-$date = trim($page->cardDate()->value());
-$meta = trim($page->cardMeta()->value());
-$excerpt = trim($page->cardExcerpt()->value());
+$date = trim((string)$page->cardBadge()->or($page->cardDate())->value());
+$meta = trim((string)$page->cardMeta()->value());
+$excerpt = trim((string)$page->cardExcerpt()->value());
 ?>
 <!doctype html>
 <html lang="it">
