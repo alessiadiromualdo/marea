@@ -20,10 +20,14 @@ $layouts = ($field ?? $page->layout())->toLayouts();
           true
         );
 
+      $isMareaOffsetTwo = $columns->count() === 3
+        && ($columns->nth(0)?->width() . ',' . $columns->nth(1)?->width() . ',' . $columns->nth(2)?->width()) === '1/2,1/4,1/4';
+
       $gridColumns = $usesThirds ? 3 : 8;
       $rowClasses = 'layout-row layout-grid'
         . ($usesThirds ? ' layout-grid--thirds' : '')
-        . ($isMareaHalf ? ' layout-grid--marea-half' : '');
+        . ($isMareaHalf ? ' layout-grid--marea-half' : '')
+        . ($isMareaOffsetTwo ? ' layout-grid--marea-offset-2' : '');
       ?>
       <section
         class="<?= $rowClasses ?>"

@@ -11,8 +11,11 @@
 
     syncHeaderShortWidth = function () {
       const headerWidth = headerList.getBoundingClientRect().width;
+      const hasActive = headerItems.some((item) => item.classList.contains('is-active'));
       const activeWidth = Math.min(710, window.innerWidth * 0.55);
-      const shortWidth = Math.max(0, (headerWidth - activeWidth) / inactiveCount);
+      const shortWidth = hasActive
+        ? Math.max(0, (headerWidth - activeWidth) / inactiveCount)
+        : Math.max(0, headerWidth / headerItems.length);
 
       if (shortWidth > 0) {
         document.documentElement.style.setProperty('--marea-header-short', `${shortWidth.toFixed(2)}px`);
