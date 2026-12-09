@@ -1,9 +1,22 @@
 <?php
 $layouts = ($field ?? $page->layout())->toLayouts();
+$layoutList = $layouts->values();
+$imageCounts = [];
+foreach ($layoutList as $idx => $l) {
+  $count = 0;
+  foreach ($l->columns() as $col) {
+    foreach ($col->blocks() as $b) {
+      if ($b->type() === 'marea-image' && !$b->isHidden()) {
+        $count++;
+      }
+    }
+  }
+  $imageCounts[$idx] = $count;
+}
 ?>
 <?php if ($layouts->isNotEmpty()): ?>
   <div class="page-layouts">
-    <?php foreach ($layouts as $layout): ?>
+    <?php foreach ($layoutList as $idx => $layout): ?>
       <?php
       $columns = $layout->columns();
       $usesThirds = false;
@@ -16,10 +29,14 @@ $layouts = ($field ?? $page->layout())->toLayouts();
       $isMareaHalf = $columns->count() === 2
         && ($columns->nth(0)?->width() . ',' . $columns->nth(1)?->width()) === '1/4,3/4';
 
+      $hasEqualImages = $imageCounts[$idx] >= 2
+        || ($imageCounts[$idx] === 1 && (($imageCounts[$idx - 1] ?? 0) >= 2 || ($imageCounts[$idx + 1] ?? 0) >= 2));
+
       $gridColumns = $usesThirds ? 3 : 8;
       $rowClasses = 'layout-row layout-grid'
         . ($usesThirds ? ' layout-grid--thirds' : '')
-        . ($isMareaHalf ? ' layout-grid--marea-half' : '');
+        . ($isMareaHalf ? ' layout-grid--marea-half' : '')
+        . ($hasEqualImages ? ' layout-row--equal-images' : '');
       ?>
       <section
         class="<?= $rowClasses ?>"
