@@ -714,6 +714,20 @@ html.is-entering-storia-back body > .marea-storia-portal {
   height: auto;
 }
 
+/* Quando più immagini sono nella stessa riga del layout, hanno tutte altezza uniforme di 553px */
+.layout-row:has(.layout-column:has(.block-image) ~ .layout-column:has(.block-image)) .block-image__frame,
+.layout-row .layout-blocks:has(.layout-block--marea-image ~ .layout-block--marea-image) .block-image__frame {
+  height: 553px;
+}
+
+.layout-row:has(.layout-column:has(.block-image) ~ .layout-column:has(.block-image)) .block-image__frame img,
+.layout-row .layout-blocks:has(.layout-block--marea-image ~ .layout-block--marea-image) .block-image__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 /* Tinte opzionali per le foto (visibili solo al passaggio del cursore o al click) */
 .block-image[class*="block-image--tint-"] .block-image__frame {
   cursor: pointer;
@@ -2117,5 +2131,10 @@ body:has([data-marea-chart]) .block-intro__dot::after {
 
   .collection-cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout-row:has(.layout-column:has(.block-image) ~ .layout-column:has(.block-image)) .block-image__frame,
+  .layout-row .layout-blocks:has(.layout-block--marea-image ~ .layout-block--marea-image) .block-image__frame {
+    height: clamp(280px, 85vw, 553px);
   }
 }
