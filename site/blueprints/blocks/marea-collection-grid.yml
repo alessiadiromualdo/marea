@@ -1,0 +1,35 @@
+name: Griglia Collection
+icon: grid
+wysiwyg: true
+preview: fields
+
+fields:
+  collection:
+    label: Collection (opzionale)
+    type: pagepicker
+    multiple: false
+    subpages: false
+    query: site.index(true).filterBy('intendedTemplate', 'collection')
+    info: "{{ model.children.listed.count }} elementi"
+    help: Lascia vuoto per mostrare gli elementi di questa stessa pagina Collection, oppure scegli un'altra Collection.
+
+  columns:
+    label: Colonne griglia
+    type: toggles
+    default: "3"
+    reset: false
+    width: 1/2
+    options:
+      - value: "2"
+        text: 2 colonne
+      - value: "3"
+        text: 3 colonne
+      - value: "4"
+        text: 4 colonne
+
+  limit:
+    label: Numero massimo di card (0 = tutte)
+    type: number
+    default: 0
+    min: 0
+    width: 1/2

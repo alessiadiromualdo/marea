@@ -1,6 +1,18 @@
 <?php
 $items = $page->children()->listed();
 $columns = (int)$page->collectionColumns()->or('3')->value();
+
+$hasInlineGrid = false;
+foreach ($page->layout()->toLayouts() as $layoutRow) {
+  foreach ($layoutRow->columns() as $col) {
+    foreach ($col->blocks() as $block) {
+      if ($block->type() === 'marea-collection-grid' && !$block->isHidden()) {
+        $hasInlineGrid = true;
+        break 3;
+      }
+    }
+  }
+}
 ?>
 <!doctype html>
 <html lang="it">
@@ -19,7 +31,7 @@ $columns = (int)$page->collectionColumns()->or('3')->value();
   <main class="site-main">
     <?php snippet('layout', ['field' => $page->layout()]) ?>
 
-    <?php if ($items->isNotEmpty()): ?>
+    <?php if (!$hasInlineGrid && $items->isNotEmpty()): ?>
       <section class="collection-archive" aria-label="<?= $page->title()->html() ?>">
         <?php snippet('collection-cards', [
           'items'   => $items,

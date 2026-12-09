@@ -10,6 +10,7 @@ tabs:
         fieldsets:
           - marea-intro
           - marea-chart
+          - marea-collection-grid
           - marea-slider
           - marea-diagram
           - marea-grid4
