@@ -7,15 +7,26 @@ $makePlaceholder = static function (int $w, int $h, string $label): string {
   return 'data:image/svg+xml;charset=UTF-8,' . rawurlencode($svg);
 };
 
+$palette = ['yellow', 'green', 'red', 'purple', 'blue'];
 $items = [];
 
 if ($block->schede()->isNotEmpty()) {
   foreach ($block->schede()->toStructure()->limit(3) as $idx => $entry) {
+    $rawColor = strtolower(trim((string)$entry->colore()->or('auto')->value()));
+    if ($rawColor === 'none') {
+      $tint = 'none';
+    } elseif (in_array($rawColor, $palette, true)) {
+      $tint = $rawColor;
+    } else {
+      $tint = $palette[$idx % count($palette)];
+    }
+
     $items[] = [
       'subtitle'    => $entry->sottotitolo()->value(),
       'file'        => $entry->immagine()->toFile(),
+      'tint'        => $tint,
       'text'        => $entry->testo()->value(),
-      'placeholder' => $makePlaceholder(320, 299, 'Foto 0' . ($idx + 1)),
+      'placeholder' => $makePlaceholder(320, 320, 'Foto 0' . ($idx + 1)),
     ];
   }
 }
@@ -30,8 +41,9 @@ if (empty($items)) {
       $items[] = [
         'subtitle'    => $sub,
         'file'        => $file,
+        'tint'        => $palette[($i - 1) % count($palette)],
         'text'        => $txt,
-        'placeholder' => $makePlaceholder(320, 299, 'Foto 0' . $i),
+        'placeholder' => $makePlaceholder(320, 320, 'Foto 0' . $i),
       ];
     }
   }
@@ -48,8 +60,9 @@ if (empty($items)) {
       $alt  = $file
         ? $file->alt()->or($item['subtitle'])->or('Figura di riferimento ' . ($idx + 1))->value()
         : ($item['subtitle'] ?: 'Figura di riferimento ' . ($idx + 1));
+      $tint = $item['tint'] ?? 'none';
       ?>
-      <article class="block-references__item">
+      <article class="block-references__item<?= $tint !== 'none' ? ' block-references__item--tint-' . esc($tint) : '' ?>">
         <?php if ($item['subtitle'] !== ''): ?>
           <h3 class="block-references__subtitle sottotitoli-2"><?= esc($item['subtitle']) ?></h3>
         <?php endif ?>
@@ -61,6 +74,9 @@ if (empty($items)) {
             alt="<?= esc($alt) ?>"
             loading="lazy"
           >
+          <?php if ($tint !== 'none'): ?>
+            <span class="block-references__tint" aria-hidden="true"></span>
+          <?php endif ?>
         </div>
 
         <?php if ($item['text'] !== ''): ?>

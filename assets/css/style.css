@@ -1310,18 +1310,22 @@ html.is-entering-storia-back body > .marea-storia-portal {
 }
 
 .block-references__media {
+  position: relative;
   width: 100%;
-  height: 299px;
+  aspect-ratio: 1 / 1;
   flex-shrink: 0;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .block-references[data-count="1"] .block-references__media {
-  height: clamp(260px, 34vw, 460px);
+  aspect-ratio: 4 / 3;
+  max-height: 460px;
 }
 
 .block-references[data-count="2"] .block-references__media {
-  height: clamp(240px, 26vw, 360px);
+  aspect-ratio: 1 / 1;
+  max-height: 400px;
 }
 
 .block-references__img {
@@ -1329,7 +1333,51 @@ html.is-entering-storia-back body > .marea-storia-portal {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 20%;
+  filter: grayscale(100%) contrast(1.06);
+  transition: filter 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.block-references__media:hover .block-references__img {
+  transform: scale(1.03);
+}
+
+.block-references__item:not([class*="block-references__item--tint-"]) .block-references__media:hover .block-references__img {
+  filter: none;
+}
+
+.block-references__tint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.block-references__media:hover .block-references__tint {
+  opacity: 1;
+}
+
+.block-references__item--tint-yellow .block-references__tint {
+  background-color: var(--color-accent-yellow);
+}
+
+.block-references__item--tint-green .block-references__tint {
+  background-color: var(--color-accent-green);
+}
+
+.block-references__item--tint-red .block-references__tint {
+  background-color: var(--color-accent-red);
+}
+
+.block-references__item--tint-purple .block-references__tint {
+  background-color: var(--color-accent-purple);
+}
+
+.block-references__item--tint-blue .block-references__tint {
+  background-color: var(--color-accent-blue);
 }
 
 .block-references__text {

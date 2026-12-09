@@ -32,6 +32,19 @@ fields:
         multiple: false
         uploads: image
         layout: cards
+      colore:
+        label: Colore hover foto
+        type: select
+        default: auto
+        empty: false
+        options:
+          auto: Automatico (cicla i 5 colori della palette)
+          none: Nessuna tinta (colori originali su hover)
+          yellow: Giallo (#FFF176)
+          green: Verde (#83E6A0)
+          red: Rosso (#FF6666)
+          purple: Viola (#C49AFF)
+          blue: Azzurro (#80BFFF)
       testo:
         label: Testo
         type: writer
