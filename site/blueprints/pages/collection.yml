@@ -13,7 +13,6 @@ tabs:
     fields:
       layout:
         extends: fields/layout
-        label: Layout introduttivo (griglia Marea)
 
       itemsDivider:
         type: line
