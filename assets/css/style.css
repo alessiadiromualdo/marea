@@ -1473,6 +1473,13 @@ html.is-entering-storia-back body > .marea-storia-portal {
   padding-top: 7px; /* Centra il 1° pallino (26px) sull'asse verticale del titolo Trama (40px) */
 }
 
+/* Pagina "MAREA - STORIA": i layer binari accompagnano lo scorrimento mantenendo la stessa posizione */
+body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
+  position: sticky;
+  top: calc(var(--header-height) + var(--grid-gutter));
+  z-index: 20;
+}
+
 .block-layers__item {
   display: flex;
   align-items: center;
@@ -2178,6 +2185,10 @@ html.is-entering-storia-back body > .marea-storia-portal {
 
   .block-layers {
     padding-top: 0;
+  }
+
+  body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
+    position: static;
   }
 
   .collection-archive {
