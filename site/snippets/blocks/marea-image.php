@@ -8,7 +8,7 @@ $captionWeight = in_array($rawWeight, ['64', '90'], true) ? $rawWeight : '64';
 ?>
 <?php if ($file): ?>
 <figure class="block-image<?= $hasTint ? ' block-image--tint-' . esc($tint) : '' ?>">
-  <div class="block-image__frame"<?= $hasTint ? ' data-image-tint-toggle tabindex="0" role="button" aria-pressed="false"' : '' ?>>
+  <div class="block-image__frame" data-image-tint-toggle tabindex="0" role="button" aria-pressed="false">
     <img
       src="<?= esc($file->url()) ?>"
       alt="<?= esc($file->alt()->or($block->caption())->or('')->value()) ?>"

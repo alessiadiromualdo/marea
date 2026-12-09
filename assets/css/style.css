@@ -709,12 +709,22 @@ html.is-entering-storia-back body > .marea-storia-portal {
   width: 100%;
   overflow: hidden;
   isolation: isolate;
+  cursor: pointer;
 }
 
 .block-image__frame img {
   display: block;
   width: 100%;
   height: auto;
+  filter: grayscale(100%) contrast(1.06);
+  transition: filter 0.3s ease;
+}
+
+/* Foto senza tinta: torna ai suoi colori originali su hover/click */
+.block-image:not([class*="block-image--tint-"]) .block-image__frame:hover img,
+.block-image:not([class*="block-image--tint-"]) .block-image__frame:focus-visible img,
+.block-image:not([class*="block-image--tint-"]).is-tinted .block-image__frame img {
+  filter: none;
 }
 
 /* Quando più immagini sono nella stessa riga del layout (o riga contigua), hanno tutte la stessa grandezza (100% × 553px) */
