@@ -50,7 +50,7 @@ tabs:
         image:
           query: model.cover.toFile ?? model.images.first
           ratio: 1/1
-          cover: false
+          cover: true
         info: "{{ model.cardBadge }}"
         empty: Nessun elemento ancora presente. Aggiungi il primo elemento della collection.
 
