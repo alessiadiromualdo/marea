@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1192" height="366" viewBox="0 0 1192 366" role="img" aria-label="Schema del funzionamento di Marea: dalla Storia Zero alle Storie Parametrizzate">
+  <defs>
+    <style>
+      .label { font-family: "Parabole Text", "Parabole Variable Text", sans-serif; font-size: 12px; font-weight: 500; font-variation-settings: "wght" 90; fill: #1A1D20; }
+      .label-dense { font-family: "Parabole Text", "Parabole Variable Text", sans-serif; font-size: 10px; font-weight: 500; font-variation-settings: "wght" 90; fill: #1A1D20; }
+      .label-finale { font-family: "Parabole Text", "Parabole Variable Text", sans-serif; font-size: 10.5px; font-weight: 500; font-variation-settings: "wght" 90; fill: #1A1D20; }
+    </style>
+  </defs>
+
+  <g id="storia-zero">
+    <circle cx="80" cy="183" r="60" fill="#FFFFFF"/>
+    <text x="80" y="175.5" class="label" text-anchor="middle" dominant-baseline="central">
+      <tspan x="80" dy="0">STORIA</tspan>
+      <tspan x="80" dy="15">ZERO</tspan>
+    </text>
+  </g>
+  <g class="arrow">
+    <line x1="146" y1="183" x2="174" y2="183" stroke="#1A1D20" stroke-width="1.5"/>
+    <polyline points="168,177.5 174.5,183 168,188.5" stroke="#1A1D20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g id="raccolta-dati">
+    <circle cx="242" cy="183" r="60" fill="#FFFFFF"/>
+    <text x="242" y="175.5" class="label" text-anchor="middle" dominant-baseline="central">
+      <tspan x="242" dy="0">RACCOLTA</tspan>
+      <tspan x="242" dy="15">DATI</tspan>
+    </text>
+  </g>
+  <g class="arrow">
+    <line x1="308" y1="183" x2="336" y2="183" stroke="#1A1D20" stroke-width="1.5"/>
+    <polyline points="330,177.5 336.5,183 330,188.5" stroke="#1A1D20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g id="possibilita-narrative">
+    <circle cx="404" cy="183" r="60" fill="#FFFFFF"/>
+    <text x="404" y="164.25" class="label-dense" text-anchor="middle" dominant-baseline="central">
+      <tspan x="404" dy="0">32 POSSIBILITÀ</tspan>
+      <tspan x="404" dy="12.5">NARRATIVE</tspan>
+      <tspan x="404" dy="12.5">CON 5 LAYER</tspan>
+      <tspan x="404" dy="12.5">BINARI</tspan>
+    </text>
+  </g>
+  <g class="arrow">
+    <line x1="470" y1="183" x2="498" y2="183" stroke="#1A1D20" stroke-width="1.5"/>
+    <polyline points="492,177.5 498.5,183 492,188.5" stroke="#1A1D20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g id="cluster-5-layer">
+    <g id="layer-animali">
+      <circle cx="571" cy="85" r="65" fill="#83E6A0"/>
+    <text x="571" y="85" class="label" text-anchor="middle" dominant-baseline="central">
+      <tspan x="571" dy="0">ANIMALI</tspan>
+    </text>
+    </g>
+    <g id="layer-ambientazione">
+      <circle cx="767" cy="85" r="65" fill="#FFF176"/>
+    <text x="767" y="85" class="label" text-anchor="middle" dominant-baseline="central">
+      <tspan x="767" dy="0">AMBIENTAZIONE</tspan>
+    </text>
+    </g>
+    <g id="layer-emozioni">
+      <circle cx="571" cy="281" r="65" fill="#FF6666"/>
+    <text x="571" y="281" class="label" text-anchor="middle" dominant-baseline="central">
+      <tspan x="571" dy="0">EMOZIONI</tspan>
+    </text>
+    </g>
+    <g id="layer-meteo">
+      <circle cx="767" cy="281" r="65" fill="#80BFFF"/>
+    <text x="767" y="281" class="label" text-anchor="middle" dominant-baseline="central">
+      <tspan x="767" dy="0">METEO</tspan>
+    </text>
+    </g>
+    <g id="layer-esoterismo">
+      <circle cx="669" cy="183" r="65" fill="#C49AFF"/>
+    <text x="669" y="183" class="label" text-anchor="middle" dominant-baseline="central">
+      <tspan x="669" dy="0">ESOTERISMO</tspan>
+    </text>
+    </g>
+  </g>
+  <g class="arrow">
+    <line x1="838" y1="183" x2="866" y2="183" stroke="#1A1D20" stroke-width="1.5"/>
+    <polyline points="860,177.5 866.5,183 860,188.5" stroke="#1A1D20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g id="interazione-sul-sito">
+    <circle cx="934" cy="183" r="60" fill="#FFFFFF"/>
+    <text x="934" y="175.5" class="label" text-anchor="middle" dominant-baseline="central">
+      <tspan x="934" dy="0">INTERAZIONE</tspan>
+      <tspan x="934" dy="15">SUL SITO</tspan>
+    </text>
+  </g>
+  <g class="arrow">
+    <line x1="1000" y1="183" x2="1028" y2="183" stroke="#1A1D20" stroke-width="1.5"/>
+    <polyline points="1022,177.5 1028.5,183 1022,188.5" stroke="#1A1D20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g id="storie-parametrizzate">
+    <circle cx="1096" cy="183" r="60" fill="#FFFFFF"/>
+    <g id="burst-dots">
+      <circle cx="1051.5" cy="124.5" r="5.5" fill="#FFF176"/>
+      <circle cx="1065" cy="120" r="11" fill="#C49AFF"/>
+      <circle cx="1068.5" cy="105.5" r="6.5" fill="#FFF176"/>
+      <circle cx="1094" cy="129" r="12" fill="#FF6666"/>
+      <circle cx="1099" cy="108" r="7" fill="#FF6666"/>
+      <circle cx="1111" cy="120" r="9" fill="#80BFFF"/>
+      <circle cx="1114.5" cy="103.5" r="6.5" fill="#83E6A0"/>
+      <circle cx="1129" cy="100" r="11" fill="#FFF176"/>
+      <circle cx="1133.5" cy="118.5" r="7.5" fill="#80BFFF"/>
+      <circle cx="1146" cy="119" r="10" fill="#FFF176"/>
+      <circle cx="1137" cy="132" r="7" fill="#C49AFF"/>
+      <circle cx="1150" cy="135" r="10" fill="#80BFFF"/>
+      <circle cx="1145.5" cy="148.5" r="7.5" fill="#FF6666"/>
+      <circle cx="1161.5" cy="166.5" r="9.5" fill="#83E6A0"/>
+      <circle cx="1039" cy="142" r="7" fill="#80BFFF"/>
+      <circle cx="1044.5" cy="217.5" r="10.5" fill="#C49AFF"/>
+      <circle cx="1057.5" cy="218.5" r="7.5" fill="#80BFFF"/>
+      <circle cx="1073" cy="224" r="7" fill="#FF6666"/>
+      <circle cx="1081.5" cy="236.5" r="9.5" fill="#FFF176"/>
+      <circle cx="1073.5" cy="246.5" r="11.5" fill="#80BFFF"/>
+      <circle cx="1089.5" cy="250.5" r="7.5" fill="#C49AFF"/>
+      <circle cx="1108" cy="243" r="12" fill="#83E6A0"/>
+      <circle cx="1122" cy="253" r="10" fill="#FF6666"/>
+      <circle cx="1131.5" cy="220.5" r="7.5" fill="#80BFFF"/>
+      <circle cx="1147" cy="220" r="11" fill="#C49AFF"/>
+    </g>
+    <text x="1096" y="176.25" class="label-finale" text-anchor="middle" dominant-baseline="central">
+      <tspan x="1096" dy="0">STORIE</tspan>
+      <tspan x="1096" dy="13.5">PARAMETRIZZATE</tspan>
+    </text>
+  </g>
+</svg>
