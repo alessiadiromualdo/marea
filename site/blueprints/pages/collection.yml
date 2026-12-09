@@ -44,7 +44,7 @@ tabs:
           query: model.cover.toFile ?? model.images.first
           ratio: 4/3
           cover: true
-        info: "{{ model.cardDate }}"
+        info: "{{ model.cardBadge }}"
         empty: Nessun elemento ancora presente. Aggiungi il primo elemento della collection.
 
   files:

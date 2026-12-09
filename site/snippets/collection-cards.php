@@ -8,16 +8,25 @@ if (!in_array($columns, [2, 3, 4], true)) {
 $parentCollection = $parentCollection ?? null;
 $showLink = (bool)($showLink ?? false);
 $linkLabel = (string)($linkLabel ?? '');
+
+$palette = ['yellow', 'green', 'red', 'purple', 'blue'];
 ?>
 <?php if ($items->isNotEmpty()): ?>
   <div class="collection-cards" style="--collection-columns: <?= $columns ?>">
+    <?php $idx = 0; ?>
     <?php foreach ($items as $item): ?>
       <?php
+      $rawColor = strtolower(trim($item->cardColor()->value()));
+      $accent = in_array($rawColor, $palette, true)
+        ? $rawColor
+        : $palette[$idx % count($palette)];
+
       $cover = $item->cover()->toFile() ?? $item->images()->first();
       $badgeText = trim($item->cardBadge()->or($item->cardDate())->value());
-      $labelText = trim($item->cardLabel()->or($item->title())->value());
+      $labelText = trim($item->cardExcerpt()->or($item->cardLabel())->or($item->title())->value());
+      $idx++;
       ?>
-      <article class="collection-card collection-card--incontri">
+      <article class="collection-card collection-card--<?= esc($accent) ?>">
         <a class="collection-card__link" href="<?= esc($item->url()) ?>">
           <div class="collection-card__media">
             <?php if ($cover): ?>
@@ -27,6 +36,7 @@ $linkLabel = (string)($linkLabel ?? '');
                 alt="<?= esc($cover->alt()->or($item->title())->value()) ?>"
                 loading="lazy"
               >
+              <span class="collection-card__tint" aria-hidden="true"></span>
             <?php endif ?>
 
             <?php if ($badgeText !== ''): ?>
@@ -38,7 +48,9 @@ $linkLabel = (string)($linkLabel ?? '');
 
           <?php if ($labelText !== ''): ?>
             <div class="collection-card__label">
-              <span class="collection-card__label-text"><?= nl2br(esc($labelText)) ?></span>
+              <span class="collection-card__label-text">
+                <?= function_exists('marea_typography') ? marea_typography(nl2br(esc($labelText))) : nl2br(esc($labelText)) ?>
+              </span>
             </div>
           <?php endif ?>
         </a>

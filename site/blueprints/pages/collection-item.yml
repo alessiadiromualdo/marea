@@ -38,26 +38,23 @@ tabs:
           red: Rosso (#FF6666)
           purple: Viola (#C49AFF)
           blue: Azzurro (#80BFFF)
-        help: Colore del pallino e del viraggio foto al passaggio del mouse.
+        help: Colore del viraggio foto al passaggio del mouse.
 
-      cardDate:
-        label: Data / Periodo
-        type: text
-        width: 1/2
-        placeholder: Es. 14 Maggio 2026
-
-      cardMeta:
-        label: Luogo / Sottotitolo breve
-        type: text
-        width: 1/2
-        placeholder: Es. Milano — Spazio Marea
-
-      cardExcerpt:
-        label: Breve descrizione per la card
+      cardBadge:
+        label: Testo badge circolare (100×100, #F7F5F0)
         type: textarea
         size: small
         buttons: false
-        placeholder: Testo sintetico mostrato nell'anteprima della card...
+        placeholder: Es. 01 / 14 Maggio
+        help: Testo mostrato nel badge circolare 100×100 sopra l'immagine (opzionale).
+
+      cardExcerpt:
+        label: Breve descrizione per la card (#D9D9D9)
+        type: textarea
+        size: small
+        buttons: false
+        placeholder: Breve descrizione mostrata nell'etichetta sotto l'immagine...
+        help: Testo mostrato nell'etichetta #D9D9D9 sotto l'immagine (se vuoto usa il titolo della pagina).
 
       layoutDivider:
         type: line
