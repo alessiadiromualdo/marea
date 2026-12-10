@@ -1,11 +1,14 @@
 (() => {
-  const sliders = document.querySelectorAll('[data-marea-slider]');
-  if (sliders.length === 0) {
-    return;
-  }
+  function initMareaSlider(root = document) {
+    const sliders = root.querySelectorAll('[data-marea-slider]');
+    if (sliders.length === 0) {
+      return;
+    }
 
-  sliders.forEach((slider) => {
-    const viewport = slider.querySelector('[data-slider-viewport]');
+    sliders.forEach((slider) => {
+      if (slider.dataset.mareaReady === '1') return;
+      slider.dataset.mareaReady = '1';
+      const viewport = slider.querySelector('[data-slider-viewport]');
     const captionEl = slider.querySelector('[data-slider-caption]');
     const slides = Array.from(slider.querySelectorAll('[data-slider-slide]'));
     const dots = Array.from(slider.querySelectorAll('[data-slider-dot]'));
@@ -186,6 +189,10 @@
       });
     }, { passive: true });
 
-    applyActiveState(0);
-  });
+      applyActiveState(0);
+    });
+  }
+
+  window.MareaInitSlider = initMareaSlider;
+  initMareaSlider(document);
 })();

@@ -1,11 +1,13 @@
 (() => {
-  const chart = document.querySelector('[data-marea-chart]');
-  const intro = document.querySelector('.block-intro');
-  const dots = intro ? Array.from(intro.querySelectorAll('.block-intro__dot')) : [];
+  function initMareaChart(root = document) {
+    const chart = root.querySelector('[data-marea-chart]');
+    const intro = root.querySelector('.block-intro');
+    const dots = intro ? Array.from(intro.querySelectorAll('.block-intro__dot')) : [];
 
-  if (!chart || dots.length === 0) {
-    return;
-  }
+    if (!chart || dots.length === 0 || chart.dataset.mareaReady === '1') {
+      return;
+    }
+    chart.dataset.mareaReady = '1';
 
   const svg = chart.querySelector('.block-chart__svg');
   const gridGroup = chart.querySelector('.block-chart__grid');
@@ -345,6 +347,7 @@
   }
 
   function syncLayout() {
+    if (!chart.isConnected) return;
     cachedLayout = computeLayout();
     if (!cachedLayout) return;
     targetProgress = getScrollProgress(cachedLayout);
@@ -353,7 +356,7 @@
   }
 
   function onScroll() {
-    if (!cachedLayout) return;
+    if (!chart.isConnected || !cachedLayout) return;
     targetProgress = getScrollProgress(cachedLayout);
     if (!animRaf) {
       lastFrameTime = 0;
@@ -370,15 +373,24 @@
   window.addEventListener('scroll', onScroll, { passive: true });
 
   window.addEventListener('resize', () => {
+    if (!chart.isConnected) return;
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(syncLayout);
   });
 
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(() => {
+      if (!chart.isConnected) {
+        ro.disconnect();
+        return;
+      }
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(syncLayout);
     });
     ro.observe(chart);
   }
+  }
+
+  window.MareaInitChart = initMareaChart;
+  initMareaChart(document);
 })();

@@ -1,15 +1,39 @@
 (() => {
-  const headerList = document.querySelector('.site-header__list');
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const htmlCache = new Map();
   let isNavigating = false;
+  let isStoriaNavigating = false;
   let syncHeaderShortWidth = () => {};
+  let syncReadingProgress = () => {};
+  let headerResizeObserver = null;
+  let progressResizeObserver = null;
 
-  if (headerList) {
+  const LAYER_COLOR_MAP = {
+    emozioni: '#FF6666',
+    ambientazione: '#FFF176',
+    animali: '#83E6A0',
+    meteo: '#80BFFF',
+    esoterismo: '#C49AFF',
+  };
+
+  function initHeader() {
+    if (headerResizeObserver) {
+      headerResizeObserver.disconnect();
+      headerResizeObserver = null;
+    }
+
+    const headerList = document.querySelector('.site-header__list');
+    if (!headerList) {
+      syncHeaderShortWidth = () => {};
+      return;
+    }
+
     const headerItems = Array.from(headerList.querySelectorAll('.site-header__item'));
     const inactiveCount = Math.max(1, headerItems.length - 1);
     headerList.style.setProperty('--header-inactive-count', String(inactiveCount));
 
     syncHeaderShortWidth = function () {
+      if (!headerList.isConnected) return;
       const headerWidth = headerList.getBoundingClientRect().width;
       const activeWidth = Math.min(710, window.innerWidth * 0.55);
       const shortWidth = Math.max(0, (headerWidth - activeWidth) / inactiveCount);
@@ -21,271 +45,130 @@
 
     syncHeaderShortWidth();
 
-    let raf = null;
-    window.addEventListener('resize', () => {
-      if (raf) cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(syncHeaderShortWidth);
-    });
-
     if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(syncHeaderShortWidth);
-      ro.observe(headerList);
+      headerResizeObserver = new ResizeObserver(syncHeaderShortWidth);
+      headerResizeObserver.observe(headerList);
     }
+
+    if (headerList.dataset.mareaReady === '1') return;
+    headerList.dataset.mareaReady = '1';
 
     // Transizione fluida tra i blocchi dell'header (About, Marea, Risma) prima della navigazione
     headerItems.forEach((item) => {
-    const link = item.querySelector('.site-header__link');
-    if (!link) return;
+      const link = item.querySelector('.site-header__link');
+      if (!link) return;
 
-    link.addEventListener('click', (event) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey ||
-        link.target === '_blank' ||
-        reduceMotionQuery.matches
-      ) {
-        return;
-      }
+      link.addEventListener('click', (event) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          link.target === '_blank' ||
+          reduceMotionQuery.matches
+        ) {
+          return;
+        }
 
-      let targetUrl;
-      try {
-        targetUrl = new URL(link.href, window.location.href);
-      } catch {
-        return;
-      }
+        let targetUrl;
+        try {
+          targetUrl = new URL(link.href, window.location.href);
+        } catch {
+          return;
+        }
 
-      if (targetUrl.origin !== window.location.origin) {
-        return;
-      }
+        if (targetUrl.origin !== window.location.origin) {
+          return;
+        }
 
-      const isSamePage =
-        targetUrl.pathname === window.location.pathname &&
-        targetUrl.search === window.location.search &&
-        !targetUrl.hash;
+        const isSamePage =
+          targetUrl.pathname === window.location.pathname &&
+          targetUrl.search === window.location.search &&
+          !targetUrl.hash;
 
-      if (isSamePage || item.classList.contains('is-active')) {
-        return;
-      }
+        if (isSamePage || item.classList.contains('is-active')) {
+          return;
+        }
 
-      event.preventDefault();
-      if (isNavigating) return;
-      isNavigating = true;
+        event.preventDefault();
+        if (isNavigating) return;
+        isNavigating = true;
 
-      // Prefetch della pagina di destinazione durante l'animazione
-      const prefetch = document.createElement('link');
-      prefetch.rel = 'prefetch';
-      prefetch.href = targetUrl.href;
-      document.head.appendChild(prefetch);
+        const prefetch = document.createElement('link');
+        prefetch.rel = 'prefetch';
+        prefetch.href = targetUrl.href;
+        document.head.appendChild(prefetch);
 
-      // Attiva la transizione fluida dell'header solo durante il click di navigazione
-      headerList.classList.add('is-transitioning');
+        headerList.classList.add('is-transitioning');
 
-      // Attiva visivamente il blocco cliccato con transizione fluida di flex-basis e colori
-      headerItems.forEach((otherItem) => {
-        const otherLink = otherItem.querySelector('.site-header__link');
-        const active = otherItem === item;
-        otherItem.classList.toggle('is-active', active);
-        if (otherLink) {
-          otherLink.classList.toggle('is-active', active);
-          if (active) {
-            otherLink.setAttribute('aria-current', 'page');
-          } else {
-            otherLink.removeAttribute('aria-current');
+        headerItems.forEach((otherItem) => {
+          const otherLink = otherItem.querySelector('.site-header__link');
+          const active = otherItem === item;
+          otherItem.classList.toggle('is-active', active);
+          if (otherLink) {
+            otherLink.classList.toggle('is-active', active);
+            if (active) {
+              otherLink.setAttribute('aria-current', 'page');
+            } else {
+              otherLink.removeAttribute('aria-current');
+            }
           }
-        }
-      });
+        });
 
-      document.body.classList.add('is-navigating');
+        document.body.classList.add('is-navigating');
 
-      let navigated = false;
-      const go = () => {
-        if (navigated) return;
-        navigated = true;
-        window.location.assign(targetUrl.href);
-      };
+        let navigated = false;
+        const go = () => {
+          if (navigated) return;
+          navigated = true;
+          window.location.assign(targetUrl.href);
+        };
 
-      const onTransitionEnd = (e) => {
-        if (e.target === item && e.propertyName === 'flex-basis') {
-          item.removeEventListener('transitionend', onTransitionEnd);
-          go();
-        }
-      };
+        const onTransitionEnd = (e) => {
+          if (e.target === item && e.propertyName === 'flex-basis') {
+            item.removeEventListener('transitionend', onTransitionEnd);
+            go();
+          }
+        };
 
-      item.addEventListener('transitionend', onTransitionEnd);
-      window.setTimeout(go, 480);
-    });
-  });
-  }
-
-  // Transizione di pagina bidirezionale (destra -> sinistra / sinistra -> destra)
-  const STORIA_TRANSITION_KEY = 'marea-storia-transition';
-  const storiaPortals = Array.from(document.querySelectorAll('[data-storia-portal]'));
-  const prefetchedUrls = new Set();
-  const supportsCrossDocVT = 'onpagereveal' in window;
-  let isStoriaNavigating = false;
-
-  // Gestione Cross-Document View Transitions: attive solo per la transizione Marea <-> MAREA - STORIA
-  if (supportsCrossDocVT) {
-    window.addEventListener('pageswap', (event) => {
-      if (!event.viewTransition) return;
-      if (!isStoriaNavigating) {
-        event.viewTransition.skipTransition();
-      }
-    });
-
-    window.addEventListener('pagereveal', (event) => {
-      if (!event.viewTransition) return;
-      const isStoriaReveal =
-        document.documentElement.classList.contains('storia-vt-forward') ||
-        document.documentElement.classList.contains('storia-vt-back');
-      if (!isStoriaReveal) {
-        event.viewTransition.skipTransition();
-        return;
-      }
-      event.viewTransition.finished.finally(() => {
-        document.documentElement.classList.remove('storia-vt-forward', 'storia-vt-back');
+        item.addEventListener('transitionend', onTransitionEnd);
+        window.setTimeout(go, 480);
       });
     });
   }
 
-  // Fallback: rimuove le classi di ingresso al termine dell'animazione (aggiunte pre-paint in <head>)
-  const mainEl = document.querySelector('.site-main');
-  if (
-    mainEl &&
-    (document.documentElement.classList.contains('is-entering-storia') ||
-      document.documentElement.classList.contains('is-entering-storia-back'))
-  ) {
-    mainEl.addEventListener(
-      'animationend',
-      () => {
-        document.documentElement.classList.remove('is-entering-storia', 'is-entering-storia-back');
-      },
-      { once: true }
-    );
+  function fetchPageHtml(url) {
+    if (!url) return Promise.reject(new Error('Missing URL'));
+    if (htmlCache.has(url)) {
+      return Promise.resolve(htmlCache.get(url));
+    }
+    const promise = fetch(url, { credentials: 'same-origin' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((html) => {
+        htmlCache.set(url, html);
+        return html;
+      })
+      .catch((err) => {
+        htmlCache.delete(url);
+        throw err;
+      });
+    htmlCache.set(url, promise);
+    return promise;
   }
 
   function prefetchUrl(url) {
-    if (!url || prefetchedUrls.has(url)) return;
-    prefetchedUrls.add(url);
-    const prefetch = document.createElement('link');
-    prefetch.rel = 'prefetch';
-    prefetch.href = url;
-    document.head.appendChild(prefetch);
-    if (typeof fetch === 'function') {
-      fetch(url, { credentials: 'same-origin' }).catch(() => {});
-    }
+    if (!url || htmlCache.has(url)) return;
+    fetchPageHtml(url).catch(() => {});
   }
 
-  storiaPortals.forEach((portal) => {
-    if (portal.parentElement !== document.body) {
-      document.body.appendChild(portal);
-    }
-
-    const trigger = portal.querySelector('[data-storia-trigger]');
-    if (!trigger) return;
-
-    const side = portal.dataset.storiaSide === 'left' ? 'left' : 'right';
-
-    trigger.addEventListener('pointerenter', () => prefetchUrl(trigger.href), { once: true });
-    trigger.addEventListener('focus', () => prefetchUrl(trigger.href), { once: true });
-
-    if (typeof requestIdleCallback === 'function') {
-      requestIdleCallback(() => prefetchUrl(trigger.href), { timeout: 1500 });
-    } else {
-      window.setTimeout(() => prefetchUrl(trigger.href), 600);
-    }
-
-    trigger.addEventListener('click', (event) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey ||
-        trigger.target === '_blank' ||
-        reduceMotionQuery.matches
-      ) {
-        return;
-      }
-
-      let targetUrl;
-      try {
-        targetUrl = new URL(trigger.href, window.location.href);
-      } catch {
-        return;
-      }
-
-      if (targetUrl.origin !== window.location.origin) {
-        return;
-      }
-
-      event.preventDefault();
-      if (isStoriaNavigating) return;
-      isStoriaNavigating = true;
-
-      prefetchUrl(targetUrl.href);
-
-      try {
-        sessionStorage.setItem(STORIA_TRANSITION_KEY, `${side}:${Date.now()}`);
-      } catch {
-        // Ignora eventuali restrizioni su sessionStorage
-      }
-
-      let navigated = false;
-      const go = () => {
-        if (navigated) return;
-        navigated = true;
-        window.location.assign(targetUrl.href);
-      };
-
-      if (supportsCrossDocVT) {
-        const vtClass = side === 'left' ? 'storia-vt-back' : 'storia-vt-forward';
-        document.documentElement.classList.add(vtClass);
-        requestAnimationFrame(() => {
-          portal.classList.add('is-transitioning');
-        });
-        // Allarga l'ombra al click e avvia subito la traslazione fluida della pagina principale
-        window.setTimeout(go, 130);
-        return;
-      }
-
-      // Fallback per browser senza Cross-Document View Transitions
-      const transitionTarget = mainEl || trigger;
-      const onTransitionEnd = (e) => {
-        if (e.target === transitionTarget && e.propertyName === 'transform') {
-          transitionTarget.removeEventListener('transitionend', onTransitionEnd);
-          go();
-        }
-      };
-
-      transitionTarget.addEventListener('transitionend', onTransitionEnd);
-
-      const navBodyClass = side === 'left' ? 'is-navigating-storia-back' : 'is-navigating-storia';
-      requestAnimationFrame(() => {
-        portal.classList.add('is-transitioning');
-        document.body.classList.add(navBodyClass);
-      });
-
-      window.setTimeout(go, 660);
-    });
-  });
-
-  // Colora la sfumatura laterale in base ai 5 layer binari interattivi attivi (1 colore, sfumatura multipla, arcobaleno a 5 colori)
-  const LAYER_COLOR_MAP = {
-    emozioni: '#FF6666',
-    ambientazione: '#FFF176',
-    animali: '#83E6A0',
-    meteo: '#80BFFF',
-    esoterismo: '#C49AFF',
-  };
-
   function syncEdgeColorFromLayers(activeLayerKeys) {
-    if (!storiaPortals.length) return;
+    const portals = Array.from(document.querySelectorAll('[data-storia-portal]'));
+    if (!portals.length) return;
 
     const colors = (activeLayerKeys || [])
       .map((key) => {
@@ -296,7 +179,7 @@
       .filter(Boolean);
 
     if (colors.length === 0) {
-      storiaPortals.forEach((portal) => {
+      portals.forEach((portal) => {
         portal.classList.remove('has-layer-color');
       });
       return;
@@ -313,29 +196,253 @@
       fill = `linear-gradient(180deg, ${stops.join(', ')})`;
     }
 
-    storiaPortals.forEach((portal) => {
+    portals.forEach((portal) => {
       portal.style.setProperty('--storia-layer-fill', fill);
       portal.classList.add('has-layer-color');
     });
   }
 
-  document.addEventListener('marea:layers-change', (event) => {
-    const activeLayers = event.detail && Array.isArray(event.detail.activeLayers)
-      ? event.detail.activeLayers
-      : [];
-    syncEdgeColorFromLayers(activeLayers);
-  });
+  function initComponentScripts(root = document) {
+    if (typeof window.MareaInitChart === 'function') window.MareaInitChart(root);
+    if (typeof window.MareaInitSlider === 'function') window.MareaInitSlider(root);
+    if (typeof window.MareaInitDiagram === 'function') window.MareaInitDiagram(root);
+    if (typeof window.MareaInitLayers === 'function') window.MareaInitLayers(root);
+  }
 
-  // Barra di avanzamento lettura nella pagina "MAREA - STORIA"
-  // Si adatta alla lunghezza del testo, allo scroll e ai capitoli cliccati
-  const progressWrap = document.querySelector('[data-storia-progress]');
-  const progressBar = document.querySelector('[data-storia-progress-bar]');
-  let syncReadingProgress = () => {};
+  function buildSlotFromElements(elements, isStoria, scrollOffsetY) {
+    const slot = document.createElement('div');
+    slot.className = `marea-page-slot ${isStoria ? 'marea-page-slot--storia page--storia' : 'marea-page-slot--home'}`;
 
-  if (progressWrap && progressBar) {
+    const viewport = document.createElement('div');
+    viewport.className = 'marea-page-slot__viewport';
+
+    let headerEl = null;
+    let mainEl = null;
+    let portalEl = null;
+
+    elements.forEach((el) => {
+      if (!el) return;
+      if (el.matches('header.site-header, header.storia-header')) {
+        headerEl = el;
+      } else if (el.matches('main.site-main')) {
+        mainEl = el;
+      } else if (el.matches('[data-storia-portal]')) {
+        portalEl = el;
+      }
+    });
+
+    if (mainEl) {
+      if (scrollOffsetY > 0) {
+        mainEl.style.transform = `translate3d(0, -${scrollOffsetY}px, 0)`;
+      }
+      viewport.appendChild(mainEl);
+    }
+    slot.appendChild(viewport);
+    if (headerEl) slot.appendChild(headerEl);
+    if (portalEl) slot.appendChild(portalEl);
+
+    return { slot, headerEl, mainEl, portalEl };
+  }
+
+  async function runSimultaneousPageSlide(targetUrl, side, activePortal) {
+    const html = await fetchPageHtml(targetUrl.href);
+    const parser = new DOMParser();
+    const nextDoc = parser.parseFromString(html, 'text/html');
+
+    const nextHeader = nextDoc.body.querySelector('header.site-header, header.storia-header');
+    const nextMain = nextDoc.body.querySelector('main.site-main');
+    const nextPortal = nextDoc.body.querySelector('[data-storia-portal]');
+
+    if (!nextMain) {
+      window.location.assign(targetUrl.href);
+      return;
+    }
+
+    const adoptedNextElements = [nextHeader, nextMain, nextPortal]
+      .filter(Boolean)
+      .map((el) => document.adoptNode(el));
+
+    const currentScrollY = window.scrollY || window.pageYOffset || 0;
+    const currentIsStoria = document.body.classList.contains('page--storia');
+    const nextIsStoria = nextDoc.body.classList.contains('page--storia');
+
+    const currentHeader = document.body.querySelector(':scope > header.site-header, :scope > header.storia-header');
+    const currentMain = document.body.querySelector(':scope > main.site-main');
+    const currentPortal = activePortal || document.body.querySelector(':scope > [data-storia-portal]');
+
+    const currentSlotData = buildSlotFromElements(
+      [currentHeader, currentMain, currentPortal],
+      currentIsStoria,
+      currentScrollY
+    );
+    const nextSlotData = buildSlotFromElements(adoptedNextElements, nextIsStoria, 0);
+
+    const stage = document.createElement('div');
+    stage.className = 'marea-page-stage';
+    const track = document.createElement('div');
+    track.className = 'marea-page-track';
+
+    const goingForward = side === 'right'; // destra -> sinistra (Marea -> MAREA - STORIA)
+    if (goingForward) {
+      // Pagina corrente a sinistra, nuova pagina a destra: trasla da 0 a -100vw
+      track.appendChild(currentSlotData.slot);
+      track.appendChild(nextSlotData.slot);
+      track.style.transform = 'translate3d(0, 0, 0)';
+    } else {
+      // Nuova pagina a sinistra, pagina corrente a destra: trasla da -100vw a 0
+      track.appendChild(nextSlotData.slot);
+      track.appendChild(currentSlotData.slot);
+      track.style.transform = 'translate3d(-100vw, 0, 0)';
+    }
+
+    stage.appendChild(track);
+    document.body.classList.add('is-page-sliding');
+    document.body.appendChild(stage);
+
+    // Pre-inizializza i componenti della pagina entrante così grafico/slider/diagrammi sono già visibili durante lo scorrimento
+    initComponentScripts(nextSlotData.slot);
+
+    // Forza il layout prima di avviare la traslazione fluida
+    void track.offsetWidth;
+
+    const targetTransform = goingForward ? 'translate3d(-100vw, 0, 0)' : 'translate3d(0, 0, 0)';
+
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        track.removeEventListener('transitionend', onEnd);
+        resolve();
+      };
+      const onEnd = (e) => {
+        if (e.target === track && e.propertyName === 'transform') {
+          finish();
+        }
+      };
+      track.addEventListener('transitionend', onEnd);
+
+      requestAnimationFrame(() => {
+        track.classList.add('is-sliding');
+        track.style.transform = targetTransform;
+      });
+
+      window.setTimeout(finish, 920);
+    });
+
+    // Riporta gli elementi della nuova pagina direttamente nel body senza alcun flash
+    if (nextSlotData.mainEl) {
+      nextSlotData.mainEl.style.transform = '';
+    }
+    const fragment = document.createDocumentFragment();
+    if (nextSlotData.headerEl) fragment.appendChild(nextSlotData.headerEl);
+    if (nextSlotData.mainEl) fragment.appendChild(nextSlotData.mainEl);
+    if (nextSlotData.portalEl) fragment.appendChild(nextSlotData.portalEl);
+
+    document.body.className = nextDoc.body.className;
+    document.title = nextDoc.title;
+
+    stage.remove();
+    document.body.insertBefore(fragment, document.body.firstChild);
+    window.scrollTo(0, 0);
+
+    try {
+      window.history.pushState({ mareaSpa: true }, '', targetUrl.href);
+    } catch {
+      // Ignora eventuali errori su history
+    }
+
+    isStoriaNavigating = false;
+    isNavigating = false;
+
+    initHeader();
+    initStoriaPortals();
+    initReadingProgress();
+    initComponentScripts(document);
+  }
+
+  function initStoriaPortals() {
+    const storiaPortals = Array.from(document.querySelectorAll('[data-storia-portal]'));
+
+    storiaPortals.forEach((portal) => {
+      if (portal.parentElement !== document.body) {
+        document.body.appendChild(portal);
+      }
+
+      const trigger = portal.querySelector('[data-storia-trigger]');
+      if (!trigger || trigger.dataset.mareaReady === '1') return;
+      trigger.dataset.mareaReady = '1';
+
+      const side = portal.dataset.storiaSide === 'left' ? 'left' : 'right';
+
+      trigger.addEventListener('pointerenter', () => prefetchUrl(trigger.href), { once: true });
+      trigger.addEventListener('focus', () => prefetchUrl(trigger.href), { once: true });
+
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(() => prefetchUrl(trigger.href), { timeout: 1200 });
+      } else {
+        window.setTimeout(() => prefetchUrl(trigger.href), 400);
+      }
+
+      trigger.addEventListener('click', (event) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          trigger.target === '_blank' ||
+          reduceMotionQuery.matches
+        ) {
+          return;
+        }
+
+        let targetUrl;
+        try {
+          targetUrl = new URL(trigger.href, window.location.href);
+        } catch {
+          return;
+        }
+
+        if (targetUrl.origin !== window.location.origin) {
+          return;
+        }
+
+        event.preventDefault();
+        if (isStoriaNavigating) return;
+        isStoriaNavigating = true;
+
+        portal.classList.add('is-transitioning');
+
+        // Breve istante per far percepire l'allargamento dell'ombra al click, poi traslazione simultanea
+        window.setTimeout(() => {
+          runSimultaneousPageSlide(targetUrl, side, portal).catch(() => {
+            window.location.assign(targetUrl.href);
+          });
+        }, 120);
+      });
+    });
+  }
+
+  function initReadingProgress() {
+    if (progressResizeObserver) {
+      progressResizeObserver.disconnect();
+      progressResizeObserver = null;
+    }
+
+    const progressWrap = document.querySelector('[data-storia-progress]');
+    const progressBar = document.querySelector('[data-storia-progress-bar]');
+    const mainEl = document.querySelector('.site-main');
+
+    if (!progressWrap || !progressBar) {
+      syncReadingProgress = () => {};
+      return;
+    }
+
     let progressRaf = null;
     let overrideProgress = null;
-    let activeChapter = null; // { index: number, total: number }
+    let activeChapter = null;
 
     function clamp01(value) {
       return Math.min(1, Math.max(0, value));
@@ -343,6 +450,7 @@
 
     function updateReadingProgress() {
       progressRaf = null;
+      if (!progressBar.isConnected) return;
       const scrollHeight = document.documentElement.scrollHeight;
       const maxScroll = Math.max(0, scrollHeight - window.innerHeight);
       const scrollRatio = maxScroll > 0 ? clamp01(window.scrollY / maxScroll) : 0;
@@ -367,76 +475,54 @@
 
     syncReadingProgress = scheduleReadingProgress;
 
-    window.addEventListener('scroll', () => {
-      overrideProgress = null;
-      scheduleReadingProgress();
-    }, { passive: true });
-    window.addEventListener('resize', scheduleReadingProgress, { passive: true });
-    window.addEventListener('load', scheduleReadingProgress);
-    window.addEventListener('hashchange', scheduleReadingProgress);
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(scheduleReadingProgress).catch(() => {});
-    }
-
-    // Adattamento automatico quando cambia la lunghezza del testo o il capitolo attivo
     if (typeof ResizeObserver !== 'undefined') {
-      const contentRo = new ResizeObserver(scheduleReadingProgress);
-      if (mainEl) contentRo.observe(mainEl);
-      contentRo.observe(document.body);
+      progressResizeObserver = new ResizeObserver(scheduleReadingProgress);
+      if (mainEl) progressResizeObserver.observe(mainEl);
+      progressResizeObserver.observe(document.body);
     }
-
-    // Aggiornamento su click di link ancora / selettori di capitolo
-    document.addEventListener('click', (event) => {
-      const target = event.target instanceof Element
-        ? event.target.closest('a[href^="#"], [data-chapter], [data-chapter-target]')
-        : null;
-      if (!target) return;
-
-      const chapterIdx = target.getAttribute('data-chapter-index');
-      const chapterTotal = target.getAttribute('data-chapter-total');
-      if (chapterIdx !== null && chapterTotal !== null) {
-        const idx = Number(chapterIdx);
-        const total = Number(chapterTotal);
-        if (Number.isFinite(idx) && Number.isFinite(total) && total > 0 && idx >= 0) {
-          activeChapter = { index: Math.min(idx, total - 1), total };
-          overrideProgress = null;
-          scheduleReadingProgress();
-          return;
-        }
-      }
-
-      activeChapter = null;
-      overrideProgress = null;
-      requestAnimationFrame(scheduleReadingProgress);
-      window.setTimeout(scheduleReadingProgress, 350);
-    });
-
-    // Evento custom per eventuali cambi capitolo o layer che modificano il testo
-    document.addEventListener('marea:chapter-change', (event) => {
-      const detail = event.detail || {};
-      if (typeof detail.progress === 'number' && !Number.isNaN(detail.progress)) {
-        activeChapter = null;
-        overrideProgress = detail.progress;
-      } else if (
-        typeof detail.index === 'number' &&
-        typeof detail.total === 'number' &&
-        detail.total > 0 &&
-        detail.index >= 0
-      ) {
-        activeChapter = { index: Math.min(detail.index, detail.total - 1), total: detail.total };
-        overrideProgress = null;
-      } else {
-        activeChapter = null;
-        overrideProgress = null;
-      }
-      scheduleReadingProgress();
-    });
-
-    document.addEventListener('marea:layers-change', scheduleReadingProgress);
 
     updateReadingProgress();
   }
+
+  // Listener globali unici (registrati una sola volta)
+  let resizeRaf = null;
+  window.addEventListener('resize', () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      syncHeaderShortWidth();
+      syncReadingProgress();
+    });
+  }, { passive: true });
+
+  window.addEventListener('scroll', () => {
+    syncReadingProgress();
+  }, { passive: true });
+
+  window.addEventListener('load', () => {
+    syncHeaderShortWidth();
+    syncReadingProgress();
+  });
+
+  window.addEventListener('hashchange', () => syncReadingProgress());
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      syncHeaderShortWidth();
+      syncReadingProgress();
+    }).catch(() => {});
+  }
+
+  document.addEventListener('marea:layers-change', (event) => {
+    const activeLayers = event.detail && Array.isArray(event.detail.activeLayers)
+      ? event.detail.activeLayers
+      : [];
+    syncEdgeColorFromLayers(activeLayers);
+    syncReadingProgress();
+  });
+
+  document.addEventListener('marea:chapter-change', () => {
+    syncReadingProgress();
+  });
 
   // Toggle tinta colore al click sulle immagini del blocco Immagine
   document.addEventListener('click', (event) => {
@@ -463,22 +549,25 @@
     frame.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
 
-  // Ripristina lo stato se la pagina viene recuperata dalla bfcache (Indietro/Avanti)
+  // Navigazione Indietro/Avanti del browser dopo transizione SPA
+  window.addEventListener('popstate', () => {
+    window.location.reload();
+  });
+
+  // Ripristina lo stato se la pagina viene recuperata dalla bfcache
   window.addEventListener('pageshow', () => {
     isNavigating = false;
     isStoriaNavigating = false;
-    if (headerList) {
-      headerList.classList.remove('is-transitioning');
-    }
-    document.documentElement.classList.remove(
-      'storia-vt-forward',
-      'storia-vt-back',
-      'is-entering-storia',
-      'is-entering-storia-back'
-    );
-    document.body.classList.remove('is-navigating', 'is-navigating-storia', 'is-navigating-storia-back');
-    storiaPortals.forEach((portal) => portal.classList.remove('is-transitioning'));
+    const headerList = document.querySelector('.site-header__list');
+    if (headerList) headerList.classList.remove('is-transitioning');
+    document.body.classList.remove('is-navigating', 'is-page-sliding');
+    document.querySelectorAll('[data-storia-portal]').forEach((p) => p.classList.remove('is-transitioning'));
     syncHeaderShortWidth();
     syncReadingProgress();
   });
+
+  // Inizializzazione iniziale
+  initHeader();
+  initStoriaPortals();
+  initReadingProgress();
 })();

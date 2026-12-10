@@ -1,9 +1,12 @@
 (() => {
-  const diagrams = document.querySelectorAll('[data-marea-diagram]');
-  if (diagrams.length === 0) return;
+  function initMareaDiagram(root = document) {
+    const diagrams = root.querySelectorAll('[data-marea-diagram]');
+    if (diagrams.length === 0) return;
 
-  diagrams.forEach((container) => {
-    const stage = container.querySelector('[data-diagram-stage]');
+    diagrams.forEach((container) => {
+      if (container.dataset.mareaReady === '1') return;
+      container.dataset.mareaReady = '1';
+      const stage = container.querySelector('[data-diagram-stage]');
     if (!stage) return;
 
     function fitDiagram() {
@@ -31,9 +34,13 @@
       raf = requestAnimationFrame(fitDiagram);
     });
 
-    if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(fitDiagram);
-      ro.observe(container);
-    }
-  });
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(fitDiagram);
+        ro.observe(container);
+      }
+    });
+  }
+
+  window.MareaInitDiagram = initMareaDiagram;
+  initMareaDiagram(document);
 })();

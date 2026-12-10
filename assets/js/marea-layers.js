@@ -4,11 +4,14 @@
    ========================================================================== */
 
 (() => {
-  const groups = document.querySelectorAll('.block-layers');
-  if (!groups.length) return;
+  function initMareaLayers(root = document) {
+    const groups = root.querySelectorAll('.block-layers');
+    if (!groups.length) return;
 
-  groups.forEach((group) => {
-    const items = Array.from(group.querySelectorAll('.block-layers__item'));
+    groups.forEach((group) => {
+      if (group.dataset.mareaReady === '1') return;
+      group.dataset.mareaReady = '1';
+      const items = Array.from(group.querySelectorAll('.block-layers__item'));
 
     items.forEach((item) => {
       const btn = item.querySelector('.block-layers__dot');
@@ -33,6 +36,10 @@
           })
         );
       });
+      });
     });
-  });
+  }
+
+  window.MareaInitLayers = initMareaLayers;
+  initMareaLayers(document);
 })();

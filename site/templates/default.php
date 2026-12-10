@@ -12,7 +12,6 @@ $siteLogo = $isStoriaPage ? $site->logo()->toFile() : null;
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $page->isHomePage() ? $site->title()->html() : $page->title()->html() . ' | ' . $site->title()->html() ?></title>
   <?= css(['assets/css/fonts.css', 'assets/css/style.css?v=' . filemtime(kirby()->root('index') . '/assets/css/style.css')]) ?>
-  <script>(function(){try{var t=sessionStorage.getItem('marea-storia-transition');if(!t)return;var p=t.split(':'),ts=Number(p[1]||0);if(ts&&Date.now()-ts<4000&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var back=p[0]==='left';if('onpagereveal' in window){document.documentElement.classList.add(back?'storia-vt-back':'storia-vt-forward');}else{document.documentElement.classList.add(back?'is-entering-storia-back':'is-entering-storia');}}sessionStorage.removeItem('marea-storia-transition');}catch(e){}})();</script>
 </head>
 <body<?= $isStoriaPage ? ' class="page--storia"' : '' ?>>
   <?php if ($isStoriaPage): ?>
@@ -54,6 +53,6 @@ $siteLogo = $isStoriaPage ? $site->logo()->toFile() : null;
     <?php snippet('storia-edge', ['side' => 'left', 'targetPage' => $homePage]) ?>
   <?php endif ?>
 
-  <?= js(['assets/js/marea-layout.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-layout.js'), 'assets/js/marea-chart.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-chart.js'), 'assets/js/marea-slider.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-slider.js'), 'assets/js/marea-diagram.js', 'assets/js/marea-layers.js'], ['defer' => true]) ?>
+  <?= js(['assets/js/marea-layout.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-layout.js'), 'assets/js/marea-chart.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-chart.js'), 'assets/js/marea-slider.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-slider.js'), 'assets/js/marea-diagram.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-diagram.js'), 'assets/js/marea-layers.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-layers.js')], ['defer' => true]) ?>
 </body>
 </html>
