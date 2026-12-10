@@ -595,15 +595,12 @@ body.is-page-sliding {
   --heading-bullet-color: var(--color-accent-blue);
 }
 
-/* Su titolo non bottone il colore scelto è sempre visibile */
-.block-heading:not(.block-heading--button) .block-heading__bullet[class*="block-heading__bullet--"] {
-  background-color: var(--heading-bullet-color);
-}
-
-/* Su titolo bottone il colore del pallino si attiva solo in hover, focus o click */
-.block-heading--button .block-heading__link:hover .block-heading__bullet[class*="block-heading__bullet--"],
-.block-heading--button .block-heading__link:focus-visible .block-heading__bullet[class*="block-heading__bullet--"],
-.block-heading--button .block-heading__link:active .block-heading__bullet[class*="block-heading__bullet--"] {
+/* Il colore scelto dalla palette si attiva solo in hover, focus o click (sia bottone che titolo normale) */
+.block-heading:hover .block-heading__bullet[class*="block-heading__bullet--"],
+.block-heading:active .block-heading__bullet[class*="block-heading__bullet--"],
+.block-heading__link:hover .block-heading__bullet[class*="block-heading__bullet--"],
+.block-heading__link:focus-visible .block-heading__bullet[class*="block-heading__bullet--"],
+.block-heading__link:active .block-heading__bullet[class*="block-heading__bullet--"] {
   background-color: var(--heading-bullet-color);
 }
 
@@ -624,11 +621,6 @@ body.is-page-sliding {
 .block-heading__link:focus-visible .block-heading__label,
 .block-heading__link:active .block-heading__label {
   text-decoration: none;
-}
-
-.block-heading__link:hover .block-heading__bullet,
-.block-heading__link:focus-visible .block-heading__bullet {
-  transform: scale(1.12);
 }
 
 .block-heading__link:focus-visible {
