@@ -327,7 +327,7 @@
         track.style.transform = targetTransform;
       });
 
-      window.setTimeout(finish, 920);
+      window.setTimeout(finish, 1300);
     });
 
     // Riporta gli elementi della nuova pagina direttamente nel body senza alcun flash
