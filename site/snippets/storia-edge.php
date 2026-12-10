@@ -1,17 +1,12 @@
 <?php
-$side = $block->side()->or('right')->value();
-if ($side !== 'left' && $side !== 'right') {
-  $side = 'right';
-}
+/**
+ * Elemento ombra sfumata laterale nativo per "Marea" (destra) e "MAREA - STORIA" (sinistra).
+ * @var string $side 'right' | 'left'
+ * @var \Kirby\Cms\Page|null $targetPage
+ */
+$side = ($side ?? 'right') === 'left' ? 'left' : 'right';
 
-$targetPage = $block->target()->toPage();
-if (!$targetPage) {
-  $targetPage = $side === 'left'
-    ? $site->homePage()
-    : ($kirby->page('page://dcciokq58pcquinl') ?? $site->find('marea-storia'));
-}
-
-if (!$targetPage || $page->is($targetPage)) {
+if (empty($targetPage) || $page->is($targetPage)) {
   return;
 }
 

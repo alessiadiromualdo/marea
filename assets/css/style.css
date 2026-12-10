@@ -275,40 +275,46 @@ body.is-navigating .site-main {
 }
 
 /* ==========================================================================
-   Blocco Custom Sfumatura / Bottone Laterale (margine 60px)
+   Ombra Sfumata Laterale (Marea <-> MAREA - STORIA) e Transizione di Pagina
    ========================================================================== */
 
-/* Il blocco custom non occupa spazio verticale nel flusso del layout */
-.layout-block--marea-edge-button {
-  position: absolute;
-  width: 0;
-  height: 0;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  pointer-events: none;
+@view-transition {
+  navigation: auto;
 }
 
-.layout-row:has(.layout-block--marea-edge-button):not(:has(.layout-block:not(.layout-block--marea-edge-button))) {
-  position: absolute;
-  width: 0;
-  height: 0;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  pointer-events: none;
+::view-transition-group(root) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Quando la sfumatura è posizionata a sinistra (es. MAREA - STORIA), il margine da 60px è a sinistra */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Destra -> Sinistra (Marea -> MAREA - STORIA) */
+html.storia-vt-forward::view-transition-old(root) {
+  animation: marea-page-out-left 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.storia-vt-forward::view-transition-new(root) {
+  animation: marea-page-in-from-right 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Sinistra -> Destra (MAREA - STORIA -> Marea) */
+html.storia-vt-back::view-transition-old(root) {
+  animation: marea-page-out-right 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.storia-vt-back::view-transition-new(root) {
+  animation: marea-page-in-from-left 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Quando la sfumatura è posizionata a sinistra (MAREA - STORIA), il margine da 60px è a sinistra */
 body:has(.marea-storia-portal--left):not(:has(.marea-storia-portal--right)) {
   --grid-margin-left: 60px;
   --grid-margin-right: 20px;
-}
-
-/* Se presenti entrambi i lati, margine 60px su entrambi */
-body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
-  --grid-margin-left: 60px;
-  --grid-margin-right: 60px;
 }
 
 .marea-storia-portal {
@@ -377,6 +383,7 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
   content: "";
   position: absolute;
   inset: 0;
+  pointer-events: none;
   transform-origin: right center;
   transform: scaleX(0.785);
   -webkit-mask-image: var(--storia-mask-right);
@@ -384,7 +391,7 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
   will-change: transform, opacity;
   backface-visibility: hidden;
   transition:
-    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -417,15 +424,15 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
 .marea-storia-edge:focus-visible::before,
 .marea-storia-edge:hover::after,
 .marea-storia-edge:focus-visible::after {
-  transform: scaleX(1);
+  transform: scaleX(2);
 }
 
 .marea-storia-edge:active::before,
 .marea-storia-edge:active::after {
-  transform: scaleX(1.07);
+  transform: scaleX(2.6);
 }
 
-/* Al click la sfumatura si allarga leggermente e si dissolve senza alcun rettangolo nero */
+/* Al click la sfumatura si allarga ulteriormente accompagnando la transizione di pagina */
 .marea-storia-portal.is-transitioning {
   pointer-events: none;
 }
@@ -436,73 +443,91 @@ body:has(.marea-storia-portal--left):has(.marea-storia-portal--right) {
 
 .marea-storia-portal.is-transitioning .marea-storia-edge::before,
 .marea-storia-portal.is-transitioning .marea-storia-edge::after {
-  transform: scaleX(1.07);
-  opacity: 0;
-}
-
-/* Scorrimento fluido GPU puro della pagina (destra -> sinistra / sinistra -> destra) */
-body.is-navigating-storia .site-main {
-  transform: translate3d(-6vw, 0, 0);
-  opacity: 0;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
+  transform: scaleX(3.2);
   transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.is-navigating-storia-back .site-main {
-  transform: translate3d(6vw, 0, 0);
-  opacity: 0;
-  will-change: transform, opacity;
+/* Fallback transizione di pagina a pieno scorrimento per browser senza Cross-Document View Transitions */
+body.is-navigating-storia,
+body.is-navigating-storia-back,
+html.is-entering-storia,
+html.is-entering-storia-back {
+  overflow-x: hidden;
+}
+
+body.is-navigating-storia .site-main,
+body.is-navigating-storia .site-header,
+body.is-navigating-storia .storia-header {
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform;
   backface-visibility: hidden;
-  transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html.is-entering-storia .site-main {
-  animation: marea-storia-enter-from-right 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+body.is-navigating-storia-back .site-main,
+body.is-navigating-storia-back .site-header,
+body.is-navigating-storia-back .storia-header {
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.is-entering-storia .site-main,
+html.is-entering-storia .site-header,
+html.is-entering-storia .storia-header {
+  animation: marea-page-in-from-right 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
   backface-visibility: hidden;
 }
 
-html.is-entering-storia-back .site-main {
-  animation: marea-storia-enter-from-left 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+html.is-entering-storia-back .site-main,
+html.is-entering-storia-back .site-header,
+html.is-entering-storia-back .storia-header {
+  animation: marea-page-in-from-left 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
   backface-visibility: hidden;
-}
-
-/* Nasconde il portal finché resta dentro .site-main durante l'ingresso pre-paint (poi JS lo sposta in body) */
-html.is-entering-storia .site-main .marea-storia-portal,
-html.is-entering-storia-back .site-main .marea-storia-portal {
-  visibility: hidden;
-  opacity: 0;
 }
 
 html.is-entering-storia body > .marea-storia-portal,
 html.is-entering-storia-back body > .marea-storia-portal {
-  animation: marea-storia-edge-fade-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  animation: marea-storia-edge-fade-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
 }
 
-@keyframes marea-storia-enter-from-right {
+@keyframes marea-page-out-left {
   from {
-    opacity: 0;
-    transform: translate3d(6vw, 0, 0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    opacity: 1;
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes marea-page-in-from-right {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
     transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes marea-storia-enter-from-left {
+@keyframes marea-page-out-right {
   from {
-    opacity: 0;
-    transform: translate3d(-6vw, 0, 0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    opacity: 1;
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes marea-page-in-from-left {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
     transform: translate3d(0, 0, 0);
   }
 }
@@ -517,13 +542,27 @@ html.is-entering-storia-back body > .marea-storia-portal {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+
   .marea-storia-edge::before,
   .marea-storia-edge::after,
   .marea-storia-portal,
   body.is-navigating-storia .site-main,
+  body.is-navigating-storia .site-header,
+  body.is-navigating-storia .storia-header,
   body.is-navigating-storia-back .site-main,
+  body.is-navigating-storia-back .site-header,
+  body.is-navigating-storia-back .storia-header,
   html.is-entering-storia .site-main,
-  html.is-entering-storia-back .site-main {
+  html.is-entering-storia .site-header,
+  html.is-entering-storia .storia-header,
+  html.is-entering-storia-back .site-main,
+  html.is-entering-storia-back .site-header,
+  html.is-entering-storia-back .storia-header {
     transition: none;
     animation: none;
   }

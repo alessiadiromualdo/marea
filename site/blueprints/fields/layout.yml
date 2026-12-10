@@ -28,5 +28,4 @@ fieldsets:
   - marea-layers
   - marea-image
   - marea-button
-  - marea-edge-button
   - marea-spacer

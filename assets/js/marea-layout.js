@@ -121,13 +121,38 @@
   });
   }
 
-  // Transizione fluida bidirezionale (destra -> sinistra / sinistra -> destra) con animazione flex-basis
+  // Transizione di pagina bidirezionale (destra -> sinistra / sinistra -> destra)
   const STORIA_TRANSITION_KEY = 'marea-storia-transition';
   const storiaPortals = Array.from(document.querySelectorAll('[data-storia-portal]'));
   const prefetchedUrls = new Set();
+  const supportsCrossDocVT = 'onpagereveal' in window;
   let isStoriaNavigating = false;
 
-  // Rimuove le classi di ingresso al termine dell'animazione (aggiunte pre-paint in <head>)
+  // Gestione Cross-Document View Transitions: attive solo per la transizione Marea <-> MAREA - STORIA
+  if (supportsCrossDocVT) {
+    window.addEventListener('pageswap', (event) => {
+      if (!event.viewTransition) return;
+      if (!isStoriaNavigating) {
+        event.viewTransition.skipTransition();
+      }
+    });
+
+    window.addEventListener('pagereveal', (event) => {
+      if (!event.viewTransition) return;
+      const isStoriaReveal =
+        document.documentElement.classList.contains('storia-vt-forward') ||
+        document.documentElement.classList.contains('storia-vt-back');
+      if (!isStoriaReveal) {
+        event.viewTransition.skipTransition();
+        return;
+      }
+      event.viewTransition.finished.finally(() => {
+        document.documentElement.classList.remove('storia-vt-forward', 'storia-vt-back');
+      });
+    });
+  }
+
+  // Fallback: rimuove le classi di ingresso al termine dell'animazione (aggiunte pre-paint in <head>)
   const mainEl = document.querySelector('.site-main');
   if (
     mainEl &&
@@ -155,7 +180,6 @@
     }
   }
 
-  // Sposta i portal direttamente in <body> così il transform di .site-main non altera mai position: fixed
   storiaPortals.forEach((portal) => {
     if (portal.parentElement !== document.body) {
       document.body.appendChild(portal);
@@ -213,6 +237,18 @@
         window.location.assign(targetUrl.href);
       };
 
+      if (supportsCrossDocVT) {
+        const vtClass = side === 'left' ? 'storia-vt-back' : 'storia-vt-forward';
+        document.documentElement.classList.add(vtClass);
+        requestAnimationFrame(() => {
+          portal.classList.add('is-transitioning');
+        });
+        // Lascia allargare visibilmente l'ombra al click prima di far scorrere l'intera pagina
+        window.setTimeout(go, 220);
+        return;
+      }
+
+      // Fallback per browser senza Cross-Document View Transitions
       const transitionTarget = mainEl || trigger;
       const onTransitionEnd = (e) => {
         if (e.target === transitionTarget && e.propertyName === 'transform') {
@@ -229,7 +265,7 @@
         document.body.classList.add(navBodyClass);
       });
 
-      window.setTimeout(go, 450);
+      window.setTimeout(go, 520);
     });
   });
 
@@ -428,7 +464,12 @@
     if (headerList) {
       headerList.classList.remove('is-transitioning');
     }
-    document.documentElement.classList.remove('is-entering-storia', 'is-entering-storia-back');
+    document.documentElement.classList.remove(
+      'storia-vt-forward',
+      'storia-vt-back',
+      'is-entering-storia',
+      'is-entering-storia-back'
+    );
     document.body.classList.remove('is-navigating', 'is-navigating-storia', 'is-navigating-storia-back');
     storiaPortals.forEach((portal) => portal.classList.remove('is-transitioning'));
     syncHeaderShortWidth();
