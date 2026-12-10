@@ -1,7 +1,7 @@
 /* ==========================================================================
    Marea — Motore Storia Parametrica (.md binari 00000..11111)
    Ordine bit: 0=emozioni, 1=ambientazione, 2=animali, 3=meteo, 4=esoterismo
-   Diff parola-per-parola con effetto assemblaggio e colorazione momentanea
+   Diff parola-per-parola con riarrangiamento laterale FLIP e colore testo momentaneo
    ========================================================================== */
 
 (() => {
@@ -75,51 +75,52 @@
     return text ? [{ tag: 'p', text, html: tmp.innerHTML }] : [];
   }
 
-  // Tokenizza in parole + spazi per diff pulito che preserva la punteggiatura
-  function tokenizeWords(text) {
-    return (text || '').match(/\S+|\s+/g) || [];
+  // Estrae solo parole (non spazi) per il diff FLIP pulito
+  function extractWords(text) {
+    return (text || '').trim().split(/\s+/).filter(Boolean);
   }
 
-  // Diff LCS a livello di token (con fallback per testi lunghi divisi per frase)
-  function computeTokenDiff(oldTokens, newTokens) {
-    const n = oldTokens.length;
-    const m = newTokens.length;
+  // Diff LCS a livello di parola, restituendo anche l'indice nella versione precedente (oldIdx) per FLIP
+  function computeWordDiff(oldWords, newWords) {
+    const n = oldWords.length;
+    const m = newWords.length;
 
-    // Ottimizzazione: rimuovi prefisso e suffisso comuni prima di costruire la matrice LCS
     let start = 0;
-    while (start < n && start < m && oldTokens[start] === newTokens[start]) {
+    while (start < n && start < m && oldWords[start] === newWords[start]) {
       start++;
     }
     let endOld = n - 1;
     let endNew = m - 1;
-    while (endOld >= start && endNew >= start && oldTokens[endOld] === newTokens[endNew]) {
+    while (endOld >= start && endNew >= start && oldWords[endOld] === newWords[endNew]) {
       endOld--;
       endNew--;
     }
 
-    const prefix = oldTokens.slice(0, start).map((t) => ({ type: 'equal', value: t }));
-    const suffix = oldTokens.slice(endOld + 1).map((t) => ({ type: 'equal', value: t }));
+    const prefix = [];
+    for (let k = 0; k < start; k++) {
+      prefix.push({ type: 'equal', value: newWords[k], oldIdx: k });
+    }
 
-    const a = oldTokens.slice(start, endOld + 1);
-    const b = newTokens.slice(start, endNew + 1);
+    const suffix = [];
+    for (let k = endNew + 1, ok = endOld + 1; k < m; k++, ok++) {
+      suffix.push({ type: 'equal', value: newWords[k], oldIdx: ok });
+    }
+
+    const a = oldWords.slice(start, endOld + 1);
+    const b = newWords.slice(start, endNew + 1);
 
     if (a.length === 0 && b.length === 0) {
       return prefix.concat(suffix);
     }
     if (a.length === 0) {
-      return prefix.concat(b.map((t) => ({ type: 'insert', value: t })), suffix);
+      return prefix.concat(b.map((w) => ({ type: 'insert', value: w })), suffix);
     }
     if (b.length === 0) {
-      return prefix.concat(a.map((t) => ({ type: 'delete', value: t })), suffix);
+      return prefix.concat(suffix);
     }
 
-    // Limite di sicurezza per evitare matrici enormi su testi molto lunghi
     if (a.length * b.length > 220000) {
-      return prefix.concat(
-        a.map((t) => ({ type: 'delete', value: t })),
-        b.map((t) => ({ type: 'insert', value: t })),
-        suffix
-      );
+      return prefix.concat(b.map((w) => ({ type: 'insert', value: w })), suffix);
     }
 
     const cols = b.length + 1;
@@ -144,39 +145,21 @@
     let j = 0;
     while (i < a.length && j < b.length) {
       if (a[i] === b[j]) {
-        middle.push({ type: 'equal', value: a[i] });
+        middle.push({ type: 'equal', value: b[j], oldIdx: start + i });
         i++;
         j++;
       } else if (dp[(i + 1) * cols + j] >= dp[i * cols + (j + 1)]) {
-        middle.push({ type: 'delete', value: a[i] });
         i++;
       } else {
         middle.push({ type: 'insert', value: b[j] });
         j++;
       }
     }
-    while (i < a.length) {
-      middle.push({ type: 'delete', value: a[i++] });
-    }
     while (j < b.length) {
       middle.push({ type: 'insert', value: b[j++] });
     }
 
     return prefix.concat(middle, suffix);
-  }
-
-  // Raggruppa token contigui dello stesso tipo per animare frasi/blocchi in modo armonico
-  function groupOps(ops) {
-    const grouped = [];
-    for (const op of ops) {
-      const last = grouped[grouped.length - 1];
-      if (last && last.type === op.type) {
-        last.value += op.value;
-      } else {
-        grouped.push({ type: op.type, value: op.value });
-      }
-    }
-    return grouped;
   }
 
   function applyDropcapToElement(container) {
@@ -186,9 +169,6 @@
     const walker = document.createTreeWalker(firstBlock, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
-      if (node.parentElement && node.parentElement.classList.contains('story-frag--out')) {
-        continue;
-      }
       const match = node.nodeValue && node.nodeValue.match(/^(\s*)(\p{L})/u);
       if (match) {
         const leading = match[1];
@@ -208,6 +188,54 @@
         break;
       }
     }
+  }
+
+  // Misura le posizioni (FLIP "First") delle parole attualmente visibili nei paragrafi
+  function measureCurrentWords(contentEl, oldParagraphs, useDropcap) {
+    const rectMap = new Map();
+    const existingBlocks = Array.from(contentEl.children);
+
+    // Se ci sono già span .story-word visibili, legge direttamente le loro posizioni
+    const hasWordSpans = contentEl.querySelector('.story-word') !== null;
+
+    if (!hasWordSpans) {
+      const measureFrag = document.createDocumentFragment();
+      oldParagraphs.forEach((oldP, pIdx) => {
+        const pEl = document.createElement(oldP.tag || 'p');
+        const words = extractWords(oldP.text);
+        words.forEach((w, wIdx) => {
+          if (wIdx > 0) pEl.appendChild(document.createTextNode(' '));
+          const span = document.createElement('span');
+          span.className = 'story-word';
+          span.dataset.pidx = String(pIdx);
+          span.dataset.widx = String(wIdx);
+          span.textContent = w;
+          pEl.appendChild(span);
+        });
+        measureFrag.appendChild(pEl);
+      });
+
+      contentEl.innerHTML = '';
+      contentEl.appendChild(measureFrag);
+      if (useDropcap) {
+        applyDropcapToElement(contentEl);
+      }
+    } else if (existingBlocks.length > 0) {
+      existingBlocks.forEach((blockEl, pIdx) => {
+        const spans = blockEl.querySelectorAll('.story-word');
+        spans.forEach((span, wIdx) => {
+          span.dataset.pidx = String(pIdx);
+          span.dataset.widx = String(wIdx);
+        });
+      });
+    }
+
+    contentEl.querySelectorAll('.story-word').forEach((span) => {
+      const key = `${span.dataset.pidx}:${span.dataset.widx}`;
+      rectMap.set(key, span.getBoundingClientRect());
+    });
+
+    return rectMap;
   }
 
   function initMareaStory(root = document) {
@@ -248,7 +276,7 @@
         storyEl.dataset.storyCurrent = targetKey;
       }
 
-      function transitionToVersion(targetKey, highlightColor) {
+      function transitionToVersion(targetKey, highlightColor, toggledOn) {
         if (!targetKey || targetKey === currentKey || !versions[targetKey]) {
           return;
         }
@@ -262,87 +290,53 @@
 
         const oldParagraphs = extractParagraphs(versions[currentKey] || '');
         const newParagraphs = extractParagraphs(versions[targetKey] || '');
-        const maxLen = Math.max(oldParagraphs.length, newParagraphs.length);
 
+        // FLIP Step 1 (First): misura la posizione esatta delle parole prima del cambio
+        const oldRects = measureCurrentWords(contentEl, oldParagraphs, useDropcap);
+
+        // FLIP Step 2 (Last): costruisce il nuovo testo direttamente (nessuno scatto di rimozione)
         const frag = document.createDocumentFragment();
+        const stayPairs = [];
         const incomingNodes = [];
-        const outgoingNodes = [];
-        let insertChunkIdx = 0;
+        const shiftPx = toggledOn ? '14px' : '-14px';
+        let insertIdx = 0;
 
-        for (let pIdx = 0; pIdx < maxLen; pIdx++) {
-          const oldP = oldParagraphs[pIdx];
-          const newP = newParagraphs[pIdx];
-
-          if (!newP && oldP) {
-            const outP = document.createElement(oldP.tag || 'p');
-            outP.className = 'story-para story-para--out';
-            outP.textContent = oldP.text;
-            outgoingNodes.push(outP);
-            frag.appendChild(outP);
-            continue;
-          }
-
+        newParagraphs.forEach((newP, pIdx) => {
           const pEl = document.createElement(newP.tag || 'p');
+          const oldP = oldParagraphs[pIdx];
+          const oldWords = oldP ? extractWords(oldP.text) : [];
+          const newWords = extractWords(newP.text);
+          const ops = computeWordDiff(oldWords, newWords);
 
-          if (!oldP) {
-            const words = tokenizeWords(newP.text);
-            words.forEach((token) => {
-              if (/^\s+$/.test(token)) {
-                pEl.appendChild(document.createTextNode(token));
-                return;
-              }
-              const span = document.createElement('span');
-              span.className = 'story-frag story-frag--in';
-              span.style.setProperty('--story-layer-color', highlightColor);
-              span.style.setProperty('--frag-delay', `${Math.min(insertChunkIdx * 14, 480)}ms`);
-              span.textContent = token;
-              insertChunkIdx++;
-              incomingNodes.push(span);
-              pEl.appendChild(span);
-            });
-            frag.appendChild(pEl);
-            continue;
-          }
-
-          if (oldP.text === newP.text) {
-            pEl.innerHTML = newP.html;
-            frag.appendChild(pEl);
-            continue;
-          }
-
-          const ops = groupOps(computeTokenDiff(tokenizeWords(oldP.text), tokenizeWords(newP.text)));
-
-          ops.forEach((op) => {
-            if (op.type === 'equal') {
-              pEl.appendChild(document.createTextNode(op.value));
-            } else if (op.type === 'delete') {
-              if (/^\s+$/.test(op.value)) return;
-              const outSpan = document.createElement('span');
-              outSpan.className = 'story-frag story-frag--out';
-              outSpan.textContent = op.value;
-              outgoingNodes.push(outSpan);
-              pEl.appendChild(outSpan);
-            } else if (op.type === 'insert') {
-              const subTokens = tokenizeWords(op.value);
-              subTokens.forEach((token) => {
-                if (/^\s+$/.test(token)) {
-                  pEl.appendChild(document.createTextNode(token));
-                  return;
-                }
-                const inSpan = document.createElement('span');
-                inSpan.className = 'story-frag story-frag--in';
-                inSpan.style.setProperty('--story-layer-color', highlightColor);
-                inSpan.style.setProperty('--frag-delay', `${Math.min(insertChunkIdx * 16, 480)}ms`);
-                inSpan.textContent = token;
-                insertChunkIdx++;
-                incomingNodes.push(inSpan);
-                pEl.appendChild(inSpan);
-              });
+          ops.forEach((op, wIdx) => {
+            if (wIdx > 0) {
+              pEl.appendChild(document.createTextNode(' '));
             }
+            const span = document.createElement('span');
+            span.dataset.pidx = String(pIdx);
+            span.dataset.widx = String(wIdx);
+            span.textContent = op.value;
+
+            if (op.type === 'equal') {
+              span.className = 'story-word story-word--stay';
+              const oldRect = oldRects.get(`${pIdx}:${op.oldIdx}`);
+              if (oldRect) {
+                stayPairs.push({ el: span, oldRect });
+              }
+            } else {
+              span.className = 'story-word story-word--in';
+              span.style.setProperty('--story-layer-color', highlightColor);
+              span.style.setProperty('--word-shift', shiftPx);
+              span.style.setProperty('--word-delay', `${Math.min(insertIdx * 10, 260)}ms`);
+              insertIdx++;
+              incomingNodes.push(span);
+            }
+
+            pEl.appendChild(span);
           });
 
           frag.appendChild(pEl);
-        }
+        });
 
         contentEl.innerHTML = '';
         contentEl.appendChild(frag);
@@ -353,33 +347,46 @@
         currentKey = targetKey;
         storyEl.dataset.storyCurrent = targetKey;
 
-        // Fase 1: scomposizione frammenti rimossi e assemblaggio frammenti inseriti
-        requestAnimationFrame(() => {
-          outgoingNodes.forEach((el) => el.classList.add('is-leaving'));
-          incomingNodes.forEach((el) => el.classList.add('is-entering'));
+        // FLIP Step 3 (Invert): calcola lo spostamento di ogni parola rimasta uguale e la riporta visivamente al punto di partenza
+        const movedStayNodes = [];
+        stayPairs.forEach(({ el, oldRect }) => {
+          const newRect = el.getBoundingClientRect();
+          const dx = oldRect.left - newRect.left;
+          const dy = oldRect.top - newRect.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+            movedStayNodes.push(el);
+          }
         });
 
-        // Rimuove dal DOM i frammenti usciti dopo la dissolvenza
-        cleanupTimers.push(
-          window.setTimeout(() => {
-            outgoingNodes.forEach((el) => el.remove());
-          }, 300)
-        );
+        // Forza il layout prima di avviare il riarrangiamento fluido
+        void contentEl.offsetWidth;
 
-        // Fase 2: dissolve gradualmente il colore momentaneo del layer tornando al testo pulito
+        // FLIP Step 4 (Play): le parole esistenti scivolano lateralmente/si riarrangiano e le nuove entrano lateralmente colorate
+        requestAnimationFrame(() => {
+          movedStayNodes.forEach((el) => {
+            el.classList.add('is-moving');
+            el.style.transform = 'translate3d(0, 0, 0)';
+          });
+          incomingNodes.forEach((el) => {
+            el.classList.add('is-entering');
+          });
+        });
+
+        // Dopo aver mostrato il colore del layer sul testo cambiato, sfuma dolcemente al colore naturale
         cleanupTimers.push(
           window.setTimeout(() => {
             incomingNodes.forEach((el) => el.classList.add('is-settled'));
-          }, 1650)
+          }, 1800)
         );
 
-        // Fase 3: ripulisce il DOM al markup pulito finale della versione (preservando eventuali link/corsivi Markdown)
+        // Ripristina il markup pulito della versione (link/corsivi/capolettera) senza scatti visivi
         cleanupTimers.push(
           window.setTimeout(() => {
             if (storyEl.dataset.storyCurrent === targetKey) {
               renderInstant(targetKey);
             }
-          }, 2900)
+          }, 3050)
         );
       }
 
@@ -395,9 +402,9 @@
         const highlightColor =
           LAYER_COLORS[toggledLayer] ||
           LAYER_COLORS[lastActive] ||
-          '#D9D9D9';
+          'var(--color-ink)';
 
-        transitionToVersion(resolvedKey, highlightColor);
+        transitionToVersion(resolvedKey, highlightColor, detail.toggledOn !== false);
       });
     });
   }

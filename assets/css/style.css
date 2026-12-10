@@ -1494,72 +1494,40 @@ body.is-page-sliding {
   color: var(--color-ink);
 }
 
-/* Effetto assemblaggio e colorazione momentanea delle varianti attivate dai 5 layer */
-.story-frag {
+/* Effetto assemblaggio fluido con riarrangiamento laterale FLIP e testo colorato momentaneamente */
+.story-word {
   display: inline-block;
-  will-change: transform, opacity, background-color;
+  will-change: transform, opacity, color;
 }
 
-.story-frag--in {
+.story-word--stay.is-moving {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-word--in {
   opacity: 0;
-  transform: translate3d(0, 6px, 0);
-  filter: blur(2px);
-  background-color: var(--story-layer-color, var(--color-header-active));
-  border-radius: 2px;
-  padding-inline: 0.1em;
-  margin-inline: -0.1em;
+  transform: translate3d(var(--word-shift, 14px), 0, 0);
+  color: var(--story-layer-color, var(--color-ink));
   transition:
-    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--frag-delay, 0ms),
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--frag-delay, 0ms),
-    filter 0.36s ease var(--frag-delay, 0ms),
-    background-color 1.05s ease;
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
+    color 1.1s ease;
 }
 
-.story-frag--in.is-entering {
+.story-word--in.is-entering {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  filter: blur(0);
 }
 
-.story-frag--in.is-settled {
-  background-color: transparent;
-}
-
-.story-frag--out {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition:
-    opacity 0.24s ease,
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.24s ease;
-}
-
-.story-frag--out.is-leaving {
-  opacity: 0;
-  transform: translate3d(0, -5px, 0);
-  filter: blur(2px);
-}
-
-.story-para--out {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition:
-    opacity 0.26s ease,
-    transform 0.26s ease;
-}
-
-.story-para--out.is-leaving {
-  opacity: 0;
-  transform: translate3d(0, -6px, 0);
+.story-word--in.is-settled {
+  color: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story-frag--in,
-  .story-frag--out,
-  .story-para--out {
+  .story-word--stay.is-moving,
+  .story-word--in {
     transition: none;
     transform: none;
-    filter: none;
   }
 }
 
