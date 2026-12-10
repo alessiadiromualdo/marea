@@ -1469,6 +1469,95 @@ body.is-page-sliding {
   margin-bottom: 0;
 }
 
+/* Gerarchia titoli, citazioni, liste e separatori Markdown nella storia (ABC Gramercy) */
+.block-story h1,
+.block-story h2,
+.block-story h3,
+.block-story h4,
+.block-story h5,
+.block-story h6 {
+  font-family: var(--font-story);
+  color: var(--color-ink);
+  font-optical-sizing: auto;
+  font-feature-settings: "liga" 1, "kern" 1;
+  text-align: left;
+}
+
+.block-story h1 {
+  font-size: 40px;
+  font-weight: 700;
+  font-variation-settings: "wght" 700, "opsz" 40;
+  line-height: 46px;
+  margin: 48px 0 24px;
+}
+
+.block-story h2 {
+  font-size: 30px;
+  font-weight: 700;
+  font-variation-settings: "wght" 700, "opsz" 30;
+  line-height: 36px;
+  margin: 40px 0 18px;
+}
+
+.block-story h3 {
+  font-size: 24px;
+  font-weight: 700;
+  font-variation-settings: "wght" 700, "opsz" 24;
+  line-height: 30px;
+  margin: 32px 0 14px;
+}
+
+.block-story h4 {
+  font-size: 20px;
+  font-weight: 700;
+  font-variation-settings: "wght" 700, "opsz" 20;
+  line-height: 28px;
+  margin: 28px 0 12px;
+}
+
+.block-story h5,
+.block-story h6 {
+  font-size: 16px;
+  font-weight: 700;
+  font-variation-settings: "wght" 700, "opsz" 16;
+  line-height: 24px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 24px 0 10px;
+}
+
+.block-story__content > h1:first-child,
+.block-story__content > h2:first-child,
+.block-story__content > h3:first-child,
+.block-story__content > h4:first-child,
+.block-story__content > h5:first-child,
+.block-story__content > h6:first-child {
+  margin-top: 0;
+}
+
+.block-story blockquote {
+  margin: 28px 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--color-ink);
+  font-style: italic;
+}
+
+.block-story ul,
+.block-story ol {
+  margin: 0 0 20px;
+  padding-left: 24px;
+}
+
+.block-story li {
+  margin-bottom: 6px;
+}
+
+.block-story hr {
+  border: none;
+  border-top: 1px solid rgba(26, 29, 32, 0.22);
+  margin: 36px 0;
+}
+
 .block-story strong,
 .block-story b {
   font-weight: 700;
@@ -1491,6 +1580,15 @@ body.is-page-sliding {
   padding-top: 7px;
   padding-right: 12px;
   padding-bottom: 4px;
+  color: var(--color-ink);
+  transition: color 1.1s ease;
+}
+
+.block-story__dropcap--tinted {
+  color: var(--story-layer-color, var(--color-ink));
+}
+
+.block-story__dropcap--tinted.is-settled {
   color: var(--color-ink);
 }
 

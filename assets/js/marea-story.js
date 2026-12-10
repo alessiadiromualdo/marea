@@ -1,7 +1,8 @@
 /* ==========================================================================
    Marea — Motore Storia Parametrica (.md binari 00000..11111)
    Ordine bit: 0=emozioni, 1=ambientazione, 2=animali, 3=meteo, 4=esoterismo
-   Diff parola-per-parola con riarrangiamento laterale FLIP e colore testo momentaneo
+   Diff parola-per-parola con riarrangiamento laterale FLIP, capolettera fisso
+   e supporto completo per titoli Markdown (h1–h6), citazioni, liste e divisori
    ========================================================================== */
 
 (() => {
@@ -14,6 +15,7 @@
     esoterismo: '#C49AFF',
   };
 
+  const TEXT_DIFF_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote']);
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function layersToBinary(activeLayers) {
@@ -60,7 +62,7 @@
     return keys[0];
   }
 
-  function extractParagraphs(html) {
+  function extractBlocks(html) {
     const tmp = document.createElement('div');
     tmp.innerHTML = html || '';
     const blocks = Array.from(tmp.children);
@@ -69,15 +71,24 @@
         tag: el.tagName.toLowerCase(),
         text: el.textContent || '',
         html: el.innerHTML || '',
+        outerHTML: el.outerHTML || '',
       }));
     }
     const text = (tmp.textContent || '').trim();
-    return text ? [{ tag: 'p', text, html: tmp.innerHTML }] : [];
+    return text ? [{ tag: 'p', text, html: tmp.innerHTML, outerHTML: `<p>${tmp.innerHTML}</p>` }] : [];
   }
 
-  // Estrae solo parole (non spazi) per il diff FLIP pulito
   function extractWords(text) {
     return (text || '').trim().split(/\s+/).filter(Boolean);
+  }
+
+  // Separa la prima lettera (capolettera) dal resto del testo del primo paragrafo
+  function splitDropcapFromText(text) {
+    const match = (text || '').match(/^\s*(\p{L})([\s\S]*)$/u);
+    if (!match) {
+      return { cap: '', rest: text || '' };
+    }
+    return { cap: match[1], rest: match[2] || '' };
   }
 
   // Diff LCS a livello di parola, restituendo anche l'indice nella versione precedente (oldIdx) per FLIP
@@ -162,11 +173,11 @@
     return prefix.concat(middle, suffix);
   }
 
-  function applyDropcapToElement(container) {
-    const firstBlock = container.querySelector('p') || container.firstElementChild;
-    if (!firstBlock) return;
+  function applyDropcapToStaticHtml(container) {
+    const firstParagraph = container.querySelector('p');
+    if (!firstParagraph) return;
 
-    const walker = document.createTreeWalker(firstBlock, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(firstParagraph, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
       const match = node.nodeValue && node.nodeValue.match(/^(\s*)(\p{L})/u);
@@ -190,48 +201,68 @@
     }
   }
 
-  // Misura le posizioni (FLIP "First") delle parole attualmente visibili nei paragrafi
-  function measureCurrentWords(contentEl, oldParagraphs, useDropcap) {
+  // Misura le posizioni (FLIP "First") mantenendo il capolettera completamente fisso e fuori dagli span .story-word
+  function measureCurrentWords(contentEl, oldBlocks, useDropcap) {
     const rectMap = new Map();
-    const existingBlocks = Array.from(contentEl.children);
-
-    // Se ci sono già span .story-word visibili, legge direttamente le loro posizioni
+    const firstOldPIdx = useDropcap ? oldBlocks.findIndex((b) => b.tag === 'p') : -1;
     const hasWordSpans = contentEl.querySelector('.story-word') !== null;
 
     if (!hasWordSpans) {
       const measureFrag = document.createDocumentFragment();
-      oldParagraphs.forEach((oldP, pIdx) => {
-        const pEl = document.createElement(oldP.tag || 'p');
-        const words = extractWords(oldP.text);
+      oldBlocks.forEach((oldB, bIdx) => {
+        if (!TEXT_DIFF_TAGS.has(oldB.tag)) {
+          const holder = document.createElement('div');
+          holder.innerHTML = oldB.outerHTML;
+          if (holder.firstElementChild) {
+            measureFrag.appendChild(holder.firstElementChild);
+          }
+          return;
+        }
+
+        const el = document.createElement(oldB.tag);
+        let textForWords = oldB.text;
+
+        if (bIdx === firstOldPIdx) {
+          const { cap, rest } = splitDropcapFromText(oldB.text);
+          if (cap) {
+            const capEl = document.createElement('span');
+            capEl.className = 'block-story__dropcap';
+            capEl.textContent = cap;
+            el.appendChild(capEl);
+            textForWords = rest;
+          }
+        }
+
+        const words = extractWords(textForWords);
+        const startsWithSpace = /^\s/.test(textForWords);
         words.forEach((w, wIdx) => {
-          if (wIdx > 0) pEl.appendChild(document.createTextNode(' '));
+          if (wIdx > 0 || (bIdx === firstOldPIdx && startsWithSpace)) {
+            el.appendChild(document.createTextNode(' '));
+          }
           const span = document.createElement('span');
           span.className = 'story-word';
-          span.dataset.pidx = String(pIdx);
+          span.dataset.bidx = String(bIdx);
           span.dataset.widx = String(wIdx);
           span.textContent = w;
-          pEl.appendChild(span);
+          el.appendChild(span);
         });
-        measureFrag.appendChild(pEl);
+
+        measureFrag.appendChild(el);
       });
 
       contentEl.innerHTML = '';
       contentEl.appendChild(measureFrag);
-      if (useDropcap) {
-        applyDropcapToElement(contentEl);
-      }
-    } else if (existingBlocks.length > 0) {
-      existingBlocks.forEach((blockEl, pIdx) => {
-        const spans = blockEl.querySelectorAll('.story-word');
-        spans.forEach((span, wIdx) => {
-          span.dataset.pidx = String(pIdx);
+    } else {
+      Array.from(contentEl.children).forEach((blockEl, bIdx) => {
+        blockEl.querySelectorAll('.story-word').forEach((span, wIdx) => {
+          span.dataset.bidx = String(bIdx);
           span.dataset.widx = String(wIdx);
         });
       });
     }
 
     contentEl.querySelectorAll('.story-word').forEach((span) => {
-      const key = `${span.dataset.pidx}:${span.dataset.widx}`;
+      const key = `${span.dataset.bidx}:${span.dataset.widx}`;
       rectMap.set(key, span.getBoundingClientRect());
     });
 
@@ -270,7 +301,7 @@
         const html = versions[targetKey] || '';
         contentEl.innerHTML = html;
         if (useDropcap) {
-          applyDropcapToElement(contentEl);
+          applyDropcapToStaticHtml(contentEl);
         }
         currentKey = targetKey;
         storyEl.dataset.storyCurrent = targetKey;
@@ -288,38 +319,79 @@
           return;
         }
 
-        const oldParagraphs = extractParagraphs(versions[currentKey] || '');
-        const newParagraphs = extractParagraphs(versions[targetKey] || '');
+        const oldBlocks = extractBlocks(versions[currentKey] || '');
+        const newBlocks = extractBlocks(versions[targetKey] || '');
+        const firstOldPIdx = useDropcap ? oldBlocks.findIndex((b) => b.tag === 'p') : -1;
+        const firstNewPIdx = useDropcap ? newBlocks.findIndex((b) => b.tag === 'p') : -1;
 
-        // FLIP Step 1 (First): misura la posizione esatta delle parole prima del cambio
-        const oldRects = measureCurrentWords(contentEl, oldParagraphs, useDropcap);
+        // FLIP Step 1 (First): misura le parole correnti con capolettera ancorato e fermo
+        const oldRects = measureCurrentWords(contentEl, oldBlocks, useDropcap);
 
-        // FLIP Step 2 (Last): costruisce il nuovo testo direttamente (nessuno scatto di rimozione)
+        // FLIP Step 2 (Last): costruisce il nuovo DOM
         const frag = document.createDocumentFragment();
         const stayPairs = [];
         const incomingNodes = [];
         const shiftPx = toggledOn ? '14px' : '-14px';
         let insertIdx = 0;
 
-        newParagraphs.forEach((newP, pIdx) => {
-          const pEl = document.createElement(newP.tag || 'p');
-          const oldP = oldParagraphs[pIdx];
-          const oldWords = oldP ? extractWords(oldP.text) : [];
-          const newWords = extractWords(newP.text);
+        newBlocks.forEach((newB, bIdx) => {
+          if (!TEXT_DIFF_TAGS.has(newB.tag)) {
+            const holder = document.createElement('div');
+            holder.innerHTML = newB.outerHTML;
+            if (holder.firstElementChild) {
+              frag.appendChild(holder.firstElementChild);
+            }
+            return;
+          }
+
+          const el = document.createElement(newB.tag);
+          const oldB = oldBlocks[bIdx] && oldBlocks[bIdx].tag === newB.tag ? oldBlocks[bIdx] : null;
+
+          let oldTextForWords = oldB ? oldB.text : '';
+          let newTextForWords = newB.text;
+          let hasAnchoredDropcap = false;
+
+          if (bIdx === firstNewPIdx) {
+            const newSplit = splitDropcapFromText(newB.text);
+            if (newSplit.cap) {
+              hasAnchoredDropcap = true;
+              const capEl = document.createElement('span');
+              capEl.className = 'block-story__dropcap';
+              capEl.textContent = newSplit.cap;
+
+              // Se la lettera iniziale cambia, si colora sul posto senza spostarsi
+              const oldSplit = oldB && bIdx === firstOldPIdx ? splitDropcapFromText(oldB.text) : { cap: '' };
+              if (oldSplit.cap && oldSplit.cap !== newSplit.cap) {
+                capEl.classList.add('block-story__dropcap--tinted');
+                capEl.style.setProperty('--story-layer-color', highlightColor);
+                incomingNodes.push(capEl);
+              }
+
+              el.appendChild(capEl);
+              newTextForWords = newSplit.rest;
+              if (oldB && bIdx === firstOldPIdx) {
+                oldTextForWords = splitDropcapFromText(oldB.text).rest;
+              }
+            }
+          }
+
+          const oldWords = oldB ? extractWords(oldTextForWords) : [];
+          const newWords = extractWords(newTextForWords);
           const ops = computeWordDiff(oldWords, newWords);
+          const startsWithSpace = /^\s/.test(newTextForWords);
 
           ops.forEach((op, wIdx) => {
-            if (wIdx > 0) {
-              pEl.appendChild(document.createTextNode(' '));
+            if (wIdx > 0 || (hasAnchoredDropcap && startsWithSpace)) {
+              el.appendChild(document.createTextNode(' '));
             }
             const span = document.createElement('span');
-            span.dataset.pidx = String(pIdx);
+            span.dataset.bidx = String(bIdx);
             span.dataset.widx = String(wIdx);
             span.textContent = op.value;
 
             if (op.type === 'equal') {
               span.className = 'story-word story-word--stay';
-              const oldRect = oldRects.get(`${pIdx}:${op.oldIdx}`);
+              const oldRect = oldRects.get(`${bIdx}:${op.oldIdx}`);
               if (oldRect) {
                 stayPairs.push({ el: span, oldRect });
               }
@@ -332,22 +404,19 @@
               incomingNodes.push(span);
             }
 
-            pEl.appendChild(span);
+            el.appendChild(span);
           });
 
-          frag.appendChild(pEl);
+          frag.appendChild(el);
         });
 
         contentEl.innerHTML = '';
         contentEl.appendChild(frag);
-        if (useDropcap) {
-          applyDropcapToElement(contentEl);
-        }
 
         currentKey = targetKey;
         storyEl.dataset.storyCurrent = targetKey;
 
-        // FLIP Step 3 (Invert): calcola lo spostamento di ogni parola rimasta uguale e la riporta visivamente al punto di partenza
+        // FLIP Step 3 (Invert): calcola lo spostamento solo sulle parole (.story-word--stay), mai sul capolettera
         const movedStayNodes = [];
         stayPairs.forEach(({ el, oldRect }) => {
           const newRect = el.getBoundingClientRect();
@@ -359,10 +428,9 @@
           }
         });
 
-        // Forza il layout prima di avviare il riarrangiamento fluido
         void contentEl.offsetWidth;
 
-        // FLIP Step 4 (Play): le parole esistenti scivolano lateralmente/si riarrangiano e le nuove entrano lateralmente colorate
+        // FLIP Step 4 (Play)
         requestAnimationFrame(() => {
           movedStayNodes.forEach((el) => {
             el.classList.add('is-moving');
@@ -373,14 +441,14 @@
           });
         });
 
-        // Dopo aver mostrato il colore del layer sul testo cambiato, sfuma dolcemente al colore naturale
+        // Sfuma dolcemente il colore del layer tornando al colore naturale
         cleanupTimers.push(
           window.setTimeout(() => {
             incomingNodes.forEach((el) => el.classList.add('is-settled'));
           }, 1800)
         );
 
-        // Ripristina il markup pulito della versione (link/corsivi/capolettera) senza scatti visivi
+        // Ripristina il markup pulito della versione (preservando link/corsivi/grassetti Markdown)
         cleanupTimers.push(
           window.setTimeout(() => {
             if (storyEl.dataset.storyCurrent === targetKey) {
