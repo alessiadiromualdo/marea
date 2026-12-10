@@ -13,3 +13,7 @@
 - **Titoli (principali e di sezione):** usare **sempre `Parabole Display`** (`var(--font-display)`, `assets/fonts/parabole-variabledisplay.ttf`). Ogni volta che l'utente chiede un "titolo", va usato questo font.
 - **Testi e sottotitoli:** usare `Parabole Text` (`var(--font-text)`, `assets/fonts/parabole-variabletext.ttf`). Tutti i blocchi di testo del sito (`.block-text` e qualsiasi futuro blocco testo) mantengono di default `Parabole Text` Regular (`font-variation-settings: "wght" 64`), corpo `18px` e **interlinea fissa di `20px`** (`line-height: 20px`), salvo indicazioni diverse esplicite.
 - **Storia narrativa parametrizzata:** usare esclusivamente `ABC Gramercy` (`var(--font-story)`).
+
+## Verifiche e test nel browser (sempre attivo)
+- **Non eseguire test o verifiche nel browser** (non avviare il subagent `browser` né aprire pagine per verificare le modifiche UI): l'utente effettua personalmente tutte le verifiche nel browser.
+- Limitarsi a controlli rapidi lato codice/sintassi (es. `php -l`) salvo richiesta esplicita dell'utente di usare il browser.
