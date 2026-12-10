@@ -190,8 +190,14 @@
 
     const side = portal.dataset.storiaSide === 'left' ? 'left' : 'right';
 
-    trigger.addEventListener('mouseenter', () => prefetchUrl(trigger.href), { once: true });
+    trigger.addEventListener('pointerenter', () => prefetchUrl(trigger.href), { once: true });
     trigger.addEventListener('focus', () => prefetchUrl(trigger.href), { once: true });
+
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(() => prefetchUrl(trigger.href), { timeout: 1500 });
+    } else {
+      window.setTimeout(() => prefetchUrl(trigger.href), 600);
+    }
 
     trigger.addEventListener('click', (event) => {
       if (
@@ -243,8 +249,8 @@
         requestAnimationFrame(() => {
           portal.classList.add('is-transitioning');
         });
-        // Lascia allargare visibilmente l'ombra al click prima di far scorrere l'intera pagina
-        window.setTimeout(go, 220);
+        // Allarga l'ombra al click e avvia subito la traslazione fluida della pagina principale
+        window.setTimeout(go, 130);
         return;
       }
 
@@ -265,7 +271,7 @@
         document.body.classList.add(navBodyClass);
       });
 
-      window.setTimeout(go, 520);
+      window.setTimeout(go, 660);
     });
   });
 

@@ -283,32 +283,44 @@ body.is-navigating .site-main {
 }
 
 ::view-transition-group(root) {
-  animation-duration: 0.55s;
+  animation-duration: 0.72s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-image-pair(root) {
+  isolation: isolate;
+  overflow: clip;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+  will-change: transform;
 }
 
-/* Destra -> Sinistra (Marea -> MAREA - STORIA) */
+/* Destra -> Sinistra (Marea trasla via a sinistra scoprendo MAREA - STORIA sotto) */
 html.storia-vt-forward::view-transition-old(root) {
-  animation: marea-page-out-left 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
+  box-shadow: 24px 0 64px rgba(26, 29, 32, 0.28);
+  animation: marea-sheet-slide-out-left 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html.storia-vt-forward::view-transition-new(root) {
-  animation: marea-page-in-from-right 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 1;
+  animation: marea-sheet-reveal-under 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Sinistra -> Destra (MAREA - STORIA -> Marea) */
-html.storia-vt-back::view-transition-old(root) {
-  animation: marea-page-out-right 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
+/* Sinistra -> Destra (Marea trasla di nuovo da sinistra coprendo MAREA - STORIA) */
 html.storia-vt-back::view-transition-new(root) {
-  animation: marea-page-in-from-left 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
+  box-shadow: 24px 0 64px rgba(26, 29, 32, 0.28);
+  animation: marea-sheet-slide-in-left 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.storia-vt-back::view-transition-old(root) {
+  z-index: 1;
+  animation: marea-sheet-cover-under 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Quando la sfumatura è posizionata a sinistra (MAREA - STORIA), il margine da 60px è a sinistra */
@@ -445,8 +457,8 @@ body:has(.marea-storia-portal--left):not(:has(.marea-storia-portal--right)) {
 .marea-storia-portal.is-transitioning .marea-storia-edge::after {
   transform: scaleX(3.2);
   transition:
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Fallback transizione di pagina a pieno scorrimento per browser senza Cross-Document View Transitions */
@@ -463,22 +475,25 @@ body.is-navigating-storia .storia-header {
   transform: translate3d(-100%, 0, 0);
   will-change: transform;
   backface-visibility: hidden;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.is-navigating-storia-back .site-main,
 body.is-navigating-storia-back .site-header,
 body.is-navigating-storia-back .storia-header {
-  transform: translate3d(100%, 0, 0);
-  will-change: transform;
+  transform: translate3d(5%, 0, 0);
+  opacity: 0.85;
+  will-change: transform, opacity;
   backface-visibility: hidden;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.is-entering-storia .site-main,
 html.is-entering-storia .site-header,
 html.is-entering-storia .storia-header {
-  animation: marea-page-in-from-right 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: marea-sheet-reveal-under 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform;
   backface-visibility: hidden;
 }
@@ -486,7 +501,7 @@ html.is-entering-storia .storia-header {
 html.is-entering-storia-back .site-main,
 html.is-entering-storia-back .site-header,
 html.is-entering-storia-back .storia-header {
-  animation: marea-page-in-from-left 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: marea-sheet-slide-in-left 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform;
   backface-visibility: hidden;
 }
@@ -496,7 +511,7 @@ html.is-entering-storia-back body > .marea-storia-portal {
   animation: marea-storia-edge-fade-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
 }
 
-@keyframes marea-page-out-left {
+@keyframes marea-sheet-slide-out-left {
   from {
     transform: translate3d(0, 0, 0);
   }
@@ -505,30 +520,30 @@ html.is-entering-storia-back body > .marea-storia-portal {
   }
 }
 
-@keyframes marea-page-in-from-right {
+@keyframes marea-sheet-reveal-under {
   from {
-    transform: translate3d(100%, 0, 0);
+    transform: translate3d(5%, 0, 0);
   }
   to {
     transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes marea-page-out-right {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(100%, 0, 0);
-  }
-}
-
-@keyframes marea-page-in-from-left {
+@keyframes marea-sheet-slide-in-left {
   from {
     transform: translate3d(-100%, 0, 0);
   }
   to {
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes marea-sheet-cover-under {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(5%, 0, 0);
   }
 }
 
