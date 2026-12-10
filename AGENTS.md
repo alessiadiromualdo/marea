@@ -17,3 +17,10 @@
 ## Verifiche e test nel browser (sempre attivo)
 - **Non eseguire test o verifiche nel browser** (non avviare il subagent `browser` né aprire pagine per verificare le modifiche UI): l'utente effettua personalmente tutte le verifiche nel browser.
 - Limitarsi a controlli rapidi lato codice/sintassi (es. `php -l`) salvo richiesta esplicita dell'utente di usare il browser.
+
+## Server locale / localhost su rete LAN (sempre attivo)
+- Quando si avvia il server di sviluppo PHP per Kirby, **non usare `localhost:8000` né `0.0.0.0:8000`**:
+  - `localhost` non è accessibile da mobile;
+  - `0.0.0.0` fa generare a Kirby URL assoluti con `http://0.0.0.0:8000/...`, impedendo il caricamento di CSS, JS, font, immagini e link su mobile.
+- Rilevare sempre l'IP locale corrente del Mac sulla rete Wi-Fi (es. `ifconfig | grep "inet " | grep -v 127.0.0.1`) e avviare il server direttamente su quell'IP: `php -S <IP_LOCALE>:8000 kirby/router.php`.
+- Condividere con l'utente l'indirizzo `http://<IP_LOCALE>:8000` (e `http://<IP_LOCALE>:8000/panel`) così da poterlo aprire sia da Mac sia da cellulare sulla stessa rete.
