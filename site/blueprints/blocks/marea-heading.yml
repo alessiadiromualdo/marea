@@ -19,13 +19,41 @@ fields:
       center: Centro
       right: Destra
   showBullet:
-    label: Pallino grigio
+    label: Pallino
     type: toggle
     default: true
     width: 1/2
     text:
       - "No"
       - "Sì"
+  bulletColor:
+    label: Colore pallino (opzionale)
+    type: select
+    placeholder: Originale (grigio #D9D9D9)
+    width: 1/2
+    when:
+      showBullet: true
+    options:
+      yellow: Giallo (#FFF176)
+      green: Verde (#83E6A0)
+      red: Rosso (#FF6666)
+      purple: Viola (#C49AFF)
+      blue: Azzurro (#80BFFF)
+  isButton:
+    label: Rendi bottone (cliccabile)
+    type: toggle
+    default: false
+    width: 1/2
+    text:
+      - "No"
+      - "Sì"
+  targetPage:
+    label: Pagina o Collection di destinazione
+    type: pagepicker
+    multiple: false
+    help: Seleziona la pagina o la collection da aprire quando il titolo viene cliccato.
+    when:
+      isButton: true
   caption:
     label: Didascalia (opzionale)
     type: writer
