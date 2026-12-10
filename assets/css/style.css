@@ -1279,7 +1279,7 @@ body.is-page-sliding {
 
 /* ==========================================================================
    Blocco Custom Layout a 3 colonne (ex Figure di Riferimento — adattivo da 1 a 3 schede)
-   Rettangolo bianco adattivo, 1–3 colonne senza spazi vuoti (gap 10px), foto mai stretchate
+   Rettangolo bianco adattivo, 1–3 colonne (gap 20px ovunque), foto mai stretchate e senza zoom
    ========================================================================== */
 
 .block-references {
@@ -1287,12 +1287,13 @@ body.is-page-sliding {
   min-width: 0;
   background-color: var(--color-white);
   padding: 20px;
+  container-type: inline-size;
 }
 
 .block-references__list {
   display: grid;
   grid-template-columns: repeat(var(--references-count, 3), minmax(0, 1fr));
-  gap: 10px;
+  gap: 20px;
   width: 100%;
   min-width: 0;
 }
@@ -1302,7 +1303,7 @@ body.is-page-sliding {
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
-  gap: 40px;
+  gap: 20px;
   width: 100%;
   min-width: 0;
 }
@@ -1346,15 +1347,36 @@ body.is-page-sliding {
   object-fit: cover;
   object-position: center 20%;
   filter: grayscale(100%) contrast(1.06);
-  transition: filter 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.block-references__media:hover .block-references__img {
-  transform: scale(1.03);
+  transition: filter 0.3s ease;
 }
 
 .block-references__item:not([class*="block-references__item--tint-"]) .block-references__media:hover .block-references__img {
   filter: none;
+}
+
+@container (max-width: 659px) {
+  .block-references__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .block-references[data-count="1"] .block-references__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 439px) {
+  .block-references__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .block-references__media,
+  .block-references[data-count="1"] .block-references__media,
+  .block-references[data-count="2"] .block-references__media {
+    aspect-ratio: 1 / 1;
+    max-height: none;
+  }
 }
 
 .block-references__tint {
@@ -2165,29 +2187,26 @@ body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
 
   .block-references {
     width: 100%;
+    padding: 20px;
   }
 
   .block-references__list {
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
+    gap: 20px;
     width: 100%;
   }
 
   .block-references__item {
     width: 100%;
+    gap: 20px;
   }
 
   .block-references__media,
   .block-references[data-count="1"] .block-references__media,
   .block-references[data-count="2"] .block-references__media {
-    height: clamp(220px, 60vw, 299px);
-  }
-
-  .block-references__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    max-height: none;
   }
 
   .block-story {
