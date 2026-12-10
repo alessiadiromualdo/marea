@@ -1494,6 +1494,75 @@ body.is-page-sliding {
   color: var(--color-ink);
 }
 
+/* Effetto assemblaggio e colorazione momentanea delle varianti attivate dai 5 layer */
+.story-frag {
+  display: inline-block;
+  will-change: transform, opacity, background-color;
+}
+
+.story-frag--in {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  filter: blur(2px);
+  background-color: var(--story-layer-color, var(--color-header-active));
+  border-radius: 2px;
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
+  transition:
+    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--frag-delay, 0ms),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--frag-delay, 0ms),
+    filter 0.36s ease var(--frag-delay, 0ms),
+    background-color 1.05s ease;
+}
+
+.story-frag--in.is-entering {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+}
+
+.story-frag--in.is-settled {
+  background-color: transparent;
+}
+
+.story-frag--out {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.24s ease;
+}
+
+.story-frag--out.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -5px, 0);
+  filter: blur(2px);
+}
+
+.story-para--out {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.26s ease,
+    transform 0.26s ease;
+}
+
+.story-para--out.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-frag--in,
+  .story-frag--out,
+  .story-para--out {
+    transition: none;
+    transform: none;
+    filter: none;
+  }
+}
+
 /* ==========================================================================
    Blocco Custom Layer Binari Interattivi (5 pallini 26x26 a destra, etichette 15px a sinistra)
    ========================================================================== */

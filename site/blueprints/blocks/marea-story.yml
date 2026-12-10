@@ -3,8 +3,16 @@ icon: book
 preview: fields
 wysiwyg: true
 fields:
+  storyFiles:
+    label: Versioni Storia (.md binari)
+    type: files
+    multiple: true
+    query: page.files.filterBy('extension', 'md')
+    uploads:
+      template: story-md
+    help: "Carica file .md con nome binario (ordine: Emozioni, Ambientazione, Animali, Meteo, Esoterismo — es. 00000.md, 10000.md, 01010.md). Funziona anche con meno layer o combinazioni parziali. Se lasciato vuoto, carica automaticamente tutti i file .md binari presenti nei File della pagina."
   text:
-    label: Testo della storia narrativa parametrizzata
+    label: Testo base di fallback (Storia Zero)
     type: writer
     nodes:
       - paragraph
@@ -12,7 +20,7 @@ fields:
       - italic
       - bold
       - link
-    placeholder: Inserisci il testo della storia narrativa...
+    placeholder: Inserisci il testo della storia narrativa (usato se non è presente 00000.md)...
   dropcap:
     label: Capolettera iniziale con swash
     type: toggle

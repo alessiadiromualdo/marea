@@ -53,6 +53,6 @@ $siteLogo = $isStoriaPage ? $site->logo()->toFile() : null;
     <?php snippet('storia-edge', ['side' => 'left', 'targetPage' => $homePage]) ?>
   <?php endif ?>
 
-  <?= js(['assets/js/marea-layout.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-layout.js'), 'assets/js/marea-chart.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-chart.js'), 'assets/js/marea-slider.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-slider.js'), 'assets/js/marea-diagram.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-diagram.js'), 'assets/js/marea-layers.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-layers.js')], ['defer' => true]) ?>
+  <?= js(['assets/js/marea-layout.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-layout.js'), 'assets/js/marea-chart.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-chart.js'), 'assets/js/marea-slider.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-slider.js'), 'assets/js/marea-diagram.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-diagram.js'), 'assets/js/marea-layers.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-layers.js'), 'assets/js/marea-story.js?v=' . filemtime(kirby()->root('index') . '/assets/js/marea-story.js')], ['defer' => true]) ?>
 </body>
 </html>

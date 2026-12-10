@@ -207,6 +207,7 @@
     if (typeof window.MareaInitSlider === 'function') window.MareaInitSlider(root);
     if (typeof window.MareaInitDiagram === 'function') window.MareaInitDiagram(root);
     if (typeof window.MareaInitLayers === 'function') window.MareaInitLayers(root);
+    if (typeof window.MareaInitStory === 'function') window.MareaInitStory(root);
   }
 
   function buildSlotFromElements(elements, isStoria, scrollOffsetY) {

@@ -32,7 +32,11 @@
         group.dispatchEvent(
           new CustomEvent('marea:layers-change', {
             bubbles: true,
-            detail: { activeLayers },
+            detail: {
+              activeLayers,
+              toggledLayer: item.dataset.layer || '',
+              toggledOn: isActive,
+            },
           })
         );
       });
