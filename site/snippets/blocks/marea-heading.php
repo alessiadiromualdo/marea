@@ -8,11 +8,6 @@ if (!in_array($bulletColor, $allowedBulletColors, true)) {
 }
 $isButton = $block->isButton()->toBool();
 $targetPage = $isButton ? $block->targetPage()->toPage() : null;
-$captionHtml = trim((string)$block->caption()->value());
-if ($captionHtml !== '' && function_exists('marea_typography')) {
-  $captionHtml = marea_typography($captionHtml);
-}
-$captionAlign = $block->captionAlign()->or($align)->value();
 ?>
 <?php if ($block->text()->isNotEmpty()): ?>
   <h2 class="block-heading block-heading--section align-<?= esc($align) ?><?= $showBullet ? '' : ' block-heading--no-bullet' ?><?= $targetPage ? ' block-heading--button' : '' ?>">
@@ -30,9 +25,4 @@ $captionAlign = $block->captionAlign()->or($align)->value();
       <span class="block-heading__label"><?= $block->text()->html() ?></span>
     <?php endif ?>
   </h2>
-  <?php if ($captionHtml !== ''): ?>
-    <div class="block-heading__caption block-caption align-<?= esc($captionAlign) ?>">
-      <?= $captionHtml ?>
-    </div>
-  <?php endif ?>
 <?php endif ?>

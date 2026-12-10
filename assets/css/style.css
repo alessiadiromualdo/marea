@@ -570,27 +570,41 @@ body.is-page-sliding {
   flex-shrink: 0;
   pointer-events: none;
   user-select: none;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .block-heading__bullet--yellow {
-  background-color: var(--color-accent-yellow);
+  --heading-bullet-color: var(--color-accent-yellow);
 }
 
 .block-heading__bullet--green {
-  background-color: var(--color-accent-green);
+  --heading-bullet-color: var(--color-accent-green);
 }
 
 .block-heading__bullet--red {
-  background-color: var(--color-accent-red);
+  --heading-bullet-color: var(--color-accent-red);
 }
 
 .block-heading__bullet--purple {
-  background-color: var(--color-accent-purple);
+  --heading-bullet-color: var(--color-accent-purple);
 }
 
 .block-heading__bullet--blue {
-  background-color: var(--color-accent-blue);
+  --heading-bullet-color: var(--color-accent-blue);
+}
+
+/* Su titolo non bottone il colore scelto è sempre visibile */
+.block-heading:not(.block-heading--button) .block-heading__bullet[class*="block-heading__bullet--"] {
+  background-color: var(--heading-bullet-color);
+}
+
+/* Su titolo bottone il colore del pallino si attiva solo in hover, focus o click */
+.block-heading--button .block-heading__link:hover .block-heading__bullet[class*="block-heading__bullet--"],
+.block-heading--button .block-heading__link:focus-visible .block-heading__bullet[class*="block-heading__bullet--"],
+.block-heading--button .block-heading__link:active .block-heading__bullet[class*="block-heading__bullet--"] {
+  background-color: var(--heading-bullet-color);
 }
 
 .block-heading__link {
@@ -603,16 +617,18 @@ body.is-page-sliding {
   cursor: pointer;
 }
 
+.block-heading__link:hover,
+.block-heading__link:focus-visible,
+.block-heading__link:active,
+.block-heading__link:hover .block-heading__label,
+.block-heading__link:focus-visible .block-heading__label,
+.block-heading__link:active .block-heading__label {
+  text-decoration: none;
+}
+
 .block-heading__link:hover .block-heading__bullet,
 .block-heading__link:focus-visible .block-heading__bullet {
   transform: scale(1.12);
-}
-
-.block-heading__link:hover .block-heading__label,
-.block-heading__link:focus-visible .block-heading__label {
-  text-decoration: underline;
-  text-underline-offset: 0.12em;
-  text-decoration-thickness: 2px;
 }
 
 .block-heading__link:focus-visible {
