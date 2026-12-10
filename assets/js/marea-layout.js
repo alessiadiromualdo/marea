@@ -299,10 +299,15 @@
     document.body.classList.add('is-page-sliding');
     document.body.appendChild(stage);
 
-    // Pre-inizializza i componenti della pagina entrante così grafico/slider/diagrammi sono già visibili durante lo scorrimento
+    // Azzera lo scroll sotto lo stage fisso così la pagina entrante è già a scrollY=0 senza scatti finali
+    if (currentScrollY > 0) {
+      window.scrollTo(0, 0);
+    }
+
+    // Pre-inizializza i componenti della pagina entrante così grafico/slider/diagrammi sono già pronti
     initComponentScripts(nextSlotData.slot);
 
-    // Forza il layout prima di avviare la traslazione fluida
+    // Forza layout e attendi 2 frame affinché i layer GPU siano completamente rasterizzati prima di muovere
     void track.offsetWidth;
 
     const targetTransform = goingForward ? 'translate3d(-100vw, 0, 0)' : 'translate3d(0, 0, 0)';
@@ -323,14 +328,16 @@
       track.addEventListener('transitionend', onEnd);
 
       requestAnimationFrame(() => {
-        track.classList.add('is-sliding');
-        track.style.transform = targetTransform;
+        requestAnimationFrame(() => {
+          track.classList.add('is-sliding');
+          track.style.transform = targetTransform;
+        });
       });
 
-      window.setTimeout(finish, 1300);
+      window.setTimeout(finish, 1350);
     });
 
-    // Riporta gli elementi della nuova pagina direttamente nel body senza alcun flash
+    // Riporta gli elementi della nuova pagina direttamente nel body in un unico frame senza alcuno stacco
     if (nextSlotData.mainEl) {
       nextSlotData.mainEl.style.transform = '';
     }
@@ -342,9 +349,8 @@
     document.body.className = nextDoc.body.className;
     document.title = nextDoc.title;
 
+    document.body.insertBefore(fragment, stage);
     stage.remove();
-    document.body.insertBefore(fragment, document.body.firstChild);
-    window.scrollTo(0, 0);
 
     try {
       window.history.pushState({ mareaSpa: true }, '', targetUrl.href);
@@ -415,12 +421,10 @@
 
         portal.classList.add('is-transitioning');
 
-        // Breve istante per far percepire l'allargamento dell'ombra al click, poi traslazione simultanea
-        window.setTimeout(() => {
-          runSimultaneousPageSlide(targetUrl, side, portal).catch(() => {
-            window.location.assign(targetUrl.href);
-          });
-        }, 120);
+        // Avvia subito la preparazione dello stage senza pause artificiali mentre l'ombra si allarga
+        runSimultaneousPageSlide(targetUrl, side, portal).catch(() => {
+          window.location.assign(targetUrl.href);
+        });
       });
     });
   }
