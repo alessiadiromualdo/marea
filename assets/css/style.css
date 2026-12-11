@@ -2243,6 +2243,14 @@ body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
   font-weight: 90;
   font-variation-settings: "wght" 90;
   line-height: 20px;
+  transition: background-color 0.3s ease;
+}
+
+.collection-card--label-accent:hover .collection-card__label,
+.collection-card--label-accent:focus-within .collection-card__label,
+.collection-card--label-accent:active .collection-card__label,
+.collection-card--label-accent.is-selected .collection-card__label {
+  background-color: var(--card-accent);
 }
 
 .collection-card__label:has(.collection-card__label-bullet) {
@@ -2257,6 +2265,14 @@ body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
   border-radius: 50%;
   background-color: var(--card-accent);
   flex-shrink: 0;
+  transition: background-color 0.3s ease;
+}
+
+.collection-card--label-accent:hover .collection-card__label-bullet,
+.collection-card--label-accent:focus-within .collection-card__label-bullet,
+.collection-card--label-accent:active .collection-card__label-bullet,
+.collection-card--label-accent.is-selected .collection-card__label-bullet {
+  background-color: var(--color-bg);
 }
 
 .collection-card__label-text {

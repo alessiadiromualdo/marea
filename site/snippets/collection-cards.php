@@ -27,10 +27,12 @@ $palette = ['yellow', 'green', 'red', 'purple', 'blue'];
       $rawAlign = strtolower(trim((string)$item->cardExcerptAlign()->or('center')->value()));
       $labelAlign = in_array($rawAlign, ['left', 'center', 'right'], true) ? $rawAlign : 'center';
       $showLabelBullet = $item->cardExcerptBullet()->toBool();
+      $colorLabelOnHover = $item->cardLabelColorHover()->toBool();
+      $isSelected = $item->isOpen();
       $idx++;
       ?>
-      <article class="collection-card collection-card--<?= esc($accent) ?>">
-        <a class="collection-card__link" href="<?= esc($item->url()) ?>">
+      <article class="collection-card collection-card--<?= esc($accent) ?><?= $colorLabelOnHover ? ' collection-card--label-accent' : '' ?><?= $isSelected ? ' is-selected' : '' ?>">
+        <a class="collection-card__link" href="<?= esc($item->url()) ?>"<?= $isSelected ? ' aria-current="page"' : '' ?>>
           <div class="collection-card__media">
             <?php if ($cover): ?>
               <img
