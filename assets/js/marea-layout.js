@@ -223,7 +223,7 @@
 
     elements.forEach((el) => {
       if (!el) return;
-      if (el.matches('header.site-header, header.storia-header')) {
+      if (el.matches('header.site-header, [data-storia-progress]')) {
         headerEl = el;
       } else if (el.matches('main.site-main')) {
         mainEl = el;
@@ -250,7 +250,7 @@
     const parser = new DOMParser();
     const nextDoc = parser.parseFromString(html, 'text/html');
 
-    const nextHeader = nextDoc.body.querySelector('header.site-header, header.storia-header');
+    const nextHeader = nextDoc.body.querySelector('header.site-header, [data-storia-progress]');
     const nextMain = nextDoc.body.querySelector('main.site-main');
     const nextPortal = nextDoc.body.querySelector('[data-storia-portal]');
 
@@ -267,7 +267,7 @@
     const currentIsStoria = document.body.classList.contains('page--storia');
     const nextIsStoria = nextDoc.body.classList.contains('page--storia');
 
-    const currentHeader = document.body.querySelector(':scope > header.site-header, :scope > header.storia-header');
+    const currentHeader = document.body.querySelector(':scope > header.site-header, :scope > [data-storia-progress]');
     const currentMain = document.body.querySelector(':scope > main.site-main');
     const currentPortal = activePortal || document.body.querySelector(':scope > [data-storia-portal]');
 

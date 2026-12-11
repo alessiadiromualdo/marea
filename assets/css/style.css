@@ -200,44 +200,15 @@ b {
 }
 
 /* ==========================================================================
-   Header Pagina Lettura "MAREA - STORIA" (Logo centrato + barra lettura 4px)
+   Barra di Avanzamento Lettura "MAREA - STORIA" (attaccata in alto, 4px)
    ========================================================================== */
 
-.storia-header {
+.storia-progress {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 100;
-  height: var(--header-height);
-  background-color: var(--color-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.storia-header__logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: calc(var(--header-height) - 4px);
-  padding-inline: 20px;
-}
-
-.storia-header__logo-img {
-  display: block;
-  max-height: 32px;
-  width: auto;
-  max-width: min(240px, 60vw);
-  object-fit: contain;
-}
-
-/* Barra di avanzamento lettura alla base della header (altezza 4px, colore #1A1D20) */
-.storia-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
   height: 4px;
   pointer-events: none;
   overflow: hidden;
@@ -278,10 +249,11 @@ body.is-navigating .site-main {
    Ombra Sfumata Laterale (Marea <-> MAREA - STORIA) e Transizione di Pagina
    ========================================================================== */
 
-/* Quando la sfumatura è posizionata a sinistra (MAREA - STORIA), il margine da 60px è a sinistra */
+/* Pagina "MAREA - STORIA": nessuna header, resta solo la barra di lettura 4px in alto */
 body.page--storia,
 body:has(.marea-storia-portal--left):not(:has(.marea-storia-portal--right)),
 .marea-page-slot--storia {
+  --header-height: 4px;
   --grid-margin-left: 60px;
   --grid-margin-right: 20px;
 }
@@ -492,7 +464,7 @@ body.is-page-sliding {
 }
 
 .marea-page-slot > .site-header,
-.marea-page-slot > .storia-header,
+.marea-page-slot > .storia-progress,
 .marea-page-slot > .marea-storia-portal {
   position: absolute;
 }

@@ -3,7 +3,6 @@ $homePage = $site->homePage();
 $storiaPage = $kirby->page('page://dcciokq58pcquinl') ?? $site->find('marea-storia');
 $isHomePage = $page->isHomePage();
 $isStoriaPage = $storiaPage && $page->is($storiaPage);
-$siteLogo = $isStoriaPage ? $site->logo()->toFile() : null;
 $bodyClasses = ['page--' . $page->slug()];
 if ($isHomePage) {
   $bodyClasses[] = 'page--home';
@@ -23,28 +22,17 @@ $bodyClassAttr = implode(' ', array_unique($bodyClasses));
 </head>
 <body class="<?= esc($bodyClassAttr) ?>">
   <?php if ($isStoriaPage): ?>
-    <header class="storia-header" role="banner">
-      <div class="storia-header__logo">
-        <?php if ($siteLogo): ?>
-          <img
-            class="storia-header__logo-img"
-            src="<?= esc($siteLogo->url()) ?>"
-            alt="<?= esc($siteLogo->alt()->or($site->title())->value()) ?>"
-          >
-        <?php endif ?>
-      </div>
-      <div
-        class="storia-progress"
-        role="progressbar"
-        aria-label="Avanzamento di lettura"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-        data-storia-progress
-      >
-        <div class="storia-progress__bar" data-storia-progress-bar></div>
-      </div>
-    </header>
+    <div
+      class="storia-progress"
+      role="progressbar"
+      aria-label="Avanzamento di lettura"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-storia-progress
+    >
+      <div class="storia-progress__bar" data-storia-progress-bar></div>
+    </div>
   <?php else: ?>
     <header class="site-header">
       <?php snippet('menu') ?>
