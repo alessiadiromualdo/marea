@@ -489,9 +489,7 @@
       mobileHighlightObserver = null;
     }
 
-    const targets = Array.from(
-      document.querySelectorAll('.block-heading:has(.block-heading__bullet[class*="block-heading__bullet--"]), .collection-card')
-    );
+    const targets = Array.from(document.querySelectorAll('.collection-card'));
 
     if (!targets.length) return;
 
@@ -570,6 +568,35 @@
     syncReadingProgress();
   });
 
+  // Feedback visivo evidente sul pallino dei titoli al click/tap su mobile
+  document.addEventListener('click', (event) => {
+    if (!mobileHighlightQuery.matches) return;
+    if (!(event.target instanceof Element)) return;
+    const heading = event.target.closest('.block-heading');
+    if (!heading) return;
+    const bullet = heading.querySelector('.block-heading__bullet[class*="block-heading__bullet--"]');
+    if (!bullet) return;
+
+    const link = heading.querySelector('.block-heading__link');
+    heading.classList.add('is-tapped');
+
+    if (link && event.target.closest('.block-heading__link')) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') {
+        return;
+      }
+      const href = link.getAttribute('href');
+      if (!href) return;
+      event.preventDefault();
+      window.setTimeout(() => {
+        window.location.assign(link.href);
+      }, 240);
+    } else {
+      window.setTimeout(() => {
+        heading.classList.remove('is-tapped');
+      }, 650);
+    }
+  });
+
   // Toggle tinta colore al click sulle immagini del blocco Immagine
   document.addEventListener('click', (event) => {
     const frame = event.target instanceof Element
@@ -608,6 +635,7 @@
     if (headerList) headerList.classList.remove('is-transitioning');
     document.body.classList.remove('is-navigating', 'is-page-sliding');
     document.querySelectorAll('[data-storia-portal]').forEach((p) => p.classList.remove('is-transitioning'));
+    document.querySelectorAll('.block-heading.is-tapped').forEach((h) => h.classList.remove('is-tapped'));
     syncHeaderShortWidth();
     syncReadingProgress();
   });
