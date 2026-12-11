@@ -4,8 +4,9 @@
    - Convivenza multi-layer: unisce automaticamente i layer attivi su 00000
      quando non esiste un file combinato, oppure attribuisce i colori al file combinato
    - Colori simultanei per tutti i layer attivi
-   - Rendering puramente inline (zero inline-block -> zero problemi di kerning e a-capo)
-   - Transizione editoriale continua: FLIP di blocco + dissolvenza incrociata
+   - Layout a riposo 100% inline (zero problemi di kerning e a-capo)
+   - Transizione di ricomposizione/scomposizione fluida: FLIP parola per parola
+     con misurazione Range sub-pixel e interruzione continua senza stacchi
    ========================================================================== */
 
 (() => {
@@ -385,18 +386,17 @@
     return el;
   }
 
-  // Appende una lista di token inline raggruppati per (className, layer) -> kerning e a-capo 100% nativi
-  function appendGroupedTokens(container, items, hasCap, startsWithSpace, collectTailNodes) {
+  // Appende una lista di token inline raggruppati per layer -> kerning e a-capo 100% nativi
+  function appendGroupedTokens(container, items, hasCap, startsWithSpace) {
     const groups = [];
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       const needsLeadingSpace = i > 0 || (hasCap && startsWithSpace);
       const prev = groups.length > 0 ? groups[groups.length - 1] : null;
-      if (prev && prev.kind === item.kind && prev.layer === item.layer) {
+      if (prev && prev.layer === item.layer) {
         prev.words.push(item.value);
       } else {
         groups.push({
-          kind: item.kind,
           layer: item.layer,
           words: [item.value],
           leadingSpace: needsLeadingSpace,
@@ -408,33 +408,231 @@
       const group = groups[g];
       const text = (group.leadingSpace ? ' ' : '') + group.words.join(' ');
 
-      if (group.kind === 'prefix' && !group.layer) {
+      if (!group.layer) {
         container.appendChild(document.createTextNode(text));
         continue;
       }
 
       const span = document.createElement('span');
+      span.className = 'story-layer-span';
+      span.style.setProperty('--story-layer-color', LAYER_COLORS[group.layer] || 'var(--color-ink)');
       span.textContent = text;
-
-      const classes = [];
-      if (group.layer) {
-        classes.push('story-layer-span');
-        span.style.setProperty('--story-layer-color', LAYER_COLORS[group.layer] || 'var(--color-ink)');
-      }
-      if (group.kind === 'equal') {
-        classes.push('story-tail', 'story-tail--equal');
-      } else if (group.kind === 'insert') {
-        classes.push('story-tail', 'story-tail--in');
-      }
-
-      if (classes.length > 0) {
-        span.className = classes.join(' ');
-      }
-      if (collectTailNodes && (group.kind === 'equal' || group.kind === 'insert')) {
-        collectTailNodes.push(span);
-      }
       container.appendChild(span);
     }
+  }
+
+  // Abbina le operazioni di diff preservando le parole invariate nello stem (es. "vivi." -> "vivi,")
+  function pairDiffOps(ops, oldTokens, newTokens) {
+    const paired = [];
+    let oi = 0;
+    let ni = 0;
+    let k = 0;
+    let insertHunkId = 0;
+    let deleteHunkId = 0;
+
+    while (k < ops.length) {
+      if (ops[k].type === 'equal') {
+        paired.push({
+          kind: 'equal',
+          oldIdx: oi,
+          newIdx: ni,
+          token: newTokens[ni],
+          oldLayer: oldTokens[oi] ? oldTokens[oi].layer : null,
+        });
+        oi++;
+        ni++;
+        k++;
+        continue;
+      }
+
+      const dels = [];
+      const ins = [];
+      while (k < ops.length && ops[k].type !== 'equal') {
+        if (ops[k].type === 'delete') {
+          dels.push({ oldIdx: oi, token: oldTokens[oi] });
+          oi++;
+        } else {
+          ins.push({ newIdx: ni, token: newTokens[ni] });
+          ni++;
+        }
+        k++;
+      }
+
+      const matchedInsForDel = new Map();
+      const usedIns = new Set();
+      let lastInsPos = -1;
+
+      if (dels.length > 0 && ins.length > 0) {
+        for (let di = 0; di < dels.length; di++) {
+          const dStem = wordStem(dels[di].token.value);
+          if (!dStem) continue;
+          for (let ii = lastInsPos + 1; ii < ins.length; ii++) {
+            if (usedIns.has(ii)) continue;
+            if (wordStem(ins[ii].token.value) === dStem) {
+              matchedInsForDel.set(di, ii);
+              usedIns.add(ii);
+              lastInsPos = ii;
+              break;
+            }
+          }
+        }
+      }
+
+      let delOrder = 0;
+      const hasUnmatchedDel = dels.length > matchedInsForDel.size;
+      const curDelHunk = hasUnmatchedDel ? deleteHunkId++ : -1;
+      for (let di = 0; di < dels.length; di++) {
+        if (matchedInsForDel.has(di)) {
+          const ii = matchedInsForDel.get(di);
+          paired.push({
+            kind: 'equal',
+            oldIdx: dels[di].oldIdx,
+            newIdx: ins[ii].newIdx,
+            token: ins[ii].token,
+            oldLayer: dels[di].token.layer,
+          });
+        } else {
+          paired.push({
+            kind: 'delete',
+            oldIdx: dels[di].oldIdx,
+            token: dels[di].token,
+            hunkIdx: curDelHunk,
+            idxInHunk: delOrder++,
+          });
+        }
+      }
+
+      let insOrder = 0;
+      const hasUnmatchedIns = ins.length > usedIns.size;
+      const curInsHunk = hasUnmatchedIns ? insertHunkId++ : -1;
+      for (let ii = 0; ii < ins.length; ii++) {
+        if (usedIns.has(ii)) continue;
+        paired.push({
+          kind: 'insert',
+          newIdx: ins[ii].newIdx,
+          token: ins[ii].token,
+          hunkIdx: curInsHunk,
+          idxInHunk: insOrder++,
+        });
+      }
+    }
+
+    return paired;
+  }
+
+  // Calibra l'offset sub-pixel tra il box assoluto di .story-word e il rect reale dei glifi (Range)
+  function measureGlyphOffset(blockEl) {
+    const probe = document.createElement('span');
+    probe.className = 'story-word story-measure-probe';
+    probe.setAttribute('aria-hidden', 'true');
+    probe.textContent = 'H';
+    blockEl.appendChild(probe);
+
+    const spanRect = probe.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(probe.firstChild);
+    const textRect = range.getClientRects()[0] || range.getBoundingClientRect();
+
+    blockEl.removeChild(probe);
+    return {
+      x: textRect.left - spanRect.left,
+      y: textRect.top - spanRect.top,
+    };
+  }
+
+  // Misura le coordinate esatte (viewport) di ogni parola di un blocco senza alterare il DOM inline
+  function measureBlockWordRects(blockEl) {
+    const textNodes = [];
+    const walker = document.createTreeWalker(blockEl, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (
+          parent &&
+          (parent.closest('.block-story__dropcap') ||
+            parent.closest('.story-stage') ||
+            parent.closest('.story-measure-probe'))
+        ) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.length > 0) {
+        textNodes.push(node);
+      }
+    }
+
+    const rects = [];
+    const range = document.createRange();
+    let inWord = false;
+    let startNode = null;
+    let startOffset = 0;
+    let endNode = null;
+    let endOffset = 0;
+
+    const flushWord = () => {
+      if (!inWord || !startNode || !endNode) return;
+      range.setStart(startNode, startOffset);
+      range.setEnd(endNode, endOffset);
+      const r = range.getClientRects()[0] || range.getBoundingClientRect();
+      rects.push({
+        left: r.left,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+      });
+      inWord = false;
+      startNode = null;
+      endNode = null;
+    };
+
+    for (let ni = 0; ni < textNodes.length; ni++) {
+      const tNode = textNodes[ni];
+      const str = tNode.nodeValue;
+      for (let ci = 0; ci < str.length; ci++) {
+        const isSpace = /\s/.test(str[ci]);
+        if (isSpace) {
+          if (inWord) flushWord();
+        } else {
+          if (!inWord) {
+            inWord = true;
+            startNode = tNode;
+            startOffset = ci;
+          }
+          endNode = tNode;
+          endOffset = ci + 1;
+        }
+      }
+    }
+    if (inWord) flushWord();
+
+    return rects;
+  }
+
+  // Se una transizione viene interrotta a metà, cattura la posizione visiva corrente delle parole sullo stage
+  function captureLiveStageWordRects(blockEl, glyphOffset) {
+    const stage = blockEl.querySelector(':scope > .story-stage');
+    if (!stage) return null;
+    const words = stage.querySelectorAll('[data-token-idx]');
+    if (!words.length) return null;
+
+    const rects = [];
+    for (let i = 0; i < words.length; i++) {
+      const wEl = words[i];
+      const idx = Number(wEl.dataset.tokenIdx);
+      if (!Number.isFinite(idx)) continue;
+      const r = wEl.getBoundingClientRect();
+      rects[idx] = {
+        left: r.left + glyphOffset.x,
+        top: r.top + glyphOffset.y,
+        width: r.width,
+        height: r.height,
+      };
+    }
+    return rects;
   }
 
   function initMareaStory(root = document) {
@@ -621,8 +819,8 @@
       }
 
       // Costruisce un blocco pronto (statico o con span colore inline già visibili)
-      function renderBlockElement(blockState, isFirstParagraph) {
-        if (blockState.isStatic) {
+      function renderBlockElement(blockState, isFirstParagraph, wrapReal = false) {
+        if (blockState.isStatic && !wrapReal) {
           return createStaticBlockElement(blockState, isFirstParagraph && useDropcap);
         }
 
@@ -638,12 +836,16 @@
           el.appendChild(capEl);
         }
 
-        const items = blockState.tokens.map((t) => ({
-          kind: 'prefix',
-          value: t.value,
-          layer: t.layer,
-        }));
-        appendGroupedTokens(el, items, Boolean(blockState.cap), blockState.startsWithSpace, null);
+        const targetContainer = wrapReal ? document.createElement('span') : el;
+        if (wrapReal) {
+          targetContainer.className = 'story-block__real';
+        }
+
+        appendGroupedTokens(targetContainer, blockState.tokens, Boolean(blockState.cap), blockState.startsWithSpace);
+
+        if (wrapReal) {
+          el.appendChild(targetContainer);
+        }
         return el;
       }
 
@@ -651,16 +853,19 @@
       let currentState = buildState(currentKey);
       let cleanupTimers = [];
       let pendingRafs = [];
-      let activeGhosts = [];
+      let activeStages = [];
 
-      function removeGhosts() {
-        for (let i = 0; i < activeGhosts.length; i++) {
-          const g = activeGhosts[i];
-          if (g && g.parentNode) {
-            g.parentNode.removeChild(g);
+      function finishStages() {
+        for (let i = 0; i < activeStages.length; i++) {
+          const { blockEl, stageEl } = activeStages[i];
+          if (blockEl) {
+            blockEl.classList.remove('story-block--animating');
+          }
+          if (stageEl && stageEl.parentNode) {
+            stageEl.parentNode.removeChild(stageEl);
           }
         }
-        activeGhosts = [];
+        activeStages = [];
       }
 
       function clearPending() {
@@ -668,7 +873,7 @@
         cleanupTimers = [];
         pendingRafs.forEach((id) => window.cancelAnimationFrame(id));
         pendingRafs = [];
-        removeGhosts();
+        finishStages();
       }
 
       function renderInstantState(targetState) {
@@ -676,7 +881,7 @@
         const frag = document.createDocumentFragment();
         const firstPIdx = targetState.blocks.findIndex((b) => b.tag === 'p');
         targetState.blocks.forEach((b, bIdx) => {
-          const el = renderBlockElement(b, bIdx === firstPIdx);
+          const el = renderBlockElement(b, bIdx === firstPIdx, false);
           if (el) frag.appendChild(el);
         });
         contentEl.innerHTML = '';
@@ -705,12 +910,11 @@
           return;
         }
 
-        clearPending();
-
         const oldState = currentState;
         const newState = buildState(targetBits);
 
         if (reduceMotionQuery.matches) {
+          clearPending();
           renderInstantState(newState);
           return;
         }
@@ -719,160 +923,75 @@
         const newBlocks = newState.blocks;
         const firstNewPIdx = newBlocks.findIndex((b) => b.tag === 'p');
 
-        // Step 0: misura le posizioni correnti dei blocchi visibili e l'ancora di scroll
+        // Step 0: misura posizioni correnti (inclusi stage in corso per interruzioni 100% continue)
         const vh = window.innerHeight || 800;
         const currentChildren = Array.from(contentEl.children);
         const visibleIndices = new Set();
-        const oldBlockTops = new Map();
+        const oldBlockRects = new Map();
+        const oldWordRectsMap = new Map();
         let anchorIdx = -1;
         let anchorOldTop = 0;
 
         for (let bIdx = 0; bIdx < currentChildren.length; bIdx++) {
-          const rect = currentChildren[bIdx].getBoundingClientRect();
+          const child = currentChildren[bIdx];
+          const rect = child.getBoundingClientRect();
           if (anchorIdx === -1 && rect.bottom > 0 && rect.top < vh) {
             anchorIdx = bIdx;
             anchorOldTop = rect.top;
           }
           if (rect.bottom >= -VIEWPORT_BUFFER && rect.top <= vh + VIEWPORT_BUFFER) {
             visibleIndices.add(bIdx);
-            oldBlockTops.set(bIdx, rect.top);
+            oldBlockRects.set(bIdx, rect);
           }
         }
 
-        // Step 1: costruisce il nuovo DOM (tutto inline, con colori simultanei su tutti i blocchi)
+        // Determina quali blocchi visibili cambiano davvero e misura le coordinate delle parole prima del cambio
+        const changedIndices = new Set();
+        visibleIndices.forEach((bIdx) => {
+          const newB = newBlocks[bIdx];
+          const oldB = oldBlocks[bIdx];
+          if (
+            newB &&
+            oldB &&
+            oldB.tag === newB.tag &&
+            TEXT_DIFF_TAGS.has(newB.tag) &&
+            tokensSignature(oldB) !== tokensSignature(newB)
+          ) {
+            changedIndices.add(bIdx);
+            const child = currentChildren[bIdx];
+            if (child) {
+              let liveRects = null;
+              if (child.classList.contains('story-block--animating')) {
+                const glyphOffset = measureGlyphOffset(child);
+                liveRects = captureLiveStageWordRects(child, glyphOffset);
+              }
+              oldWordRectsMap.set(bIdx, liveRects || measureBlockWordRects(child));
+            }
+          }
+        });
+
+        clearPending();
+
+        // Step 1: costruisce il nuovo DOM puramente inline (layout definitivo esatto)
         const frag = document.createDocumentFragment();
         const blockShiftPairs = [];
-        const tailNodes = [];
-        const ghostNodes = [];
+        const newBlockEls = new Map();
 
         newBlocks.forEach((newB, bIdx) => {
-          const isVisible = visibleIndices.has(bIdx);
-          const oldB = oldBlocks[bIdx] && oldBlocks[bIdx].tag === newB.tag ? oldBlocks[bIdx] : null;
-          const isChanged =
-            isVisible &&
-            TEXT_DIFF_TAGS.has(newB.tag) &&
-            oldB !== null &&
-            tokensSignature(oldB) !== tokensSignature(newB);
-
-          if (!isChanged) {
-            const el = renderBlockElement(newB, bIdx === firstNewPIdx);
-            if (el) {
-              frag.appendChild(el);
-              if (isVisible && oldBlockTops.has(bIdx)) {
-                blockShiftPairs.push({ el, oldTop: oldBlockTops.get(bIdx) });
-              }
+          const isChanged = changedIndices.has(bIdx);
+          const el = renderBlockElement(newB, bIdx === firstNewPIdx, isChanged);
+          if (el) {
+            frag.appendChild(el);
+            newBlockEls.set(bIdx, el);
+            if (visibleIndices.has(bIdx) && oldBlockRects.has(bIdx)) {
+              blockShiftPairs.push({ el, oldTop: oldBlockRects.get(bIdx).top });
             }
-            return;
-          }
-
-          const oldWords = oldB.tokens.map((t) => t.value);
-          const newWords = newB.tokens.map((t) => t.value);
-          const ops = computeWordDiff(oldWords, newWords);
-
-          // Trova il primo indice in cui cambia la parola oppure il suo colore di layer
-          let firstChangeIdx = -1;
-          let oi = 0;
-          let ni = 0;
-          for (let k = 0; k < ops.length; k++) {
-            if (ops[k].type !== 'equal') {
-              firstChangeIdx = k;
-              break;
-            }
-            if ((oldB.tokens[oi] && oldB.tokens[oi].layer) !== (newB.tokens[ni] && newB.tokens[ni].layer)) {
-              firstChangeIdx = k;
-              break;
-            }
-            oi++;
-            ni++;
-          }
-
-          if (firstChangeIdx === -1) {
-            const el = renderBlockElement(newB, bIdx === firstNewPIdx);
-            if (el) {
-              frag.appendChild(el);
-              if (oldBlockTops.has(bIdx)) {
-                blockShiftPairs.push({ el, oldTop: oldBlockTops.get(bIdx) });
-              }
-            }
-            return;
-          }
-
-          const el = document.createElement(newB.tag);
-          el.className = 'story-block--animating';
-
-          if (newB.cap) {
-            const capEl = document.createElement('span');
-            capEl.className = 'block-story__dropcap';
-            if (newB.capLayer) {
-              capEl.classList.add('block-story__dropcap--tinted');
-              capEl.style.setProperty('--story-layer-color', LAYER_COLORS[newB.capLayer] || 'var(--color-ink)');
-            }
-            capEl.textContent = newB.cap;
-            el.appendChild(capEl);
-          }
-
-          const renderedItems = [];
-          let newTokenIdx = 0;
-          for (let k = 0; k < ops.length; k++) {
-            const op = ops[k];
-            if (op.type === 'delete') continue;
-            const tok = newB.tokens[newTokenIdx++];
-            const kind = k < firstChangeIdx ? 'prefix' : op.type === 'insert' ? 'insert' : 'equal';
-            renderedItems.push({
-              kind,
-              value: tok.value,
-              layer: tok.layer,
-            });
-          }
-
-          appendGroupedTokens(el, renderedItems, Boolean(newB.cap), newB.startsWithSpace, tailNodes);
-
-          // Ghost della vecchia coda (mantiene i colori dei layer precedenti durante la dissolvenza)
-          const oldTailTokens = oldB.tokens.slice(firstChangeIdx);
-          if (oldTailTokens.length > 0) {
-            const ghost = document.createElement('span');
-            ghost.className = 'story-block-ghost';
-            ghost.setAttribute('aria-hidden', 'true');
-
-            if (oldB.cap) {
-              const ghostCap = document.createElement('span');
-              ghostCap.className = 'block-story__dropcap story-ghost-hidden';
-              ghostCap.textContent = oldB.cap;
-              ghost.appendChild(ghostCap);
-            }
-
-            if (firstChangeIdx > 0) {
-              const hiddenPrefix = document.createElement('span');
-              hiddenPrefix.className = 'story-ghost-hidden';
-              const prefixText =
-                (oldB.cap && oldB.startsWithSpace ? ' ' : '') +
-                oldB.tokens.slice(0, firstChangeIdx).map((t) => t.value).join(' ');
-              hiddenPrefix.textContent = prefixText;
-              ghost.appendChild(hiddenPrefix);
-            }
-
-            const tailStartHasSpace = firstChangeIdx > 0 || (Boolean(oldB.cap) && oldB.startsWithSpace);
-            const ghostTailItems = oldTailTokens.map((t) => ({
-              kind: 'prefix',
-              value: t.value,
-              layer: t.layer,
-            }));
-            appendGroupedTokens(ghost, ghostTailItems, true, tailStartHasSpace, null);
-
-            el.appendChild(ghost);
-            ghostNodes.push(ghost);
-          }
-
-          frag.appendChild(el);
-          if (oldBlockTops.has(bIdx)) {
-            blockShiftPairs.push({ el, oldTop: oldBlockTops.get(bIdx) });
           }
         });
 
         contentEl.classList.remove('is-layers-settled');
         contentEl.innerHTML = '';
         contentEl.appendChild(frag);
-        activeGhosts = ghostNodes;
 
         currentState = newState;
         currentKey = targetBits;
@@ -887,7 +1006,164 @@
           }
         }
 
-        // Step 2 (FLIP Invert) a livello di blocco
+        // Step 2: costruisce lo stage di ricomposizione/scomposizione parola per parola sui blocchi cambiati
+        const movingWordSpecs = [];
+        const enteringWordSpecs = [];
+        const leavingWordSpecs = [];
+        const createdStages = [];
+
+        changedIndices.forEach((bIdx) => {
+          const el = newBlockEls.get(bIdx);
+          const oldB = oldBlocks[bIdx];
+          const newB = newBlocks[bIdx];
+          const oldBlockRect = oldBlockRects.get(bIdx);
+          const oldWordRects = oldWordRectsMap.get(bIdx);
+          if (!el || !oldB || !newB || !oldBlockRect || !oldWordRects) return;
+
+          const newBlockRect = el.getBoundingClientRect();
+          const newOriginLeft = newBlockRect.left + el.clientLeft;
+          const newOriginTop = newBlockRect.top + el.clientTop;
+          const oldOriginLeft = oldBlockRect.left + el.clientLeft;
+          const oldOriginTop = oldBlockRect.top + el.clientTop;
+          const glyphOffset = measureGlyphOffset(el);
+          const newWordRects = measureBlockWordRects(el);
+
+          const oldWords = oldB.tokens.map((t) => t.value);
+          const newWords = newB.tokens.map((t) => t.value);
+          const ops = computeWordDiff(oldWords, newWords);
+          const paired = pairDiffOps(ops, oldB.tokens, newB.tokens);
+
+          const stage = document.createElement('span');
+          stage.className = 'story-stage';
+          stage.setAttribute('aria-hidden', 'true');
+
+          // Trova la prima coordinata di ciascun hunk di inserimento per orientare la ricomposizione
+          const insertHunkOrigins = new Map();
+          for (let i = 0; i < paired.length; i++) {
+            const p = paired[i];
+            if (p.kind === 'insert' && !insertHunkOrigins.has(p.hunkIdx)) {
+              const r = newWordRects[p.newIdx];
+              if (r) {
+                insertHunkOrigins.set(p.hunkIdx, {
+                  x: r.left - newOriginLeft,
+                  y: r.top - newOriginTop,
+                });
+              }
+            }
+          }
+
+          let moveWaveIdx = 0;
+
+          for (let i = 0; i < paired.length; i++) {
+            const item = paired[i];
+
+            if (item.kind === 'equal') {
+              const newR = newWordRects[item.newIdx];
+              if (!newR) continue;
+              const oldR = oldWordRects[item.oldIdx];
+
+              const newRelX = newR.left - newOriginLeft - glyphOffset.x;
+              const newRelY = newR.top - newOriginTop - glyphOffset.y;
+
+              const span = document.createElement('span');
+              span.className = 'story-word';
+              span.dataset.tokenIdx = String(item.newIdx);
+              span.textContent = item.token.value;
+              span.style.left = `${newRelX.toFixed(2)}px`;
+              span.style.top = `${newRelY.toFixed(2)}px`;
+
+              if (item.token.layer) {
+                span.classList.add('story-word--tinted');
+                span.style.setProperty('--story-layer-color', LAYER_COLORS[item.token.layer] || 'var(--color-ink)');
+              }
+
+              if (oldR) {
+                const oldRelX = oldR.left - oldOriginLeft - glyphOffset.x;
+                const oldRelY = oldR.top - oldOriginTop - glyphOffset.y;
+                const dx = oldRelX - newRelX;
+                const dy = oldRelY - newRelY;
+
+                if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+                  const crossLine = Math.abs(dy) > 10;
+                  const delay = Math.min(110, moveWaveIdx * 3.5);
+                  const dur = crossLine ? 680 : 600;
+                  moveWaveIdx++;
+                  span.style.setProperty('--word-delay', `${delay.toFixed(1)}ms`);
+                  span.style.setProperty('--word-dur', `${dur}ms`);
+                  span.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+                  movingWordSpecs.push(span);
+                }
+              }
+
+              stage.appendChild(span);
+              continue;
+            }
+
+            if (item.kind === 'insert') {
+              const newR = newWordRects[item.newIdx];
+              if (!newR) continue;
+
+              const newRelX = newR.left - newOriginLeft - glyphOffset.x;
+              const newRelY = newR.top - newOriginTop - glyphOffset.y;
+              const origin = insertHunkOrigins.get(item.hunkIdx);
+              const wrappedLine = origin && newR.top - newOriginTop > origin.y + 10;
+              const inDx = wrappedLine ? -10 : -14;
+              const inDy = wrappedLine ? -5 : 4;
+              const delay = 55 + Math.min(165, item.idxInHunk * 14);
+
+              const span = document.createElement('span');
+              span.className = 'story-word story-word--in';
+              span.dataset.tokenIdx = String(item.newIdx);
+              span.textContent = item.token.value;
+              span.style.left = `${newRelX.toFixed(2)}px`;
+              span.style.top = `${newRelY.toFixed(2)}px`;
+              span.style.setProperty('--word-delay', `${delay}ms`);
+              span.style.transform = `translate3d(${inDx}px, ${inDy}px, 0) scale(0.93)`;
+
+              if (item.token.layer) {
+                span.classList.add('story-word--tinted');
+                span.style.setProperty('--story-layer-color', LAYER_COLORS[item.token.layer] || 'var(--color-ink)');
+              }
+
+              stage.appendChild(span);
+              enteringWordSpecs.push(span);
+              continue;
+            }
+
+            if (item.kind === 'delete') {
+              const oldR = oldWordRects[item.oldIdx];
+              if (!oldR) continue;
+
+              const oldRelX = oldR.left - oldOriginLeft - glyphOffset.x;
+              const oldRelY = oldR.top - oldOriginTop - glyphOffset.y;
+              const delay = Math.min(70, item.idxInHunk * 8);
+
+              const span = document.createElement('span');
+              span.className = 'story-word story-word--out';
+              span.textContent = item.token.value;
+              span.style.left = `${oldRelX.toFixed(2)}px`;
+              span.style.top = `${oldRelY.toFixed(2)}px`;
+              span.style.setProperty('--word-delay', `${delay}ms`);
+              span.style.transform = 'translate3d(0, 0, 0) scale(1)';
+
+              if (item.token.layer) {
+                span.classList.add('story-word--tinted');
+                span.style.setProperty('--story-layer-color', LAYER_COLORS[item.token.layer] || 'var(--color-ink)');
+              }
+
+              stage.appendChild(span);
+              leavingWordSpecs.push(span);
+            }
+          }
+
+          el.classList.add('story-block--animating');
+          el.appendChild(stage);
+          createdStages.push({ blockEl: el, stageEl: stage });
+        });
+
+        activeStages = createdStages;
+
+        // Step 3 (FLIP Invert) a livello di blocco
         const blockMeasurements = blockShiftPairs.map((pair) => ({
           el: pair.el,
           oldTop: pair.oldTop,
@@ -898,47 +1174,45 @@
         for (let i = 0; i < blockMeasurements.length; i++) {
           const { el, oldTop, newTop } = blockMeasurements[i];
           const dy = oldTop - newTop;
-          if (Math.abs(dy) > 0.5 && Math.abs(dy) < 520) {
+          if (Math.abs(dy) > 0.5 && Math.abs(dy) < 720) {
             el.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
             movedBlocks.push(el);
           }
         }
 
-        // Step 3 (FLIP Play): doppio requestAnimationFrame
+        // Step 4 (FLIP Play): doppio requestAnimationFrame
         const raf1 = window.requestAnimationFrame(() => {
           const raf2 = window.requestAnimationFrame(() => {
             for (let i = 0; i < movedBlocks.length; i++) {
               movedBlocks[i].classList.add('story-block--moving');
               movedBlocks[i].style.transform = 'translate3d(0, 0, 0)';
             }
-            for (let i = 0; i < ghostNodes.length; i++) {
-              ghostNodes[i].classList.add('is-leaving');
+            for (let i = 0; i < movingWordSpecs.length; i++) {
+              movingWordSpecs[i].classList.add('story-word--move');
+              movingWordSpecs[i].style.transform = 'translate3d(0, 0, 0)';
             }
-            for (let i = 0; i < tailNodes.length; i++) {
-              tailNodes[i].classList.add('is-entering');
+            for (let i = 0; i < enteringWordSpecs.length; i++) {
+              enteringWordSpecs[i].classList.add('is-active');
+              enteringWordSpecs[i].style.transform = 'translate3d(0, 0, 0) scale(1)';
+            }
+            for (let i = 0; i < leavingWordSpecs.length; i++) {
+              leavingWordSpecs[i].classList.add('is-active');
+              leavingWordSpecs[i].style.transform = 'translate3d(8px, -4px, 0) scale(0.91)';
             }
           });
           pendingRafs.push(raf2);
         });
         pendingRafs.push(raf1);
 
-        // Rimuove i ghost a dissolvenza completata
-        if (ghostNodes.length > 0) {
-          cleanupTimers.push(
-            window.setTimeout(() => {
-              removeGhosts();
-            }, 440)
-          );
-        }
-
-        // Rilascia i layer GPU dopo la fine della curva bezier (zero cambio di layout)
+        // Passaggio invisibile dallo stage al testo inline nativo a curva completata
         cleanupTimers.push(
           window.setTimeout(() => {
+            finishStages();
             for (let i = 0; i < movedBlocks.length; i++) {
               movedBlocks[i].classList.remove('story-block--moving');
               movedBlocks[i].style.transform = '';
             }
-          }, 720)
+          }, 860)
         );
 
         // Una volta rese evidenti le modifiche colorate, le riporta dolcemente al colore #1A1D20

@@ -1639,37 +1639,79 @@ body.is-page-sliding {
   color: var(--color-ink);
 }
 
-/* Transizione editoriale continua: FLIP di blocco + dissolvenza inline senza scatti */
+/* Transizione di ricomposizione/scomposizione fluida: FLIP parola per parola senza stacchi */
 .story-block--animating {
   position: relative;
 }
 
-.story-block--moving {
-  will-change: transform;
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+.story-block__real {
+  display: inline;
 }
 
-.story-block-ghost {
+.story-block--animating > .story-block__real {
+  visibility: hidden;
+}
+
+.story-block--moving {
+  will-change: transform;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.story-word {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
-  margin: 0;
-  padding: 0;
+  white-space: nowrap;
   pointer-events: none;
-  user-select: none;
-  color: inherit;
-  opacity: 1;
-  will-change: opacity;
-  transition: opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: left center;
 }
 
-.story-block-ghost.is-leaving {
-  opacity: 0;
-}
-
-.story-ghost-hidden {
+.story-measure-probe {
   visibility: hidden;
+}
+
+.story-word--tinted {
+  color: var(--story-layer-color, var(--color-ink));
+  transition: color 1.2s ease;
+}
+
+.story-word--move {
+  will-change: transform;
+  transition:
+    transform var(--word-dur, 660ms) cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
+    color 0.55s ease;
+}
+
+.story-word--in {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform var(--word-dur, 540ms) cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
+    opacity var(--word-fade, 420ms) cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
+    color 1.2s ease;
+}
+
+.story-word--in.is-active {
+  opacity: 1;
+}
+
+.story-word--out {
+  opacity: 1;
+  will-change: transform, opacity;
+  transition:
+    transform var(--word-dur, 300ms) cubic-bezier(0.4, 0, 0.2, 1) var(--word-delay, 0ms),
+    opacity var(--word-fade, 260ms) cubic-bezier(0.4, 0, 0.2, 1) var(--word-delay, 0ms);
+}
+
+.story-word--out.is-active {
+  opacity: 0;
 }
 
 .story-layer-span {
@@ -1683,41 +1725,20 @@ body.is-page-sliding {
   color: var(--color-ink);
 }
 
-.story-tail {
-  display: inline;
-  opacity: 0;
-}
-
-.story-tail--equal {
-  transition:
-    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
-    color 1.2s ease;
-}
-
-.story-tail--in {
-  transition:
-    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
-    color 1.2s ease;
-}
-
-.story-tail.is-entering {
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .story-block--moving,
-  .story-block-ghost,
-  .story-tail--equal,
-  .story-tail--in {
+  .story-word--move,
+  .story-word--in,
+  .story-word--out {
     transition: none;
     transform: none;
   }
 
-  .story-tail {
-    opacity: 1;
+  .story-block--animating > .story-block__real {
+    visibility: visible;
   }
 
-  .story-block-ghost {
+  .story-stage {
     display: none;
   }
 }
