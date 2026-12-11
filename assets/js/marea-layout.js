@@ -285,25 +285,20 @@
 
     const goingForward = side === 'right'; // destra -> sinistra (Marea -> MAREA - STORIA)
     if (goingForward) {
-      // Pagina corrente a sinistra, nuova pagina a destra: trasla da 0 a -100vw
+      // Pagina corrente a sinistra, nuova pagina a destra: trasla da 0 a -50%
       track.appendChild(currentSlotData.slot);
       track.appendChild(nextSlotData.slot);
       track.style.transform = 'translate3d(0, 0, 0)';
     } else {
-      // Nuova pagina a sinistra, pagina corrente a destra: trasla da -100vw a 0
+      // Nuova pagina a sinistra, pagina corrente a destra: trasla da -50% a 0
       track.appendChild(nextSlotData.slot);
       track.appendChild(currentSlotData.slot);
-      track.style.transform = 'translate3d(-100vw, 0, 0)';
+      track.style.transform = 'translate3d(-50%, 0, 0)';
     }
 
     stage.appendChild(track);
     document.body.classList.add('is-page-sliding');
     document.body.appendChild(stage);
-
-    // Azzera lo scroll sotto lo stage fisso così la pagina entrante è già a scrollY=0 senza scatti finali
-    if (currentScrollY > 0) {
-      window.scrollTo(0, 0);
-    }
 
     // Pre-inizializza i componenti della pagina entrante così grafico/slider/diagrammi sono già pronti
     initComponentScripts(nextSlotData.slot);
@@ -311,7 +306,8 @@
     // Forza layout e attendi 2 frame affinché i layer GPU siano completamente rasterizzati prima di muovere
     void track.offsetWidth;
 
-    const targetTransform = goingForward ? 'translate3d(-100vw, 0, 0)' : 'translate3d(0, 0, 0)';
+    const isCompactViewport = window.matchMedia('(max-width: 720px)').matches;
+    const targetTransform = goingForward ? 'translate3d(-50%, 0, 0)' : 'translate3d(0, 0, 0)';
 
     await new Promise((resolve) => {
       let done = false;
@@ -330,12 +326,15 @@
 
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
+          if (currentSlotData.portalEl) {
+            currentSlotData.portalEl.classList.add('is-transitioning');
+          }
           track.classList.add('is-sliding');
           track.style.transform = targetTransform;
         });
       });
 
-      window.setTimeout(finish, 1350);
+      window.setTimeout(finish, isCompactViewport ? 900 : 1350);
     });
 
     // Riporta gli elementi della nuova pagina direttamente nel body in un unico frame senza alcuno stacco
@@ -352,6 +351,10 @@
 
     document.body.insertBefore(fragment, stage);
     stage.remove();
+
+    if (currentScrollY > 0 || window.scrollY > 0) {
+      window.scrollTo(0, 0);
+    }
 
     try {
       window.history.pushState({ mareaSpa: true }, '', targetUrl.href);
@@ -420,9 +423,7 @@
         if (isStoriaNavigating) return;
         isStoriaNavigating = true;
 
-        portal.classList.add('is-transitioning');
-
-        // Avvia subito la preparazione dello stage senza pause artificiali mentre l'ombra si allarga
+        // Avvia la preparazione dello stage; is-transitioning viene applicato dopo il montaggio nello stage per evitare interruzioni/scatti su mobile
         runSimultaneousPageSlide(targetUrl, side, portal).catch(() => {
           window.location.assign(targetUrl.href);
         });
