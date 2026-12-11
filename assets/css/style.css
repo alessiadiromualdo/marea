@@ -2406,8 +2406,8 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .lay
   }
 
   .block-intro__text {
-    font-size: 30px;
-    line-height: 1.65;
+    font-size: 36px;
+    line-height: 48.5px;
   }
 
   .block-heading--section {
