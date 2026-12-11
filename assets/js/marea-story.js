@@ -672,6 +672,7 @@
       }
 
       function renderInstantState(targetState) {
+        contentEl.classList.remove('is-layers-settled');
         const frag = document.createDocumentFragment();
         const firstPIdx = targetState.blocks.findIndex((b) => b.tag === 'p');
         targetState.blocks.forEach((b, bIdx) => {
@@ -683,6 +684,13 @@
         currentState = targetState;
         currentKey = targetState.key;
         storyEl.dataset.storyCurrent = targetState.key;
+        if (targetState.hasActiveLayers) {
+          cleanupTimers.push(
+            window.setTimeout(() => {
+              contentEl.classList.add('is-layers-settled');
+            }, 1800)
+          );
+        }
       }
 
       function tokensSignature(blockState) {
@@ -861,6 +869,7 @@
           }
         });
 
+        contentEl.classList.remove('is-layers-settled');
         contentEl.innerHTML = '';
         contentEl.appendChild(frag);
         activeGhosts = ghostNodes;
@@ -931,6 +940,17 @@
             }
           }, 720)
         );
+
+        // Una volta rese evidenti le modifiche colorate, le riporta dolcemente al colore #1A1D20
+        if (newState.hasActiveLayers) {
+          cleanupTimers.push(
+            window.setTimeout(() => {
+              if (storyEl.dataset.storyCurrent === targetBits) {
+                contentEl.classList.add('is-layers-settled');
+              }
+            }, 1800)
+          );
+        }
       }
 
       document.addEventListener('marea:layers-change', (event) => {
