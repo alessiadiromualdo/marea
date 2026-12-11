@@ -1444,6 +1444,7 @@ body.is-page-sliding {
   position: relative;
   width: min(var(--header-active-max-width), 55vw);
   max-width: 100%;
+  margin-inline: auto;
   font-family: var(--font-story);
   font-size: 18px;
   font-weight: 400;
@@ -1469,11 +1470,8 @@ body.is-page-sliding {
   margin-bottom: 0;
 }
 
-/* Gerarchia titoli, citazioni, liste e separatori Markdown nella storia (ABC Gramercy) */
+/* Gerarchia titoli Markdown nella storia (##, ###, ####, sottotitolo capitolo -) */
 .block-story h1,
-.block-story h2,
-.block-story h3,
-.block-story h4,
 .block-story h5,
 .block-story h6 {
   font-family: var(--font-story);
@@ -1491,28 +1489,81 @@ body.is-page-sliding {
   margin: 48px 0 24px;
 }
 
+/* ## — Parabole Variable Text, 14px, wght 90, centrato */
 .block-story h2 {
-  font-size: 30px;
-  font-weight: 700;
-  font-variation-settings: "wght" 700, "opsz" 30;
-  line-height: 36px;
-  margin: 40px 0 18px;
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 400;
+  font-variation-settings: "wght" 90;
+  line-height: 18px;
+  color: var(--color-ink);
+  text-align: center;
+  margin: 56px 0 8px;
 }
 
+/* ### — Parabole Variable Display, 40px, wght 116, centrato */
 .block-story h3 {
-  font-size: 24px;
-  font-weight: 700;
-  font-variation-settings: "wght" 700, "opsz" 24;
-  line-height: 30px;
-  margin: 32px 0 14px;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 400;
+  font-variation-settings: "wght" 116;
+  line-height: 44px;
+  color: var(--color-ink);
+  text-align: center;
+  margin: 0 0 32px;
 }
 
+/* #### — Parabole Variable Text, 14px, wght 90, #D9D9D9, centrato */
 .block-story h4 {
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 400;
+  font-variation-settings: "wght" 90;
+  line-height: 18px;
+  color: #D9D9D9;
+  text-align: center;
+  margin: 40px 0 24px;
+}
+
+.block-story h4.block-story__chapter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.block-story__chapter-label {
+  display: block;
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 400;
+  font-variation-settings: "wght" 90;
+  line-height: 18px;
+  color: #D9D9D9;
+  text-align: center;
+}
+
+/* Sottotitolo capitolo (- / —) posto sotto #### — Parabole Variable Text, 20px, #1A1D20, centrato */
+.block-story__chapter-title,
+.block-story h4 + ul {
+  display: block;
+  font-family: var(--font-text);
   font-size: 20px;
-  font-weight: 700;
-  font-variation-settings: "wght" 700, "opsz" 20;
-  line-height: 28px;
-  margin: 28px 0 12px;
+  font-weight: 400;
+  font-variation-settings: "wght" 64;
+  line-height: 26px;
+  color: #1A1D20;
+  text-align: center;
+}
+
+.block-story h4 + ul {
+  list-style: none;
+  padding-left: 0;
+  margin: -18px 0 24px;
+}
+
+.block-story h4 + ul li {
+  margin-bottom: 0;
 }
 
 .block-story h5,

@@ -26,6 +26,27 @@ $formatStoryHtml = static function (string $html): string {
   if ($html !== '' && function_exists('marea_typography')) {
     $html = marea_typography($html);
   }
+  if ($html !== '') {
+    // Divide "#### CAPITOLO X — Titolo" (o con "-" / "–") in etichetta sopra e sottotitolo centrato sotto
+    $html = (string)preg_replace_callback(
+      '/<h4\b([^>]*)>(.*?)<\/h4>/is',
+      static function (array $matches): string {
+        $attrs = $matches[1];
+        $inner = trim($matches[2]);
+        $parts = preg_split('/\s+(?:—|–|-)\s+/u', $inner, 2);
+        if (is_array($parts) && count($parts) === 2) {
+          $label = trim($parts[0]);
+          $subtitle = trim($parts[1]);
+          return '<h4' . $attrs . ' class="block-story__chapter">'
+            . '<span class="block-story__chapter-label">' . $label . '</span>'
+            . '<span class="block-story__chapter-title">' . $subtitle . '</span>'
+            . '</h4>';
+        }
+        return $matches[0];
+      },
+      $html
+    );
+  }
   return $html;
 };
 
