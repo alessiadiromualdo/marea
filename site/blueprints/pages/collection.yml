@@ -17,26 +17,10 @@ tabs:
       itemsDivider:
         type: line
 
-      collectionColumns:
-        label: Colonne griglia elementi
-        type: toggles
-        default: "3"
-        reset: false
-        width: 1/2
-        options:
-          - value: "2"
-            text: 2 colonne
-          - value: "3"
-            text: 3 colonne
-          - value: "4"
-            text: 4 colonne
-        help: Numero di card per riga stampate automaticamente sotto il layout.
-
       backPage:
         label: Pagina principale di ritorno
         type: pagepicker
         multiple: false
-        width: 1/2
         help: Pagina a cui punta il link di navigazione in alto (es. Risma). Se vuoto viene rilevata automaticamente.
 
       items:

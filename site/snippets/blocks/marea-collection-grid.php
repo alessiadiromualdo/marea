@@ -13,12 +13,9 @@ $limit = $block->limit()->toInt();
 if ($limit > 0) {
   $items = $items->limit($limit);
 }
-
-$columns = (int)$block->columns()->or('3')->value();
 ?>
 <div class="block-collection-grid">
   <?php snippet('collection-cards', [
-    'items'   => $items,
-    'columns' => $columns,
+    'items' => $items,
   ]) ?>
 </div>

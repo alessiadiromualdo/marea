@@ -1,6 +1,5 @@
 <?php
 $items = $page->children()->listed();
-$columns = (int)$page->collectionColumns()->or('3')->value();
 
 $hasInlineGrid = false;
 foreach ($page->layout()->toLayouts() as $layoutRow) {
@@ -34,8 +33,7 @@ foreach ($page->layout()->toLayouts() as $layoutRow) {
     <?php if (!$hasInlineGrid && $items->isNotEmpty()): ?>
       <section class="collection-archive" aria-label="<?= $page->title()->html() ?>">
         <?php snippet('collection-cards', [
-          'items'   => $items,
-          'columns' => $columns,
+          'items' => $items,
         ]) ?>
       </section>
     <?php endif ?>
