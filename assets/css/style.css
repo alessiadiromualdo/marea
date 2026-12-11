@@ -1441,6 +1441,7 @@ body.is-page-sliding {
    ========================================================================== */
 
 .block-story {
+  position: relative;
   width: min(var(--header-active-max-width), 55vw);
   max-width: 100%;
   font-family: var(--font-story);
@@ -1594,7 +1595,7 @@ body.is-page-sliding {
 /* Effetto assemblaggio fluido con riarrangiamento FLIP leggero e testo colorato momentaneamente */
 .story-block--moving {
   will-change: transform;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--move-delay, 0ms);
 }
 
 .story-word {
@@ -1605,20 +1606,46 @@ body.is-page-sliding {
 
 .story-word--stay.is-moving {
   will-change: transform;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--move-delay, 0ms);
 }
 
 .story-word--rewrap {
-  opacity: 0.25;
-  transform: translate3d(0, -3px, 0);
+  opacity: 0.68;
+  will-change: opacity, transform;
   transition:
-    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) var(--move-delay, 0ms),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--move-delay, 0ms);
 }
 
 .story-word--rewrap.is-entering {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+}
+
+.story-word-ghost-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+}
+
+.story-word-ghost {
+  position: absolute;
+  margin: 0;
+  white-space: pre;
+  color: var(--color-ink);
+  opacity: 0.92;
+  transform: translate3d(0, 0, 0);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.story-word-ghost.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -3px, 0);
 }
 
 .story-word--in {
@@ -1646,6 +1673,7 @@ body.is-page-sliding {
   .story-block--moving,
   .story-word--stay.is-moving,
   .story-word--rewrap,
+  .story-word-ghost,
   .story-word--in {
     transition: none;
     transform: none;

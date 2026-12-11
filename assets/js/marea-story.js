@@ -129,11 +129,15 @@
       return prefix.concat(b.map((w) => ({ type: 'insert', value: w })), suffix);
     }
     if (b.length === 0) {
-      return prefix.concat(suffix);
+      return prefix.concat(a.map((w, idx) => ({ type: 'delete', value: w, oldIdx: start + idx })), suffix);
     }
 
     if (a.length * b.length > 220000) {
-      return prefix.concat(b.map((w) => ({ type: 'insert', value: w })), suffix);
+      return prefix.concat(
+        a.map((w, idx) => ({ type: 'delete', value: w, oldIdx: start + idx })),
+        b.map((w) => ({ type: 'insert', value: w })),
+        suffix
+      );
     }
 
     const cols = b.length + 1;
@@ -162,11 +166,16 @@
         i++;
         j++;
       } else if (dp[(i + 1) * cols + j] >= dp[i * cols + (j + 1)]) {
+        middle.push({ type: 'delete', value: a[i], oldIdx: start + i });
         i++;
       } else {
         middle.push({ type: 'insert', value: b[j] });
         j++;
       }
+    }
+    while (i < a.length) {
+      middle.push({ type: 'delete', value: a[i], oldIdx: start + i });
+      i++;
     }
     while (j < b.length) {
       middle.push({ type: 'insert', value: b[j++] });
@@ -311,12 +320,21 @@
       let currentKey = storyEl.dataset.storyCurrent || '00000';
       let cleanupTimers = [];
       let pendingRafs = [];
+      let activeGhostLayer = null;
+
+      function removeGhostLayer() {
+        if (activeGhostLayer && activeGhostLayer.parentNode) {
+          activeGhostLayer.parentNode.removeChild(activeGhostLayer);
+        }
+        activeGhostLayer = null;
+      }
 
       function clearPending() {
         cleanupTimers.forEach((id) => window.clearTimeout(id));
         cleanupTimers = [];
         pendingRafs.forEach((id) => window.cancelAnimationFrame(id));
         pendingRafs = [];
+        removeGhostLayer();
       }
 
       function renderInstant(targetKey) {
@@ -397,6 +415,7 @@
         const stayPairs = [];
         const blockShiftPairs = [];
         const incomingNodes = [];
+        const deletedSpecs = [];
         const shiftY = toggledOn ? '4px' : '-4px';
 
         newBlocks.forEach((newB, bIdx) => {
@@ -451,11 +470,27 @@
           const ops = computeWordDiff(oldWords, newWords);
           const startsWithSpace = /^\s/.test(newTextForWords);
           let blockInsertIdx = 0;
+          let renderedCount = 0;
 
-          ops.forEach((op, wIdx) => {
-            if (wIdx > 0 || (hasAnchoredDropcap && startsWithSpace)) {
+          ops.forEach((op) => {
+            if (op.type === 'delete') {
+              const oldRect = oldRects.get(`${bIdx}:${op.oldIdx}`);
+              if (
+                oldRect &&
+                deletedSpecs.length < 140 &&
+                oldRect.bottom >= -40 &&
+                oldRect.top <= vh + 40
+              ) {
+                deletedSpecs.push({ value: op.value, oldRect });
+              }
+              return;
+            }
+
+            if (renderedCount > 0 || (hasAnchoredDropcap && startsWithSpace)) {
               el.appendChild(document.createTextNode(' '));
             }
+            renderedCount++;
+
             const span = document.createElement('span');
             span.textContent = op.value;
 
@@ -495,6 +530,29 @@
           }
         }
 
+        // Crea overlay leggero per le parole rimosse (dissolvenza fluida prima che il testo si richiuda)
+        const ghostNodes = [];
+        if (deletedSpecs.length > 0) {
+          const storyRect = storyEl.getBoundingClientRect();
+          const ghostLayer = document.createElement('div');
+          ghostLayer.className = 'story-word-ghost-layer';
+          ghostLayer.setAttribute('aria-hidden', 'true');
+
+          for (let i = 0; i < deletedSpecs.length; i++) {
+            const { value, oldRect } = deletedSpecs[i];
+            const ghost = document.createElement('span');
+            ghost.className = 'story-word-ghost';
+            ghost.textContent = value;
+            ghost.style.left = `${(oldRect.left - storyRect.left).toFixed(2)}px`;
+            ghost.style.top = `${(oldRect.top - storyRect.top).toFixed(2)}px`;
+            ghostLayer.appendChild(ghost);
+            ghostNodes.push(ghost);
+          }
+
+          storyEl.appendChild(ghostLayer);
+          activeGhostLayer = ghostLayer;
+        }
+
         // Step 3 (FLIP Invert): prima TUTTE le letture, poi TUTTE le scritture (zero layout thrashing)
         const stayMeasurements = stayPairs.map((pair) => ({
           el: pair.el,
@@ -510,11 +568,13 @@
         const movedStayNodes = [];
         const wrappedNodes = [];
         const movedBlocks = [];
+        const moveDelay = ghostNodes.length > 0 && !toggledOn ? '40ms' : '0ms';
 
         for (let i = 0; i < blockMeasurements.length; i++) {
           const { el, oldTop, newTop } = blockMeasurements[i];
           const dy = oldTop - newTop;
           if (Math.abs(dy) > 0.5 && Math.abs(dy) < 420) {
+            el.style.setProperty('--move-delay', moveDelay);
             el.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
             movedBlocks.push(el);
           }
@@ -528,15 +588,21 @@
 
           if (dist <= 0.5) continue;
 
-          // Se la parola è andata a capo su un'altra riga saltando orizzontalmente, evita di farla volare sopra il testo
+          // Se la parola è andata a capo su un'altra riga saltando orizzontalmente,
+          // scivola dolcemente solo lungo l'asse verticale senza volare sopra il testo
           if (Math.abs(dy) > 6 && Math.abs(dx) > 100) {
+            const softDy = Math.max(-28, Math.min(28, dy * 0.55));
             el.classList.add('story-word--rewrap');
+            el.style.setProperty('--move-delay', moveDelay);
+            el.style.transform = `translate3d(0, ${softDy.toFixed(2)}px, 0)`;
             wrappedNodes.push(el);
           } else if (dist <= MAX_FLIP_DISTANCE) {
+            el.style.setProperty('--move-delay', moveDelay);
             el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
             movedStayNodes.push(el);
           } else {
             const clampedDy = Math.max(-120, Math.min(120, dy));
+            el.style.setProperty('--move-delay', moveDelay);
             el.style.transform = `translate3d(0, ${clampedDy.toFixed(2)}px, 0)`;
             movedStayNodes.push(el);
           }
@@ -545,6 +611,9 @@
         // Step 4 (FLIP Play): doppio requestAnimationFrame per garantire il paint dello stato iniziale
         const raf1 = window.requestAnimationFrame(() => {
           const raf2 = window.requestAnimationFrame(() => {
+            for (let i = 0; i < ghostNodes.length; i++) {
+              ghostNodes[i].classList.add('is-leaving');
+            }
             for (let i = 0; i < movedBlocks.length; i++) {
               movedBlocks[i].classList.add('story-block--moving');
               movedBlocks[i].style.transform = 'translate3d(0, 0, 0)';
@@ -555,6 +624,7 @@
             }
             for (let i = 0; i < wrappedNodes.length; i++) {
               wrappedNodes[i].classList.add('is-entering');
+              wrappedNodes[i].style.transform = 'translate3d(0, 0, 0)';
             }
             for (let i = 0; i < incomingNodes.length; i++) {
               incomingNodes[i].classList.add('is-entering');
@@ -563,6 +633,15 @@
           pendingRafs.push(raf2);
         });
         pendingRafs.push(raf1);
+
+        // Rimuove il layer ghost non appena le parole uscenti sono svanite
+        if (ghostNodes.length > 0) {
+          cleanupTimers.push(
+            window.setTimeout(() => {
+              removeGhostLayer();
+            }, 360)
+          );
+        }
 
         // Rilascia i layer GPU appena termina il movimento (evita sovraccarico memoria)
         cleanupTimers.push(
@@ -575,7 +654,11 @@
               movedStayNodes[i].classList.remove('is-moving');
               movedStayNodes[i].style.transform = '';
             }
-          }, 580)
+            for (let i = 0; i < wrappedNodes.length; i++) {
+              wrappedNodes[i].classList.remove('story-word--rewrap', 'is-entering');
+              wrappedNodes[i].style.transform = '';
+            }
+          }, 680)
         );
 
         // Sfuma dolcemente il colore del layer tornando al colore naturale
