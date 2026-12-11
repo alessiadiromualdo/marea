@@ -23,8 +23,9 @@ $applyDropcap = static function (string $html, bool $enabled): string {
 
 $formatStoryHtml = static function (string $html): string {
   $html = trim($html);
-  if ($html !== '' && function_exists('marea_typography')) {
-    $html = marea_typography($html);
+  if ($html !== '') {
+    // Mantiene esclusivamente spazi reali dal testo .md, evitando qualsiasi spazio unificatore (&nbsp;)
+    $html = str_replace(["\u{00A0}", '&nbsp;', '&#160;', '&#xA0;', '&#xa0;'], ' ', $html);
   }
   if ($html !== '') {
     // Divide "#### CAPITOLO X — Titolo" (o con "-" / "–") in etichetta sopra e sottotitolo centrato sotto
