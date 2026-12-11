@@ -2407,10 +2407,10 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .lay
   }
 
   .block-intro__text {
-    font-size: 36px;
+    font-size: 30px;
     font-weight: 116;
     font-variation-settings: "wght" 116;
-    line-height: 48.5px;
+    line-height: 40px;
   }
 
   .block-heading--section {
