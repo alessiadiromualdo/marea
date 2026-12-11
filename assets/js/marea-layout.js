@@ -7,6 +7,8 @@
   let syncReadingProgress = () => {};
   let headerResizeObserver = null;
   let progressResizeObserver = null;
+  let mobileHighlightObserver = null;
+  const mobileHighlightQuery = window.matchMedia('(max-width: 720px), (hover: none) and (pointer: coarse)');
 
   const LAYER_COLOR_MAP = {
     emozioni: '#FF6666',
@@ -368,6 +370,7 @@
     initHeader();
     initStoriaPortals();
     initReadingProgress();
+    initMobileHighlights();
     initComponentScripts(document);
   }
 
@@ -480,6 +483,52 @@
     updateReadingProgress();
   }
 
+  function initMobileHighlights() {
+    if (mobileHighlightObserver) {
+      mobileHighlightObserver.disconnect();
+      mobileHighlightObserver = null;
+    }
+
+    const targets = Array.from(
+      document.querySelectorAll('.block-heading:has(.block-heading__bullet[class*="block-heading__bullet--"]), .collection-card')
+    );
+
+    if (!targets.length) return;
+
+    if (!mobileHighlightQuery.matches || typeof IntersectionObserver === 'undefined') {
+      targets.forEach((el) => el.classList.remove('is-mobile-active'));
+      return;
+    }
+
+    let initialPass = true;
+    mobileHighlightObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target;
+          if (entry.isIntersecting) {
+            if (initialPass && !reduceMotionQuery.matches) {
+              window.setTimeout(() => {
+                if (el.isConnected) el.classList.add('is-mobile-active');
+              }, 140);
+            } else {
+              el.classList.add('is-mobile-active');
+            }
+          } else {
+            el.classList.remove('is-mobile-active');
+          }
+        });
+        initialPass = false;
+      },
+      {
+        root: null,
+        rootMargin: '-10% 0px -16% 0px',
+        threshold: 0.2,
+      }
+    );
+
+    targets.forEach((el) => mobileHighlightObserver.observe(el));
+  }
+
   // Listener globali unici (registrati una sola volta)
   let resizeRaf = null;
   window.addEventListener('resize', () => {
@@ -487,6 +536,7 @@
     resizeRaf = requestAnimationFrame(() => {
       syncHeaderShortWidth();
       syncReadingProgress();
+      initMobileHighlights();
     });
   }, { passive: true });
 
@@ -566,4 +616,5 @@
   initHeader();
   initStoriaPortals();
   initReadingProgress();
+  initMobileHighlights();
 })();

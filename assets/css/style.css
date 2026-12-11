@@ -2602,4 +2602,31 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .lay
   .collection-card__tint {
     opacity: 1;
   }
+
+  /* Mobile: evidenzia in modo netto il cambio colore del pallino nei titoli e della label card */
+  .block-heading__bullet[class*="block-heading__bullet--"] {
+    transition:
+      background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .block-heading.is-mobile-active .block-heading__bullet[class*="block-heading__bullet--"],
+  .block-heading:active .block-heading__bullet[class*="block-heading__bullet--"],
+  .block-heading__link:active .block-heading__bullet[class*="block-heading__bullet--"] {
+    background-color: var(--heading-bullet-color);
+    transform: scale(1.1);
+  }
+
+  .collection-card__label,
+  .collection-card__label-bullet {
+    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .collection-card.is-mobile-active .collection-card__label {
+    background-color: var(--card-accent);
+  }
+
+  .collection-card.is-mobile-active .collection-card__label-bullet {
+    background-color: var(--color-bg);
+  }
 }
