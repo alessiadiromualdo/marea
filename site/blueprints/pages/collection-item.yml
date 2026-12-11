@@ -40,7 +40,7 @@ tabs:
           red: Rosso (#FF6666)
           purple: Viola (#C49AFF)
           blue: Azzurro (#80BFFF)
-        help: Colore del viraggio foto al passaggio del mouse (e dell'etichetta se attivo).
+        help: Colore del viraggio foto e dell'etichetta al passaggio del mouse o selezione.
 
       cardBadge:
         label: Testo badge circolare (100×100, #F7F5F0)
@@ -77,15 +77,6 @@ tabs:
         text:
           - "No"
           - "Sì"
-
-      cardLabelColorHover:
-        label: Colora etichetta al passaggio del mouse / selezione
-        type: toggle
-        default: false
-        text:
-          - "No"
-          - "Sì"
-        help: Se attivo, l'etichetta si colora automaticamente con il "Colore accento card" al passaggio del mouse o quando selezionata.
 
       layoutDivider:
         type: line
