@@ -2509,3 +2509,17 @@ body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
     height: clamp(280px, 85vw, 553px);
   }
 }
+
+/* Mobile e dispositivi touch: immagini colorate automaticamente senza interazione */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  .block-image:not([class*="block-image--tint-"]) .block-image__frame img,
+  .block-references__item:not([class*="block-references__item--tint-"]) .block-references__img {
+    filter: none;
+  }
+
+  .block-image[class*="block-image--tint-"] .block-image__frame::after,
+  .block-references__item[class*="block-references__item--tint-"] .block-references__tint,
+  .collection-card__tint {
+    opacity: 1;
+  }
+}
