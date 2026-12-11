@@ -4,7 +4,9 @@
   let isNavigating = false;
   let isStoriaNavigating = false;
   let syncHeaderShortWidth = () => {};
+  let syncReadingProgress = () => {};
   let headerResizeObserver = null;
+  let progressResizeObserver = null;
 
   const LAYER_COLOR_MAP = {
     emozioni: '#FF6666',
@@ -221,7 +223,7 @@
 
     elements.forEach((el) => {
       if (!el) return;
-      if (el.matches('header.site-header')) {
+      if (el.matches('header.site-header, [data-storia-progress]')) {
         headerEl = el;
       } else if (el.matches('main.site-main')) {
         mainEl = el;
@@ -248,7 +250,7 @@
     const parser = new DOMParser();
     const nextDoc = parser.parseFromString(html, 'text/html');
 
-    const nextHeader = nextDoc.body.querySelector('header.site-header');
+    const nextHeader = nextDoc.body.querySelector('header.site-header, [data-storia-progress]');
     const nextMain = nextDoc.body.querySelector('main.site-main');
     const nextPortal = nextDoc.body.querySelector('[data-storia-portal]');
 
@@ -265,7 +267,7 @@
     const currentIsStoria = document.body.classList.contains('page--storia');
     const nextIsStoria = nextDoc.body.classList.contains('page--storia');
 
-    const currentHeader = document.body.querySelector(':scope > header.site-header');
+    const currentHeader = document.body.querySelector(':scope > header.site-header, :scope > [data-storia-progress]');
     const currentMain = document.body.querySelector(':scope > main.site-main');
     const currentPortal = activePortal || document.body.querySelector(':scope > [data-storia-portal]');
 
@@ -365,6 +367,7 @@
 
     initHeader();
     initStoriaPortals();
+    initReadingProgress();
     initComponentScripts(document);
   }
 
@@ -428,22 +431,80 @@
     });
   }
 
+  function initReadingProgress() {
+    if (progressResizeObserver) {
+      progressResizeObserver.disconnect();
+      progressResizeObserver = null;
+    }
+
+    const progressWrap = document.querySelector('[data-storia-progress]');
+    const progressBar = document.querySelector('[data-storia-progress-bar]');
+    const mainEl = document.querySelector('.site-main');
+
+    if (!progressWrap || !progressBar) {
+      syncReadingProgress = () => {};
+      return;
+    }
+
+    let progressRaf = null;
+
+    function clamp01(value) {
+      return Math.min(1, Math.max(0, value));
+    }
+
+    function updateReadingProgress() {
+      progressRaf = null;
+      if (!progressBar.isConnected) return;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const maxScroll = Math.max(0, scrollHeight - window.innerHeight);
+      const ratio = maxScroll > 0 ? clamp01(window.scrollY / maxScroll) : 0;
+
+      progressBar.style.transform = `scaleX(${ratio.toFixed(5)})`;
+      progressBar.classList.toggle('is-visible', ratio > 0.0005);
+      progressWrap.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+    }
+
+    function scheduleReadingProgress() {
+      if (progressRaf) return;
+      progressRaf = requestAnimationFrame(updateReadingProgress);
+    }
+
+    syncReadingProgress = scheduleReadingProgress;
+
+    if (typeof ResizeObserver !== 'undefined') {
+      progressResizeObserver = new ResizeObserver(scheduleReadingProgress);
+      if (mainEl) progressResizeObserver.observe(mainEl);
+      progressResizeObserver.observe(document.body);
+    }
+
+    updateReadingProgress();
+  }
+
   // Listener globali unici (registrati una sola volta)
   let resizeRaf = null;
   window.addEventListener('resize', () => {
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(() => {
       syncHeaderShortWidth();
+      syncReadingProgress();
     });
+  }, { passive: true });
+
+  window.addEventListener('scroll', () => {
+    syncReadingProgress();
   }, { passive: true });
 
   window.addEventListener('load', () => {
     syncHeaderShortWidth();
+    syncReadingProgress();
   });
+
+  window.addEventListener('hashchange', () => syncReadingProgress());
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       syncHeaderShortWidth();
+      syncReadingProgress();
     }).catch(() => {});
   }
 
@@ -452,6 +513,11 @@
       ? event.detail.activeLayers
       : [];
     syncEdgeColorFromLayers(activeLayers);
+    syncReadingProgress();
+  });
+
+  document.addEventListener('marea:chapter-change', () => {
+    syncReadingProgress();
   });
 
   // Toggle tinta colore al click sulle immagini del blocco Immagine
@@ -493,9 +559,11 @@
     document.body.classList.remove('is-navigating', 'is-page-sliding');
     document.querySelectorAll('[data-storia-portal]').forEach((p) => p.classList.remove('is-transitioning'));
     syncHeaderShortWidth();
+    syncReadingProgress();
   });
 
   // Inizializzazione iniziale
   initHeader();
   initStoriaPortals();
+  initReadingProgress();
 })();
