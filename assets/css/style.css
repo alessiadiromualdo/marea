@@ -1763,7 +1763,7 @@ body.is-page-sliding {
 }
 
 /* Pagina "MAREA - STORIA": i layer binari accompagnano lo scorrimento mantenendo la stessa posizione */
-body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
+body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .layout-blocks {
   position: sticky;
   top: calc(var(--header-height) + var(--grid-gutter));
   z-index: 20;
@@ -2545,18 +2545,16 @@ body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
     position: static;
   }
 
-  /* Pagina "MAREA - STORIA": 5 layer binari ancorati in basso allo schermo durante la lettura */
+  /* Pagina "MAREA - STORIA": 5 layer binari ancorati in basso allo schermo durante la lettura (non durante lo slide) */
   body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
     position: static;
   }
 
-  body.page--storia .site-main,
-  .marea-page-slot--storia .site-main {
+  body.page--storia:not(.is-page-sliding) .site-main {
     padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
   }
 
-  body.page--storia .block-layers,
-  .marea-page-slot--storia .block-layers {
+  body.page--storia:not(.is-page-sliding) .block-layers {
     position: fixed;
     left: 0;
     right: 0;
@@ -2569,6 +2567,10 @@ body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
       rgba(247, 245, 240, 0.94) 26%,
       #F7F5F0 100%
     );
+  }
+
+  .marea-page-slot--storia .block-layers {
+    display: none;
   }
 
   .collection-archive {
