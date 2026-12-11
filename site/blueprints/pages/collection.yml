@@ -11,18 +11,6 @@ tabs:
     label: Contenuto
     icon: text
     fields:
-      layout:
-        extends: fields/layout
-
-      itemsDivider:
-        type: line
-
-      backPage:
-        label: Pagina principale di ritorno
-        type: pagepicker
-        multiple: false
-        help: Pagina a cui punta il link di navigazione in alto (es. Risma). Se vuoto viene rilevata automaticamente.
-
       items:
         label: Elementi della collection
         type: pagelist
@@ -37,6 +25,18 @@ tabs:
           cover: true
         info: "{{ model.cardBadge }}"
         empty: Nessun elemento ancora presente. Aggiungi il primo elemento della collection.
+
+      backPage:
+        label: Pagina principale di ritorno
+        type: pagepicker
+        multiple: false
+        help: Pagina a cui punta il link di navigazione in alto (es. Risma). Se vuoto viene rilevata automaticamente.
+
+      itemsDivider:
+        type: line
+
+      layout:
+        extends: fields/layout
 
   files:
     label: File
