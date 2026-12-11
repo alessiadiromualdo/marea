@@ -1452,7 +1452,6 @@ body.is-page-sliding {
   line-height: 28px;
   color: var(--color-ink);
   text-align: left;
-  text-wrap: pretty;
   orphans: 2;
   widows: 2;
 }
@@ -1592,24 +1591,45 @@ body.is-page-sliding {
   color: var(--color-ink);
 }
 
-/* Effetto assemblaggio fluido con riarrangiamento laterale FLIP e testo colorato momentaneamente */
+/* Effetto assemblaggio fluido con riarrangiamento FLIP leggero e testo colorato momentaneamente */
+.story-block--moving {
+  will-change: transform;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .story-word {
   display: inline-block;
-  will-change: transform, opacity, color;
+  vertical-align: baseline;
+  line-height: inherit;
 }
 
 .story-word--stay.is-moving {
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-word--rewrap {
+  opacity: 0.25;
+  transform: translate3d(0, -3px, 0);
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-word--rewrap.is-entering {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 .story-word--in {
   opacity: 0;
-  transform: translate3d(var(--word-shift, 14px), 0, 0);
+  transform: translate3d(0, var(--word-shift-y, 4px), 0);
   color: var(--story-layer-color, var(--color-ink));
+  will-change: opacity, transform;
   transition:
-    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
-    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
-    color 1.1s ease;
+    opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
+    color 1.05s ease;
 }
 
 .story-word--in.is-entering {
@@ -1619,13 +1639,17 @@ body.is-page-sliding {
 
 .story-word--in.is-settled {
   color: var(--color-ink);
+  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .story-block--moving,
   .story-word--stay.is-moving,
+  .story-word--rewrap,
   .story-word--in {
     transition: none;
     transform: none;
+    opacity: 1;
   }
 }
 
