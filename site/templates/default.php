@@ -4,6 +4,14 @@ $storiaPage = $kirby->page('page://dcciokq58pcquinl') ?? $site->find('marea-stor
 $isHomePage = $page->isHomePage();
 $isStoriaPage = $storiaPage && $page->is($storiaPage);
 $siteLogo = $isStoriaPage ? $site->logo()->toFile() : null;
+$bodyClasses = ['page--' . $page->slug()];
+if ($isHomePage) {
+  $bodyClasses[] = 'page--home';
+}
+if ($isStoriaPage) {
+  $bodyClasses[] = 'page--storia';
+}
+$bodyClassAttr = implode(' ', array_unique($bodyClasses));
 ?>
 <!doctype html>
 <html lang="it">
@@ -13,7 +21,7 @@ $siteLogo = $isStoriaPage ? $site->logo()->toFile() : null;
   <title><?= $page->isHomePage() ? $site->title()->html() : $page->title()->html() . ' | ' . $site->title()->html() ?></title>
   <?= css(['assets/css/fonts.css', 'assets/css/style.css?v=' . filemtime(kirby()->root('index') . '/assets/css/style.css')]) ?>
 </head>
-<body<?= $isStoriaPage ? ' class="page--storia"' : '' ?>>
+<body class="<?= esc($bodyClassAttr) ?>">
   <?php if ($isStoriaPage): ?>
     <header class="storia-header" role="banner">
       <div class="storia-header__logo">

@@ -16,11 +16,11 @@
   --color-accent-purple: #C49AFF;
   --color-accent-blue: #80BFFF;
 
-  /* Griglia 8 colonne (margine sinistro 20px, margine destro 60px, gutter 20px) */
+  /* Griglia 8 colonne (margine sinistro 20px, margine destro 20px di default, gutter 20px) */
   --grid-columns: 8;
   --grid-margin: 20px;
   --grid-margin-left: 20px;
-  --grid-margin-right: 60px;
+  --grid-margin-right: 20px;
   --grid-gutter: 20px;
 
   /* Header fissa */
@@ -279,15 +279,26 @@ body.is-navigating .site-main {
    ========================================================================== */
 
 /* Quando la sfumatura è posizionata a sinistra (MAREA - STORIA), il margine da 60px è a sinistra */
+body.page--storia,
 body:has(.marea-storia-portal--left):not(:has(.marea-storia-portal--right)),
 .marea-page-slot--storia {
   --grid-margin-left: 60px;
   --grid-margin-right: 20px;
 }
 
+/* Pagina Marea (home): margine destro del layout a 40px */
+body.page--home,
+body:has(.marea-storia-portal--right):not(:has(.marea-storia-portal--left)),
 .marea-page-slot--home {
   --grid-margin-left: 20px;
-  --grid-margin-right: 60px;
+  --grid-margin-right: 40px;
+}
+
+/* Pagine Risma e About: margine destro del layout a 20px */
+body.page--risma,
+body.page--about {
+  --grid-margin-left: 20px;
+  --grid-margin-right: 20px;
 }
 
 .marea-storia-portal {
@@ -1833,7 +1844,7 @@ body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
   grid-column: auto;
 }
 
-/* Righe a 3 colonne: titolo a sinistra | blocco allineato al rettangolo Marea | controlli a destra (margine destro 60px) */
+/* Righe a 3 colonne: titolo a sinistra | blocco allineato al rettangolo Marea | controlli a destra */
 .layout-row:not(.layout-grid--thirds):has(.block-heading--section):has(> .layout-column:nth-child(3)) {
   grid-template-columns: minmax(0, calc(var(--marea-header-short, (100% + var(--grid-margin-left) + var(--grid-margin-right) - min(var(--header-active-max-width), 55vw)) / 2) - var(--grid-margin-left) - var(--grid-gutter))) min(var(--header-active-max-width), 55vw) minmax(0, 1fr);
 }
