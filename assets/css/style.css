@@ -1625,6 +1625,11 @@ body.is-page-sliding {
   visibility: hidden;
 }
 
+.story-layer-span {
+  display: inline;
+  color: var(--story-layer-color, var(--color-ink));
+}
+
 .story-tail {
   display: inline;
   opacity: 0;
@@ -1635,18 +1640,11 @@ body.is-page-sliding {
 }
 
 .story-tail--in {
-  color: var(--story-layer-color, var(--color-ink));
-  transition:
-    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
-    color 1.2s ease;
+  transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
 }
 
 .story-tail.is-entering {
   opacity: 1;
-}
-
-.story-tail--in.is-settled {
-  color: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
