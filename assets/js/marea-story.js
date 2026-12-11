@@ -1,8 +1,8 @@
 /* ==========================================================================
    Marea — Motore Storia Parametrica (.md binari 00000..11111)
    Ordine bit: 0=emozioni, 1=ambientazione, 2=animali, 3=meteo, 4=esoterismo
-   Diff parola-per-parola limitato al viewport con scroll anchoring, FLIP fluido,
-   capolettera fisso e supporto completo per titoli, citazioni, liste e divisori
+   Transizione editoriale continua: FLIP a livello di blocco + dissolvenza
+   incrociata puramente inline (zero inline-block, zero scatti, zero reflow)
    ========================================================================== */
 
 (() => {
@@ -16,8 +16,7 @@
   };
 
   const TEXT_DIFF_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote']);
-  const VIEWPORT_BUFFER = 180;
-  const MAX_FLIP_DISTANCE = 180;
+  const VIEWPORT_BUFFER = 220;
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function layersToBinary(activeLayers) {
@@ -93,7 +92,7 @@
     return { cap: match[1], rest: match[2] || '' };
   }
 
-  // Diff LCS a livello di parola, restituendo anche l'indice nella versione precedente (oldIdx) per FLIP
+  // Diff LCS a livello di parola
   function computeWordDiff(oldWords, newWords) {
     const n = oldWords.length;
     const m = newWords.length;
@@ -111,12 +110,12 @@
 
     const prefix = [];
     for (let k = 0; k < start; k++) {
-      prefix.push({ type: 'equal', value: newWords[k], oldIdx: k });
+      prefix.push({ type: 'equal', value: newWords[k] });
     }
 
     const suffix = [];
-    for (let k = endNew + 1, ok = endOld + 1; k < m; k++, ok++) {
-      suffix.push({ type: 'equal', value: newWords[k], oldIdx: ok });
+    for (let k = endNew + 1; k < m; k++) {
+      suffix.push({ type: 'equal', value: newWords[k] });
     }
 
     const a = oldWords.slice(start, endOld + 1);
@@ -129,12 +128,12 @@
       return prefix.concat(b.map((w) => ({ type: 'insert', value: w })), suffix);
     }
     if (b.length === 0) {
-      return prefix.concat(a.map((w, idx) => ({ type: 'delete', value: w, oldIdx: start + idx })), suffix);
+      return prefix.concat(a.map((w) => ({ type: 'delete', value: w })), suffix);
     }
 
     if (a.length * b.length > 220000) {
       return prefix.concat(
-        a.map((w, idx) => ({ type: 'delete', value: w, oldIdx: start + idx })),
+        a.map((w) => ({ type: 'delete', value: w })),
         b.map((w) => ({ type: 'insert', value: w })),
         suffix
       );
@@ -162,11 +161,11 @@
     let j = 0;
     while (i < a.length && j < b.length) {
       if (a[i] === b[j]) {
-        middle.push({ type: 'equal', value: b[j], oldIdx: start + i });
+        middle.push({ type: 'equal', value: b[j] });
         i++;
         j++;
       } else if (dp[(i + 1) * cols + j] >= dp[i * cols + (j + 1)]) {
-        middle.push({ type: 'delete', value: a[i], oldIdx: start + i });
+        middle.push({ type: 'delete', value: a[i] });
         i++;
       } else {
         middle.push({ type: 'insert', value: b[j] });
@@ -174,7 +173,7 @@
       }
     }
     while (i < a.length) {
-      middle.push({ type: 'delete', value: a[i], oldIdx: start + i });
+      middle.push({ type: 'delete', value: a[i] });
       i++;
     }
     while (j < b.length) {
@@ -228,67 +227,6 @@
     return el;
   }
 
-  // Avvolge in .story-word SOLO i blocchi visibili che sono effettivamente cambiati
-  function measureVisibleChangedWords(contentEl, oldBlocks, changedVisibleIndices, firstOldPIdx) {
-    const rectMap = new Map();
-    if (changedVisibleIndices.size === 0) return rectMap;
-
-    const children = Array.from(contentEl.children);
-    const spansToMeasure = [];
-
-    // Pass 1 (Write): sostituisce con span .story-word solo i blocchi visibili cambiati che non hanno già span
-    changedVisibleIndices.forEach((bIdx) => {
-      const currentEl = children[bIdx];
-      const oldB = oldBlocks[bIdx];
-      if (!currentEl || !oldB) return;
-
-      const existingSpans = currentEl.querySelectorAll('.story-word');
-      if (existingSpans.length > 0) {
-        existingSpans.forEach((span, wIdx) => {
-          spansToMeasure.push({ key: `${bIdx}:${wIdx}`, el: span });
-        });
-        return;
-      }
-
-      const measureEl = document.createElement(oldB.tag);
-      let textForWords = oldB.text;
-
-      if (bIdx === firstOldPIdx) {
-        const { cap, rest } = splitDropcapFromText(oldB.text);
-        if (cap) {
-          const capEl = document.createElement('span');
-          capEl.className = 'block-story__dropcap';
-          capEl.textContent = cap;
-          measureEl.appendChild(capEl);
-          textForWords = rest;
-        }
-      }
-
-      const words = extractWords(textForWords);
-      const startsWithSpace = /^\s/.test(textForWords);
-      words.forEach((w, wIdx) => {
-        if (wIdx > 0 || (bIdx === firstOldPIdx && startsWithSpace)) {
-          measureEl.appendChild(document.createTextNode(' '));
-        }
-        const span = document.createElement('span');
-        span.className = 'story-word';
-        span.textContent = w;
-        measureEl.appendChild(span);
-        spansToMeasure.push({ key: `${bIdx}:${wIdx}`, el: span });
-      });
-
-      currentEl.replaceWith(measureEl);
-    });
-
-    // Pass 2 (Read): un'unica lettura batch dei rect solo sulle parole visibili
-    for (let i = 0; i < spansToMeasure.length; i++) {
-      const item = spansToMeasure[i];
-      rectMap.set(item.key, item.el.getBoundingClientRect());
-    }
-
-    return rectMap;
-  }
-
   function initMareaStory(root = document) {
     const storyBlocks = root.querySelectorAll('[data-marea-story]');
     if (!storyBlocks.length) return;
@@ -320,13 +258,16 @@
       let currentKey = storyEl.dataset.storyCurrent || '00000';
       let cleanupTimers = [];
       let pendingRafs = [];
-      let activeGhostLayer = null;
+      let activeGhosts = [];
 
-      function removeGhostLayer() {
-        if (activeGhostLayer && activeGhostLayer.parentNode) {
-          activeGhostLayer.parentNode.removeChild(activeGhostLayer);
+      function removeGhosts() {
+        for (let i = 0; i < activeGhosts.length; i++) {
+          const g = activeGhosts[i];
+          if (g && g.parentNode) {
+            g.parentNode.removeChild(g);
+          }
         }
-        activeGhostLayer = null;
+        activeGhosts = [];
       }
 
       function clearPending() {
@@ -334,7 +275,7 @@
         cleanupTimers = [];
         pendingRafs.forEach((id) => window.cancelAnimationFrame(id));
         pendingRafs = [];
-        removeGhostLayer();
+        removeGhosts();
       }
 
       function renderInstant(targetKey) {
@@ -347,7 +288,7 @@
         storyEl.dataset.storyCurrent = targetKey;
       }
 
-      function transitionToVersion(targetKey, highlightColor, toggledOn) {
+      function transitionToVersion(targetKey, highlightColor) {
         if (!targetKey || targetKey === currentKey || !versions[targetKey]) {
           return;
         }
@@ -364,7 +305,7 @@
         const firstOldPIdx = useDropcap ? oldBlocks.findIndex((b) => b.tag === 'p') : -1;
         const firstNewPIdx = useDropcap ? newBlocks.findIndex((b) => b.tag === 'p') : -1;
 
-        // Step 0: individua i blocchi visibili nel viewport e l'ancora di scroll (prima di toccare il DOM)
+        // Step 0: misura le posizioni correnti dei blocchi visibili e l'ancora di scroll
         const vh = window.innerHeight || 800;
         const currentChildren = Array.from(contentEl.children);
         const visibleIndices = new Set();
@@ -384,39 +325,15 @@
           }
         }
 
-        // Individua quali blocchi visibili hanno realmente subito modifiche di testo
-        const changedVisibleIndices = new Set();
-        visibleIndices.forEach((bIdx) => {
-          const oldB = oldBlocks[bIdx];
-          const newB = newBlocks[bIdx];
-          if (
-            oldB &&
-            newB &&
-            oldB.tag === newB.tag &&
-            TEXT_DIFF_TAGS.has(newB.tag) &&
-            oldB.text !== newB.text
-          ) {
-            changedVisibleIndices.add(bIdx);
-          }
-        });
-
-        // Step 1 (FLIP First): misura solo le parole dei blocchi visibili effettivamente modificati
-        const oldRects = measureVisibleChangedWords(
-          contentEl,
-          oldBlocks,
-          changedVisibleIndices,
-          firstOldPIdx
-        );
-
-        // Step 2 (FLIP Last): costruisce il nuovo DOM
-        // - Blocchi fuori viewport o invariati -> HTML statico pulito (0 span, 0 layer GPU)
-        // - Blocchi visibili modificati -> diff parola-per-parola
+        // Step 1: costruisce il nuovo DOM
+        // - Tutti i testi sono puramente inline (zero inline-block -> zero salti di impaginazione)
+        // - I blocchi visibili modificati hanno una coda inline in dissolvenza + un ghost del testo precedente
         const frag = document.createDocumentFragment();
-        const stayPairs = [];
         const blockShiftPairs = [];
-        const incomingNodes = [];
-        const deletedSpecs = [];
-        const shiftY = toggledOn ? '4px' : '-4px';
+        const tailNodes = [];
+        const tintedNodes = [];
+        const ghostNodes = [];
+        const animatedBlockIndices = [];
 
         newBlocks.forEach((newB, bIdx) => {
           const isVisible = visibleIndices.has(bIdx);
@@ -424,7 +341,8 @@
           const isChangedText =
             isVisible &&
             TEXT_DIFF_TAGS.has(newB.tag) &&
-            (!oldB || oldB.text !== newB.text);
+            oldB !== null &&
+            oldB.text !== newB.text;
 
           if (!isChangedText) {
             const staticEl = createStaticBlockElement(newB, bIdx === firstNewPIdx);
@@ -437,91 +355,143 @@
             return;
           }
 
-          const el = document.createElement(newB.tag);
-          let oldTextForWords = oldB ? oldB.text : '';
-          let newTextForWords = newB.text;
-          let hasAnchoredDropcap = false;
+          let oldText = oldB.text;
+          let newText = newB.text;
+          let oldCap = '';
+          let newCap = '';
 
+          if (bIdx === firstOldPIdx) {
+            const oldSplit = splitDropcapFromText(oldB.text);
+            oldCap = oldSplit.cap;
+            oldText = oldSplit.rest;
+          }
           if (bIdx === firstNewPIdx) {
             const newSplit = splitDropcapFromText(newB.text);
-            if (newSplit.cap) {
-              hasAnchoredDropcap = true;
-              const capEl = document.createElement('span');
-              capEl.className = 'block-story__dropcap';
-              capEl.textContent = newSplit.cap;
+            newCap = newSplit.cap;
+            newText = newSplit.rest;
+          }
 
-              const oldSplit = oldB && bIdx === firstOldPIdx ? splitDropcapFromText(oldB.text) : { cap: '' };
-              if (oldSplit.cap && oldSplit.cap !== newSplit.cap) {
-                capEl.classList.add('block-story__dropcap--tinted');
-                capEl.style.setProperty('--story-layer-color', highlightColor);
-                incomingNodes.push(capEl);
-              }
+          const oldWords = extractWords(oldText);
+          const newWords = extractWords(newText);
+          const ops = computeWordDiff(oldWords, newWords);
+          const firstChangeIdx = ops.findIndex((op) => op.type !== 'equal');
 
-              el.appendChild(capEl);
-              newTextForWords = newSplit.rest;
-              if (oldB && bIdx === firstOldPIdx) {
-                oldTextForWords = splitDropcapFromText(oldB.text).rest;
+          if (firstChangeIdx === -1) {
+            const staticEl = createStaticBlockElement(newB, bIdx === firstNewPIdx);
+            if (staticEl) {
+              frag.appendChild(staticEl);
+              if (oldBlockTops.has(bIdx)) {
+                blockShiftPairs.push({ el: staticEl, oldTop: oldBlockTops.get(bIdx) });
               }
+            }
+            return;
+          }
+
+          const el = document.createElement(newB.tag);
+          el.className = 'story-block--animating';
+          animatedBlockIndices.push(bIdx);
+
+          const newStartsWithSpace = /^\s/.test(newText);
+          const oldStartsWithSpace = /^\s/.test(oldText);
+
+          if (newCap) {
+            const capEl = document.createElement('span');
+            capEl.className = 'block-story__dropcap';
+            capEl.textContent = newCap;
+            if (oldCap && oldCap !== newCap) {
+              capEl.classList.add('block-story__dropcap--tinted');
+              capEl.style.setProperty('--story-layer-color', highlightColor);
+              tintedNodes.push(capEl);
+            }
+            el.appendChild(capEl);
+          }
+
+          // Raggruppa parole contigue dello stesso tipo (prefix / equal / insert) in pochissimi nodi inline
+          const groups = [];
+          let renderedIdx = 0;
+
+          for (let k = 0; k < ops.length; k++) {
+            const op = ops[k];
+            if (op.type === 'delete') continue;
+
+            const kind = k < firstChangeIdx ? 'prefix' : op.type === 'insert' ? 'insert' : 'equal';
+            const needsLeadingSpace = renderedIdx > 0 || (Boolean(newCap) && newStartsWithSpace);
+
+            if (groups.length > 0 && groups[groups.length - 1].kind === kind) {
+              groups[groups.length - 1].words.push(op.value);
+            } else {
+              groups.push({ kind, words: [op.value], leadingSpace: needsLeadingSpace });
+            }
+            renderedIdx++;
+          }
+
+          for (let g = 0; g < groups.length; g++) {
+            const group = groups[g];
+            const chunk = (group.leadingSpace ? ' ' : '') + group.words.join(' ');
+
+            if (group.kind === 'prefix') {
+              el.appendChild(document.createTextNode(chunk));
+            } else {
+              const span = document.createElement('span');
+              span.textContent = chunk;
+              if (group.kind === 'insert') {
+                span.className = 'story-tail story-tail--in';
+                span.style.setProperty('--story-layer-color', highlightColor);
+                tintedNodes.push(span);
+              } else {
+                span.className = 'story-tail story-tail--equal';
+              }
+              tailNodes.push(span);
+              el.appendChild(span);
             }
           }
 
-          const oldWords = oldB ? extractWords(oldTextForWords) : [];
-          const newWords = extractWords(newTextForWords);
-          const ops = computeWordDiff(oldWords, newWords);
-          const startsWithSpace = /^\s/.test(newTextForWords);
-          let blockInsertIdx = 0;
-          let renderedCount = 0;
+          // Ghost del testo precedente sovrapposto esattamente al paragrafo (solo la coda che cambia)
+          const oldTailWords = oldWords.slice(firstChangeIdx);
+          if (oldTailWords.length > 0) {
+            const ghost = document.createElement('span');
+            ghost.className = 'story-block-ghost';
+            ghost.setAttribute('aria-hidden', 'true');
 
-          ops.forEach((op) => {
-            if (op.type === 'delete') {
-              const oldRect = oldRects.get(`${bIdx}:${op.oldIdx}`);
-              if (
-                oldRect &&
-                deletedSpecs.length < 140 &&
-                oldRect.bottom >= -40 &&
-                oldRect.top <= vh + 40
-              ) {
-                deletedSpecs.push({ value: op.value, oldRect });
-              }
-              return;
+            if (oldCap) {
+              const ghostCap = document.createElement('span');
+              ghostCap.className = 'block-story__dropcap story-ghost-hidden';
+              ghostCap.textContent = oldCap;
+              ghost.appendChild(ghostCap);
             }
 
-            if (renderedCount > 0 || (hasAnchoredDropcap && startsWithSpace)) {
-              el.appendChild(document.createTextNode(' '));
-            }
-            renderedCount++;
-
-            const span = document.createElement('span');
-            span.textContent = op.value;
-
-            if (op.type === 'equal') {
-              span.className = 'story-word story-word--stay';
-              const oldRect = oldRects.get(`${bIdx}:${op.oldIdx}`);
-              if (oldRect) {
-                stayPairs.push({ el: span, oldRect });
-              }
-            } else {
-              span.className = 'story-word story-word--in';
-              span.style.setProperty('--story-layer-color', highlightColor);
-              span.style.setProperty('--word-shift-y', shiftY);
-              span.style.setProperty('--word-delay', `${Math.min(blockInsertIdx * 6, 110)}ms`);
-              blockInsertIdx++;
-              incomingNodes.push(span);
+            if (firstChangeIdx > 0) {
+              const hiddenPrefix = document.createElement('span');
+              hiddenPrefix.className = 'story-ghost-hidden';
+              const prefixText =
+                (oldCap && oldStartsWithSpace ? ' ' : '') + oldWords.slice(0, firstChangeIdx).join(' ');
+              hiddenPrefix.textContent = prefixText;
+              ghost.appendChild(hiddenPrefix);
             }
 
-            el.appendChild(span);
-          });
+            const tailLeadingSpace = firstChangeIdx > 0 || (Boolean(oldCap) && oldStartsWithSpace);
+            ghost.appendChild(
+              document.createTextNode((tailLeadingSpace ? ' ' : '') + oldTailWords.join(' '))
+            );
+
+            el.appendChild(ghost);
+            ghostNodes.push(ghost);
+          }
 
           frag.appendChild(el);
+          if (oldBlockTops.has(bIdx)) {
+            blockShiftPairs.push({ el, oldTop: oldBlockTops.get(bIdx) });
+          }
         });
 
         contentEl.innerHTML = '';
         contentEl.appendChild(frag);
+        activeGhosts = ghostNodes;
 
         currentKey = targetKey;
         storyEl.dataset.storyCurrent = targetKey;
 
-        // Scroll anchoring: mantiene fermo sullo schermo il blocco che l'utente sta leggendo
+        // Scroll anchoring: mantiene stabile il blocco in lettura
         if (anchorIdx >= 0 && contentEl.children[anchorIdx]) {
           const newAnchorTop = contentEl.children[anchorIdx].getBoundingClientRect().top;
           const scrollDelta = newAnchorTop - anchorOldTop;
@@ -530,161 +500,85 @@
           }
         }
 
-        // Crea overlay leggero per le parole rimosse (dissolvenza fluida prima che il testo si richiuda)
-        const ghostNodes = [];
-        if (deletedSpecs.length > 0) {
-          const storyRect = storyEl.getBoundingClientRect();
-          const ghostLayer = document.createElement('div');
-          ghostLayer.className = 'story-word-ghost-layer';
-          ghostLayer.setAttribute('aria-hidden', 'true');
-
-          for (let i = 0; i < deletedSpecs.length; i++) {
-            const { value, oldRect } = deletedSpecs[i];
-            const ghost = document.createElement('span');
-            ghost.className = 'story-word-ghost';
-            ghost.textContent = value;
-            ghost.style.left = `${(oldRect.left - storyRect.left).toFixed(2)}px`;
-            ghost.style.top = `${(oldRect.top - storyRect.top).toFixed(2)}px`;
-            ghostLayer.appendChild(ghost);
-            ghostNodes.push(ghost);
-          }
-
-          storyEl.appendChild(ghostLayer);
-          activeGhostLayer = ghostLayer;
-        }
-
-        // Step 3 (FLIP Invert): prima TUTTE le letture, poi TUTTE le scritture (zero layout thrashing)
-        const stayMeasurements = stayPairs.map((pair) => ({
-          el: pair.el,
-          oldRect: pair.oldRect,
-          newRect: pair.el.getBoundingClientRect(),
-        }));
+        // Step 2 (FLIP Invert) solo a livello di blocco: letture in batch, poi scritture in batch
         const blockMeasurements = blockShiftPairs.map((pair) => ({
           el: pair.el,
           oldTop: pair.oldTop,
           newTop: pair.el.getBoundingClientRect().top,
         }));
 
-        const movedStayNodes = [];
-        const wrappedNodes = [];
         const movedBlocks = [];
-        const moveDelay = ghostNodes.length > 0 && !toggledOn ? '40ms' : '0ms';
-
         for (let i = 0; i < blockMeasurements.length; i++) {
           const { el, oldTop, newTop } = blockMeasurements[i];
           const dy = oldTop - newTop;
-          if (Math.abs(dy) > 0.5 && Math.abs(dy) < 420) {
-            el.style.setProperty('--move-delay', moveDelay);
+          if (Math.abs(dy) > 0.5 && Math.abs(dy) < 520) {
             el.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
             movedBlocks.push(el);
           }
         }
 
-        for (let i = 0; i < stayMeasurements.length; i++) {
-          const { el, oldRect, newRect } = stayMeasurements[i];
-          const dx = oldRect.left - newRect.left;
-          const dy = oldRect.top - newRect.top;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist <= 0.5) continue;
-
-          // Se la parola è andata a capo su un'altra riga saltando orizzontalmente,
-          // scivola dolcemente solo lungo l'asse verticale senza volare sopra il testo
-          if (Math.abs(dy) > 6 && Math.abs(dx) > 100) {
-            const softDy = Math.max(-28, Math.min(28, dy * 0.55));
-            el.classList.add('story-word--rewrap');
-            el.style.setProperty('--move-delay', moveDelay);
-            el.style.transform = `translate3d(0, ${softDy.toFixed(2)}px, 0)`;
-            wrappedNodes.push(el);
-          } else if (dist <= MAX_FLIP_DISTANCE) {
-            el.style.setProperty('--move-delay', moveDelay);
-            el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
-            movedStayNodes.push(el);
-          } else {
-            const clampedDy = Math.max(-120, Math.min(120, dy));
-            el.style.setProperty('--move-delay', moveDelay);
-            el.style.transform = `translate3d(0, ${clampedDy.toFixed(2)}px, 0)`;
-            movedStayNodes.push(el);
-          }
-        }
-
-        // Step 4 (FLIP Play): doppio requestAnimationFrame per garantire il paint dello stato iniziale
+        // Step 3 (FLIP Play): doppio requestAnimationFrame per partenza perfettamente fluida
         const raf1 = window.requestAnimationFrame(() => {
           const raf2 = window.requestAnimationFrame(() => {
-            for (let i = 0; i < ghostNodes.length; i++) {
-              ghostNodes[i].classList.add('is-leaving');
-            }
             for (let i = 0; i < movedBlocks.length; i++) {
               movedBlocks[i].classList.add('story-block--moving');
               movedBlocks[i].style.transform = 'translate3d(0, 0, 0)';
             }
-            for (let i = 0; i < movedStayNodes.length; i++) {
-              movedStayNodes[i].classList.add('is-moving');
-              movedStayNodes[i].style.transform = 'translate3d(0, 0, 0)';
+            for (let i = 0; i < ghostNodes.length; i++) {
+              ghostNodes[i].classList.add('is-leaving');
             }
-            for (let i = 0; i < wrappedNodes.length; i++) {
-              wrappedNodes[i].classList.add('is-entering');
-              wrappedNodes[i].style.transform = 'translate3d(0, 0, 0)';
-            }
-            for (let i = 0; i < incomingNodes.length; i++) {
-              incomingNodes[i].classList.add('is-entering');
+            for (let i = 0; i < tailNodes.length; i++) {
+              tailNodes[i].classList.add('is-entering');
             }
           });
           pendingRafs.push(raf2);
         });
         pendingRafs.push(raf1);
 
-        // Rimuove il layer ghost non appena le parole uscenti sono svanite
+        // Rimuove i ghost non appena completata la dissolvenza in uscita
         if (ghostNodes.length > 0) {
           cleanupTimers.push(
             window.setTimeout(() => {
-              removeGhostLayer();
-            }, 360)
+              removeGhosts();
+            }, 440)
           );
         }
 
-        // Rilascia i layer GPU appena termina il movimento (evita sovraccarico memoria)
+        // Rilascia i layer GPU dopo il completo assestamento della curva bezier
         cleanupTimers.push(
           window.setTimeout(() => {
             for (let i = 0; i < movedBlocks.length; i++) {
               movedBlocks[i].classList.remove('story-block--moving');
               movedBlocks[i].style.transform = '';
             }
-            for (let i = 0; i < movedStayNodes.length; i++) {
-              movedStayNodes[i].classList.remove('is-moving');
-              movedStayNodes[i].style.transform = '';
-            }
-            for (let i = 0; i < wrappedNodes.length; i++) {
-              wrappedNodes[i].classList.remove('story-word--rewrap', 'is-entering');
-              wrappedNodes[i].style.transform = '';
-            }
-          }, 680)
+          }, 720)
         );
 
         // Sfuma dolcemente il colore del layer tornando al colore naturale
         cleanupTimers.push(
           window.setTimeout(() => {
-            for (let i = 0; i < incomingNodes.length; i++) {
-              incomingNodes[i].classList.add('is-settled');
+            for (let i = 0; i < tintedNodes.length; i++) {
+              tintedNodes[i].classList.add('is-settled');
             }
           }, 1650)
         );
 
-        // Ripristina il markup pulito solo sui blocchi visibili modificati (preservando link/corsivi/grassetti)
+        // Ripristina il markup statico pulito (zero salto di impaginazione perché tutti gli span sono inline)
         cleanupTimers.push(
           window.setTimeout(() => {
             if (storyEl.dataset.storyCurrent !== targetKey) return;
             const liveChildren = Array.from(contentEl.children);
-            changedVisibleIndices.forEach((bIdx) => {
+            for (let i = 0; i < animatedBlockIndices.length; i++) {
+              const bIdx = animatedBlockIndices[i];
               const targetBlock = newBlocks[bIdx];
               const liveEl = liveChildren[bIdx];
-              if (!targetBlock || !liveEl) return;
+              if (!targetBlock || !liveEl) continue;
               const cleanEl = createStaticBlockElement(targetBlock, bIdx === firstNewPIdx);
               if (cleanEl) {
                 liveEl.replaceWith(cleanEl);
               }
-            });
-          }, 2800)
+            }
+          }, 2950)
         );
       }
 
@@ -702,7 +596,7 @@
           LAYER_COLORS[lastActive] ||
           'var(--color-ink)';
 
-        transitionToVersion(resolvedKey, highlightColor, detail.toggledOn !== false);
+        transitionToVersion(resolvedKey, highlightColor);
       });
     });
   }
