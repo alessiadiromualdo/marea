@@ -4,7 +4,9 @@ if (!$sourcePage) {
   return;
 }
 
-$items = $sourcePage->children()->listed();
+$items = method_exists($sourcePage, 'sortedItems')
+  ? $sourcePage->sortedItems()
+  : $sourcePage->children()->listed();
 if ($items->isEmpty()) {
   return;
 }

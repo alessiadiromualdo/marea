@@ -42,11 +42,19 @@ tabs:
           blue: Azzurro (#80BFFF)
         help: Colore del viraggio foto e dell'etichetta al passaggio del mouse o selezione.
 
+      date:
+        label: Data attività
+        type: date
+        display: DD/MM/YYYY
+        width: 1/2
+        help: Data usata per ordinare automaticamente gli elementi della collection in ordine cronologico.
+
       cardBadge:
         label: Testo badge circolare (100×100, #F7F5F0)
         type: textarea
         size: small
         buttons: false
+        width: 1/2
         placeholder: Es. 01 / 14 Maggio
         help: Testo mostrato nel badge circolare 100×100 sopra l'immagine (opzionale).
 

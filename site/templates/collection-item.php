@@ -3,6 +3,9 @@ $parent = $page->parent();
 $hasLayout = $page->layout()->toLayouts()->isNotEmpty();
 $cover = $page->cover()->toFile() ?? $page->images()->first();
 $date = trim((string)$page->cardBadge()->or($page->cardDate())->value());
+if ($date === '' && $page->date()->isNotEmpty()) {
+  $date = (string)$page->date()->toDate('d/m/Y');
+}
 $meta = trim((string)$page->cardMeta()->value());
 $excerpt = trim((string)$page->cardExcerpt()->value());
 ?>

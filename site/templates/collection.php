@@ -1,5 +1,7 @@
 <?php
-$items = $page->children()->listed();
+$items = method_exists($page, 'sortedItems')
+  ? $page->sortedItems()
+  : $page->children()->listed();
 
 $hasInlineGrid = false;
 foreach ($page->layout()->toLayouts() as $layoutRow) {

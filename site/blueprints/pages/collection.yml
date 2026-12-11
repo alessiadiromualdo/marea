@@ -23,12 +23,26 @@ tabs:
           query: model.cover.toFile ?? model.images.first
           ratio: 1/1
           cover: true
-        info: "{{ model.cardBadge }}"
+        info: "{{ model.date.isNotEmpty ? model.date.toDate('d/m/Y') : model.cardBadge }}"
+        sortBy: date asc
         empty: Nessun elemento ancora presente. Aggiungi il primo elemento della collection.
+
+      sortOrder:
+        label: Ordinamento elementi
+        type: select
+        width: 1/2
+        default: date_asc
+        empty: false
+        options:
+          date_asc: Cronologico (dal meno recente al più recente)
+          date_desc: Cronologico inverso (dal più recente al meno recente)
+          manual: Manuale (ordine di numerazione)
+        help: Ordina automaticamente gli elementi sul sito in base al campo Data di ciascun elemento.
 
       backPage:
         label: Pagina principale di ritorno
         type: pagepicker
+        width: 1/2
         multiple: false
         help: Pagina a cui punta il link di navigazione in alto (es. Risma). Se vuoto viene rilevata automaticamente.
 
