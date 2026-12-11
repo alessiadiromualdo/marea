@@ -56,7 +56,7 @@ $palette = ['yellow', 'green', 'red', 'purple', 'blue'];
                 <span class="collection-card__label-bullet" aria-hidden="true"></span>
               <?php endif ?>
               <span class="collection-card__label-text">
-                <?= function_exists('marea_typography') ? marea_typography(nl2br(esc($labelText))) : nl2br(esc($labelText)) ?>
+                <?= nl2br(esc($labelText)) ?>
               </span>
             </div>
           <?php endif ?>

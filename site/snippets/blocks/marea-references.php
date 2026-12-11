@@ -92,7 +92,7 @@ if (empty($items)) {
 
         <?php if ($item['text'] !== ''): ?>
           <div class="block-references__text">
-            <?= function_exists('marea_typography') ? marea_typography($item['text']) : $item['text'] ?>
+            <?= $item['text'] ?>
           </div>
         <?php endif ?>
       </article>

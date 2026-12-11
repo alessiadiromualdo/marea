@@ -33,7 +33,7 @@ if (empty($cards)) {
       <?php endif ?>
       <?php if ($card['text'] !== ''): ?>
         <div class="block-grid4__text">
-          <?= function_exists('marea_typography') ? marea_typography($card['text']) : $card['text'] ?>
+          <?= $card['text'] ?>
         </div>
       <?php endif ?>
     </article>

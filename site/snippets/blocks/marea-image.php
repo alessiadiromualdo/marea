@@ -17,7 +17,7 @@ $captionWeight = in_array($rawWeight, ['64', '90'], true) ? $rawWeight : '64';
   </div>
   <?php if ($caption !== ''): ?>
     <figcaption class="block-image__caption block-image__caption--w<?= esc($captionWeight) ?>">
-      <?= function_exists('marea_typography') ? marea_typography(nl2br(esc($caption))) : nl2br(esc($caption)) ?>
+      <?= nl2br(esc($caption)) ?>
     </figcaption>
   <?php endif ?>
 </figure>

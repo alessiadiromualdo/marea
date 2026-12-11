@@ -51,7 +51,7 @@ $excerpt = trim((string)$page->cardExcerpt()->value());
 
           <?php if ($excerpt !== ''): ?>
             <div class="block-text collection-item__excerpt">
-              <p><?= function_exists('marea_typography') ? marea_typography(nl2br(esc($excerpt))) : nl2br(esc($excerpt)) ?></p>
+              <p><?= nl2br(esc($excerpt)) ?></p>
             </div>
           <?php endif ?>
         </div>
