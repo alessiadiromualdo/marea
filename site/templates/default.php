@@ -21,19 +21,7 @@ $bodyClassAttr = implode(' ', array_unique($bodyClasses));
   <?= css(['assets/css/fonts.css', 'assets/css/style.css?v=' . filemtime(kirby()->root('index') . '/assets/css/style.css')]) ?>
 </head>
 <body class="<?= esc($bodyClassAttr) ?>">
-  <?php if ($isStoriaPage): ?>
-    <div
-      class="storia-progress"
-      role="progressbar"
-      aria-label="Avanzamento di lettura"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-valuenow="0"
-      data-storia-progress
-    >
-      <div class="storia-progress__bar" data-storia-progress-bar></div>
-    </div>
-  <?php else: ?>
+  <?php if (!$isStoriaPage): ?>
     <header class="site-header">
       <?php snippet('menu') ?>
     </header>
