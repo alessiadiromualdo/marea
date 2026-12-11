@@ -1937,10 +1937,11 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .lay
 }
 
 .block-intro__text {
-  font-family: var(--font-text);
+  font-family: 'Parabole Variable Text', var(--font-text);
   font-size: clamp(26px, 2.8vw, 40px);
-  font-weight: 700;
-  font-variation-settings: "wght" var(--weight-parabole-bold);
+  font-weight: 116;
+  font-variation-settings: "wght" 116;
+  font-synthesis: none;
   line-height: 48px;
   color: var(--color-ink);
   margin: 0;
@@ -2407,6 +2408,8 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .lay
 
   .block-intro__text {
     font-size: 36px;
+    font-weight: 116;
+    font-variation-settings: "wght" 116;
     line-height: 48.5px;
   }
 
