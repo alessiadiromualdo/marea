@@ -2484,8 +2484,21 @@ body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
     max-height: none;
   }
 
+  body.page--storia,
+  body:has(.marea-storia-portal--left):not(:has(.marea-storia-portal--right)),
+  .marea-page-slot--storia {
+    --grid-margin-left: 36px;
+    --grid-margin-right: 36px;
+  }
+
+  .marea-storia-edge--left {
+    width: 36px;
+  }
+
   .block-story {
     width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
   }
 
   .block-layers {
