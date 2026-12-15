@@ -1814,7 +1814,7 @@ body.page--storia .block-story,
 }
 
 /* ==========================================================================
-   Blocco Custom Layer Binari Interattivi (5 pallini 26x26 a destra, etichette 15px a sinistra)
+   Blocco Custom Layer Binari Interattivi (5 pallini 26x26 a destra, etichette 14px a sinistra)
    ========================================================================== */
 
 .block-layers {
@@ -1842,7 +1842,7 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .lay
 
 .block-layers__label {
   font-family: var(--font-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
   font-variation-settings: "wght" var(--weight-parabole-regular);
   line-height: 20px;
