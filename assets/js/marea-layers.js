@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Marea — Layer Binari Interattivi (5 pallini 26x26 con etichetta 15px a sinistra)
+   Marea — Layer Binari Interattivi (5 pallini 26x26 con etichetta 14px a sinistra)
    Selezione multipla indipendente: al click il pallino si riempie e mostra l'etichetta
    ========================================================================== */
 

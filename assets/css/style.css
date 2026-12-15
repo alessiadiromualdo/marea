@@ -728,7 +728,7 @@ body.is-page-sliding {
   max-width: 100%;
   min-width: 0;
   font-family: 'Parabole Variable Text', var(--font-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 64;
   font-variation-settings: "wght" 64;
   line-height: 18px;
@@ -740,7 +740,7 @@ body.is-page-sliding {
 .block-caption p {
   margin: 0 0 10px;
   font-family: 'Parabole Variable Text', var(--font-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 64;
   font-variation-settings: "wght" 64;
   line-height: 18px;
@@ -836,7 +836,7 @@ body.is-page-sliding {
 .block-image__caption {
   margin-top: 8px;
   font-family: 'Parabole Variable Text', var(--font-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 64;
   font-variation-settings: "wght" 64;
   line-height: 18px;
@@ -888,7 +888,7 @@ body.is-page-sliding {
 }
 
 /* ==========================================================================
-   Blocco Custom Slider Foto con Didascalia (15px) e Pallini 20x20
+   Blocco Custom Slider Foto con Didascalia (14px) e Pallini 20x20
    ========================================================================== */
 
 /* Distanza di 80px rispetto all'ultimo blocco di testo (20px gap + 60px margin-top) */
@@ -907,14 +907,14 @@ body.is-page-sliding {
   width: 100%;
 }
 
-/* Didascalia foto: allineata a sinistra col primo blocco, corpo 15px, interlinea 20px, colore variabile */
+/* Didascalia foto: allineata a sinistra col primo blocco, corpo 14px, interlinea 20px, colore variabile */
 .block-slider__caption-wrap {
   width: 100%;
 }
 
 .block-slider__caption {
   font-family: var(--font-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
   font-variation-settings: "wght" var(--weight-parabole-regular);
   line-height: 20px;
@@ -2391,7 +2391,7 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .lay
   align-items: center;
   gap: 8px;
   font-family: var(--font-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   font-variation-settings: "wght" var(--weight-parabole-bold);
   line-height: 20px;
@@ -2408,7 +2408,7 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .lay
 .collection-item__meta {
   margin-top: 16px;
   font-family: var(--font-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
   font-variation-settings: "wght" var(--weight-parabole-regular);
   line-height: 20px;
