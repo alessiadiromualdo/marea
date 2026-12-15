@@ -443,7 +443,7 @@
 
     if (reduceMotionQuery.matches) return;
 
-    const segments = 40;
+    const segments = 32;
     const height = 1000;
     const baseX = 103;
     let startTime = null;
@@ -454,15 +454,15 @@
       if (!document.hidden) {
         if (startTime === null) startTime = now;
         const t = (now - startTime) * 0.001;
-        const breathe = Math.sin(t * 0.65) * 3.5;
+        const tide = Math.sin(t * 0.72);
 
         let d = '';
         for (let i = 0; i <= segments; i += 1) {
           const ny = i / segments;
           const y = ny * height;
-          const crest1 = Math.sin(ny * Math.PI * 4.5 - t * 1.65) * 6.5;
-          const crest2 = Math.sin(ny * Math.PI * 2.2 - t * 0.9) * 3.0;
-          const x = baseX - breathe - crest1 - crest2;
+          const swell1 = Math.sin(ny * Math.PI * 2.1 - t * 1.15);
+          const swell2 = Math.sin(ny * Math.PI * 3.8 + t * 0.62) * 0.32;
+          const x = baseX - tide * 6.5 - (swell1 + swell2) * 6.0;
           d += (i === 0 ? 'M ' : ' L ') + x.toFixed(2) + ' ' + y.toFixed(1);
         }
         d += ' L 180 1000 L 180 0 Z';
