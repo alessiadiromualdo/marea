@@ -21,11 +21,5 @@ $label = $side === 'left'
     aria-label="<?= esc($label) ?>"
     title="<?= esc($label) ?>"
     data-storia-trigger
-  >
-    <span class="marea-storia-edge__scaler" aria-hidden="true">
-      <span class="marea-storia-edge__layer marea-storia-edge__base"></span>
-      <span class="marea-storia-edge__layer marea-storia-edge__wave marea-storia-edge__wave--1"></span>
-      <span class="marea-storia-edge__layer marea-storia-edge__wave marea-storia-edge__wave--2"></span>
-    </span>
-  </a>
+  ></a>
 </div>
