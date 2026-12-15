@@ -56,13 +56,43 @@
     return (word || '').toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
   }
 
-  // Separa la prima lettera (capolettera) dal resto del testo del primo paragrafo
+  // Separa la prima lettera (capolettera) dal resto del testo del paragrafo iniziale di capitolo
   function splitDropcapFromText(text) {
     const match = (text || '').match(/^\s*(\p{L})([\s\S]*)$/u);
     if (!match) {
       return { cap: '', rest: text || '' };
     }
     return { cap: match[1], rest: match[2] || '' };
+  }
+
+  // Determina quali paragrafi ricevono il capolettera:
+  // se presenti capitoli (h4), il primo paragrafo dopo ogni h4; altrimenti il primo paragrafo del blocco
+  function getDropcapParagraphIndices(blocks, enabled) {
+    const indices = new Set();
+    if (!enabled || !Array.isArray(blocks) || blocks.length === 0) {
+      return indices;
+    }
+    const hasH4 = blocks.some((b) => b.tag === 'h4');
+    if (hasH4) {
+      let awaitingChapterP = false;
+      for (let i = 0; i < blocks.length; i++) {
+        const tag = blocks[i].tag;
+        if (tag === 'h4') {
+          awaitingChapterP = true;
+        } else if (awaitingChapterP && tag === 'p') {
+          indices.add(i);
+          awaitingChapterP = false;
+        } else if (awaitingChapterP && /^h[1-6]$/.test(tag)) {
+          awaitingChapterP = false;
+        }
+      }
+      return indices;
+    }
+    const firstPIdx = blocks.findIndex((b) => b.tag === 'p');
+    if (firstPIdx >= 0) {
+      indices.add(firstPIdx);
+    }
+    return indices;
   }
 
   // Diff LCS a livello di parola
@@ -685,9 +715,10 @@
 
         // Nessun layer attivo -> Storia Zero pulita
         if (activeLayerKeys.length === 0) {
+          const dropcapIndices = getDropcapParagraphIndices(baseBlocks, useDropcap);
           const blocks = baseBlocks.map((b, bIdx) => {
-            const isFirstP = useDropcap && b.tag === 'p' && baseBlocks.findIndex((x) => x.tag === 'p') === bIdx;
-            const split = isFirstP ? splitDropcapFromText(b.text) : { cap: '', rest: b.text };
+            const hasDropcap = dropcapIndices.has(bIdx);
+            const split = hasDropcap ? splitDropcapFromText(b.text) : { cap: '', rest: b.text };
             const words = extractWords(split.rest);
             return {
               tag: b.tag,
@@ -715,8 +746,8 @@
           .map((item) => ({ layer: item.layer, blocks: getRawBlocks(item.binKey) }));
 
         const refBlocks = explicitBlocks || baseBlocks;
-        const firstBasePIdx = useDropcap ? baseBlocks.findIndex((x) => x.tag === 'p') : -1;
-        const firstRefPIdx = useDropcap ? refBlocks.findIndex((x) => x.tag === 'p') : -1;
+        const baseDropcapIndices = getDropcapParagraphIndices(baseBlocks, useDropcap);
+        const refDropcapIndices = getDropcapParagraphIndices(refBlocks, useDropcap);
 
         const resolvedBlocks = refBlocks.map((refB, bIdx) => {
           const baseB = baseBlocks[bIdx] && baseBlocks[bIdx].tag === refB.tag ? baseBlocks[bIdx] : null;
@@ -735,8 +766,8 @@
             };
           }
 
-          const isFirstBaseP = bIdx === firstBasePIdx;
-          const isFirstRefP = bIdx === firstRefPIdx;
+          const isFirstBaseP = baseDropcapIndices.has(bIdx);
+          const isFirstRefP = refDropcapIndices.has(bIdx);
           const baseSplit = isFirstBaseP ? splitDropcapFromText(baseB.text) : { cap: '', rest: baseB.text };
           const baseWords = extractWords(baseSplit.rest);
 
@@ -879,9 +910,9 @@
       function renderInstantState(targetState) {
         contentEl.classList.remove('is-layers-settled');
         const frag = document.createDocumentFragment();
-        const firstPIdx = targetState.blocks.findIndex((b) => b.tag === 'p');
+        const dropcapIndices = getDropcapParagraphIndices(targetState.blocks, useDropcap);
         targetState.blocks.forEach((b, bIdx) => {
-          const el = renderBlockElement(b, bIdx === firstPIdx, false);
+          const el = renderBlockElement(b, dropcapIndices.has(bIdx), false);
           if (el) frag.appendChild(el);
         });
         contentEl.innerHTML = '';
@@ -921,7 +952,7 @@
 
         const oldBlocks = oldState.blocks;
         const newBlocks = newState.blocks;
-        const firstNewPIdx = newBlocks.findIndex((b) => b.tag === 'p');
+        const newDropcapIndices = getDropcapParagraphIndices(newBlocks, useDropcap);
 
         // Step 0: misura posizioni correnti (inclusi stage in corso per interruzioni 100% continue)
         const vh = window.innerHeight || 800;
@@ -979,7 +1010,7 @@
 
         newBlocks.forEach((newB, bIdx) => {
           const isChanged = changedIndices.has(bIdx);
-          const el = renderBlockElement(newB, bIdx === firstNewPIdx, isChanged);
+          const el = renderBlockElement(newB, newDropcapIndices.has(bIdx), isChanged);
           if (el) {
             frag.appendChild(el);
             newBlockEls.set(bIdx, el);

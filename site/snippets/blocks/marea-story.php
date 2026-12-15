@@ -5,15 +5,22 @@ $applyDropcap = static function (string $html, bool $enabled): string {
   if ($html === '' || !$enabled) {
     return $html;
   }
+  if (preg_match('/<h4\b[^>]*>/i', $html)) {
+    return (string)preg_replace(
+      '/(<\/h4>(?:\s*<ul\b[^>]*>.*?<\/ul>)?\s*<p\b[^>]*>\s*)(\p{L})/isu',
+      '$1<span class="block-story__dropcap">$2</span>',
+      $html
+    );
+  }
   if (preg_match('/<p\b[^>]*>/i', $html)) {
-    return preg_replace(
+    return (string)preg_replace(
       '/(<p\b[^>]*>\s*)(\p{L})/u',
       '$1<span class="block-story__dropcap">$2</span>',
       $html,
       1
     );
   }
-  return preg_replace(
+  return (string)preg_replace(
     '/^(\s*)(\p{L})/u',
     '$1<span class="block-story__dropcap">$2</span>',
     $html,

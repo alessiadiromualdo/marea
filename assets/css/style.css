@@ -1464,6 +1464,14 @@ body.is-page-sliding {
   margin-inline: auto;
 }
 
+/* Pagina "MAREA - STORIA": distanza top/bottom di 20px e interlinea 1.4 */
+body.page--storia .block-story,
+.marea-page-slot--storia .block-story {
+  padding-top: 20px;
+  padding-bottom: 20px;
+  line-height: 1.4;
+}
+
 .block-story p {
   margin: 0 0 20px;
 }
@@ -1500,7 +1508,7 @@ body.is-page-sliding {
   line-height: 18px;
   color: var(--color-ink);
   text-align: center;
-  margin: 56px 0 8px;
+  margin: 56px 0 9px;
 }
 
 /* ### — Parabole Variable Display, 40px, wght 116, centrato */
@@ -1524,14 +1532,14 @@ body.is-page-sliding {
   line-height: 18px;
   color: #1A1D20;
   text-align: center;
-  margin: 40px 0 24px;
+  margin: 40px 0 26px;
 }
 
 .block-story h4.block-story__chapter {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .block-story__chapter-label {
@@ -1561,7 +1569,7 @@ body.is-page-sliding {
 .block-story h4 + ul {
   list-style: none;
   padding-left: 0;
-  margin: -18px 0 24px;
+  margin: -19px 0 26px;
 }
 
 .block-story h4 + ul li {
@@ -1643,6 +1651,12 @@ body.is-page-sliding {
 
 .block-story__dropcap--tinted.is-settled {
   color: var(--color-ink);
+}
+
+.block-story p:has(.block-story__dropcap)::after {
+  content: "";
+  display: table;
+  clear: both;
 }
 
 /* Transizione di ricomposizione/scomposizione fluida: FLIP parola per parola senza stacchi */
