@@ -1508,7 +1508,7 @@ body.page--storia .block-story,
   line-height: 18px;
   color: var(--color-ink);
   text-align: center;
-  margin: 56px 0 11px;
+  margin: 80px 0 11px;
 }
 
 /* ### — Parabole Variable Display, 40px, wght 116, centrato */
@@ -1520,7 +1520,7 @@ body.page--storia .block-story,
   line-height: 44px;
   color: var(--color-ink);
   text-align: center;
-  margin: 0 0 60px;
+  margin: 0 0 80px;
 }
 
 /* #### — Parabole Variable Text, 14px, wght 90, #1A1D20, centrato */
@@ -1532,7 +1532,7 @@ body.page--storia .block-story,
   line-height: 18px;
   color: #1A1D20;
   text-align: center;
-  margin: 40px 0 36px;
+  margin: 40px 0 44px;
 }
 
 .block-story h4.block-story__chapter {
@@ -1569,7 +1569,7 @@ body.page--storia .block-story,
 .block-story h4 + ul {
   list-style: none;
   padding-left: 0;
-  margin: -27px 0 36px;
+  margin: -35px 0 44px;
 }
 
 .block-story h4 + ul li {
