@@ -388,6 +388,8 @@
 
       const side = portal.dataset.storiaSide === 'left' ? 'left' : 'right';
 
+      initStoriaWave(portal);
+
       trigger.addEventListener('pointerenter', () => prefetchUrl(trigger.href), { once: true });
       trigger.addEventListener('focus', () => prefetchUrl(trigger.href), { once: true });
 
@@ -432,6 +434,45 @@
         });
       });
     });
+  }
+
+  function initStoriaWave(portal) {
+    const wavePath = portal.querySelector('[data-storia-wave-path]');
+    if (!wavePath || wavePath.dataset.waveInit === '1') return;
+    wavePath.dataset.waveInit = '1';
+
+    if (reduceMotionQuery.matches) return;
+
+    const segments = 40;
+    const height = 1000;
+    const baseX = 103;
+    let startTime = null;
+
+    const tick = (now) => {
+      if (!wavePath.isConnected) return;
+
+      if (!document.hidden) {
+        if (startTime === null) startTime = now;
+        const t = (now - startTime) * 0.001;
+        const breathe = Math.sin(t * 0.65) * 3.5;
+
+        let d = '';
+        for (let i = 0; i <= segments; i += 1) {
+          const ny = i / segments;
+          const y = ny * height;
+          const crest1 = Math.sin(ny * Math.PI * 4.5 - t * 1.65) * 6.5;
+          const crest2 = Math.sin(ny * Math.PI * 2.2 - t * 0.9) * 3.0;
+          const x = baseX - breathe - crest1 - crest2;
+          d += (i === 0 ? 'M ' : ' L ') + x.toFixed(2) + ' ' + y.toFixed(1);
+        }
+        d += ' L 180 1000 L 180 0 Z';
+        wavePath.setAttribute('d', d);
+      }
+
+      requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
   }
 
   function initReadingProgress() {
