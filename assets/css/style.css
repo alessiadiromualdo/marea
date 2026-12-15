@@ -1532,7 +1532,7 @@ body.page--storia .block-story,
   line-height: 18px;
   color: #1A1D20;
   text-align: center;
-  margin: 40px 0 44px;
+  margin: 40px 0 46px;
 }
 
 .block-story h4.block-story__chapter {
@@ -1569,7 +1569,7 @@ body.page--storia .block-story,
 .block-story h4 + ul {
   list-style: none;
   padding-left: 0;
-  margin: -29px 0 44px;
+  margin: -31px 0 46px;
 }
 
 .block-story h4 + ul li {
