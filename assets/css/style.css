@@ -2717,7 +2717,7 @@ body.page--storia .block-layers__label,
   body:has(.marea-storia-portal--left):not(:has(.marea-storia-portal--right)),
   .marea-page-slot--storia {
     --grid-margin-left: 36px;
-    --grid-margin-right: 36px;
+    --grid-margin-right: 44px;
   }
 
   .marea-storia-edge--left {
@@ -2774,7 +2774,7 @@ body.page--storia .block-layers__label,
     position: static;
   }
 
-  /* Pagina "MAREA - STORIA": indice (sinistra) e 5 layer binari (destra) ancorati in basso durante la lettura */
+  /* Pagina "MAREA - STORIA": pallini indice (#1A1D20) e layer (#D9D9D9) in verticale a destra, allineati a ## ATTO */
   body.page--storia {
     --mobile-index-width: clamp(136px, 42vw, 185px);
   }
@@ -2786,8 +2786,8 @@ body.page--storia .block-layers__label,
   }
 
   body.page--storia.is-story-index-open {
-    --grid-margin-left: calc(46px + var(--mobile-index-width) + 20px); /* 36px sfumatura + 10px gap + indice + 20px gap dalla storia */
-    --grid-margin-right: 16px;
+    --grid-margin-left: 36px;
+    --grid-margin-right: calc(44px + var(--mobile-index-width) + 20px); /* 10px bordo + 24px pallino + 10px gap + indice + 20px gap dalla storia */
   }
 
   body.page--storia .layout-column:has(.block-layers) > .layout-blocks,
@@ -2818,8 +2818,8 @@ body.page--storia .block-layers__label,
   body.page--storia:not(.is-page-sliding) .block-story-index__toggle {
     display: block;
     position: fixed;
-    left: 46px; /* 36px sfumatura + 10px gap */
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    top: 44px; /* Allineato a ## ATTO (20px site-main + 24px padding-top storia) */
+    right: 10px;
     z-index: 96;
     width: 24px;
     height: 24px;
@@ -2831,7 +2831,7 @@ body.page--storia .block-layers__label,
     flex-shrink: 0;
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease;
   }
 
   body.page--storia:not(.is-page-sliding) .block-story-index__toggle:active {
@@ -2843,25 +2843,22 @@ body.page--storia .block-layers__label,
     outline-offset: 3px;
   }
 
-  body.page--storia:not(.is-page-sliding):has(.block-layers.is-open) .block-story-index__toggle {
-    transform: translateY(-68px);
-  }
-
   body.page--storia:not(.is-page-sliding) .block-story-index__panel {
     display: block;
     position: fixed;
-    top: 0;
-    left: 46px; /* 36px sfumatura + 10px gap */
-    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    top: 44px; /* Esce dal pallino #1A1D20 allineato a ## ATTO */
+    right: 44px; /* 10px bordo + 24px pallino + 10px gap */
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     width: var(--mobile-index-width);
-    padding: 24px 0 16px;
+    padding: 0 0 16px;
     background-color: var(--color-bg);
     overflow-y: auto;
     scrollbar-width: none;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateX(-14px);
+    transform-origin: top right;
+    transform: translateX(14px) scale(0.96);
     transition:
       opacity 0.24s ease,
       transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -2883,7 +2880,7 @@ body.page--storia .block-layers__label,
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
   }
 
   .block-story-index__title {
@@ -2924,8 +2921,8 @@ body.page--storia .block-layers__label,
   body.page--storia:not(.is-page-sliding) .block-layers__toggle {
     display: block;
     position: fixed;
+    top: 80px; /* 44px + 24px pallino indice + 12px gap verticale */
     right: 10px;
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     z-index: 96;
     width: 24px;
     height: 24px;
@@ -2936,7 +2933,7 @@ body.page--storia .block-layers__label,
     cursor: pointer;
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease;
   }
 
   body.page--storia:not(.is-page-sliding) .block-layers__toggle:active {
@@ -2946,10 +2943,6 @@ body.page--storia .block-layers__label,
   body.page--storia:not(.is-page-sliding) .block-layers__toggle:focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 3px;
-  }
-
-  body.page--storia:not(.is-page-sliding) .block-layers.is-open .block-layers__toggle {
-    transform: translateY(-68px);
   }
 
   body.page--storia:not(.is-page-sliding) .block-layers__list {
