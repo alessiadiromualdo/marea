@@ -23,6 +23,7 @@ $palette = ['yellow', 'green', 'red', 'purple', 'blue'];
 
       $cover = $item->cover()->toFile() ?? $item->images()->first();
       $badgeText = trim((string)$item->cardBadge()->or($item->cardDate())->value());
+      $badgeSmallText = trim((string)$item->cardBadgeSmall()->value());
       $labelText = trim((string)$item->cardExcerpt()->or($item->cardLabel())->or($item->title())->value());
       $rawAlign = strtolower(trim((string)$item->cardExcerptAlign()->or('center')->value()));
       $labelAlign = in_array($rawAlign, ['left', 'center', 'right'], true) ? $rawAlign : 'center';
@@ -43,10 +44,19 @@ $palette = ['yellow', 'green', 'red', 'purple', 'blue'];
               <span class="collection-card__tint" aria-hidden="true"></span>
             <?php endif ?>
 
-            <?php if ($badgeText !== ''): ?>
-              <span class="collection-card__badge">
-                <span class="collection-card__badge-text"><?= nl2br(esc($badgeText)) ?></span>
-              </span>
+            <?php if ($badgeSmallText !== '' || $badgeText !== ''): ?>
+              <div class="collection-card__badges">
+                <?php if ($badgeSmallText !== ''): ?>
+                  <span class="collection-card__badge collection-card__badge--sm">
+                    <span class="collection-card__badge-text"><?= nl2br(esc($badgeSmallText)) ?></span>
+                  </span>
+                <?php endif ?>
+                <?php if ($badgeText !== ''): ?>
+                  <span class="collection-card__badge">
+                    <span class="collection-card__badge-text"><?= nl2br(esc($badgeText)) ?></span>
+                  </span>
+                <?php endif ?>
+              </div>
             <?php endif ?>
           </div>
 

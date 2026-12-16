@@ -2428,12 +2428,20 @@ body.page--storia .block-layers__label,
   opacity: 1;
 }
 
-/* Badge circolare 100x100 (#F7F5F0) sopra l'immagine */
-.collection-card__badge {
+/* Badge circolari (#F7F5F0) sopra l'immagine: 80x80 allineato sopra il 100x100 con gap 10px */
+.collection-card__badges {
   position: absolute;
   right: 16px;
   bottom: 16px;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.collection-card__badge {
+  position: relative;
   width: 100px;
   height: 100px;
   border-radius: 50%;
@@ -2450,6 +2458,15 @@ body.page--storia .block-layers__label,
   font-variation-settings: "wght" 90;
   line-height: 16px;
   overflow: hidden;
+  flex-shrink: 0;
+}
+
+.collection-card__badge--sm {
+  width: 80px;
+  height: 80px;
+  padding: 10px;
+  font-size: 13px;
+  line-height: 15px;
 }
 
 .collection-card__badge-text {
