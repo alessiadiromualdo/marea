@@ -2635,6 +2635,12 @@ body.page--storia .block-layers__label,
     line-height: 40px;
   }
 
+  body.page--home .block-intro__text,
+  .marea-page-slot--home .block-intro__text {
+    font-size: 26px;
+    line-height: 34px;
+  }
+
   .block-heading--section {
     font-size: 25.5px;
     line-height: 28px;
