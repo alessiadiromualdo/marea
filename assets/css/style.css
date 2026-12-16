@@ -1847,7 +1847,7 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) >
   width: 100%;
   padding-top: 7px; /* Allineato verticalmente al 1° pallino di .block-layers */
   padding-left: max(0px, calc(56px + 10px - var(--grid-margin-left))); /* Gap di 10px dalla sfumatura sinistra (56px) */
-  padding-right: 20px; /* Gap a destra di 20px dal testo della storia */
+  padding-right: 30px; /* Gap a destra di 30px dal testo della storia */
   text-align: left;
   color: var(--color-ink);
   max-height: calc(100vh - var(--header-height) - (var(--grid-gutter) * 2));
@@ -2755,7 +2755,7 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) >
   .block-story-index {
     padding-top: 12px;
     padding-left: 10px;
-    padding-right: 20px;
+    padding-right: 30px;
     max-height: none;
     overflow: visible;
   }
