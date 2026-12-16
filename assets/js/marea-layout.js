@@ -445,7 +445,7 @@
 
     const segments = 32;
     const height = 1000;
-    const baseX = 103;
+    const baseX = 111;
     let startTime = null;
 
     const tick = (now) => {
@@ -462,7 +462,7 @@
           const y = ny * height;
           const swell1 = Math.sin(ny * Math.PI * 2.1 - t * 1.15);
           const swell2 = Math.sin(ny * Math.PI * 3.8 + t * 0.62) * 0.32;
-          const x = baseX - tide * 6.5 - (swell1 + swell2) * 6.0;
+          const x = baseX - tide * 3.5 - (swell1 + swell2) * 3.8;
           d += (i === 0 ? 'M ' : ' L ') + x.toFixed(2) + ' ' + y.toFixed(1);
         }
         d += ' L 180 1000 L 180 0 Z';

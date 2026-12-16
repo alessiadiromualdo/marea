@@ -30,12 +30,12 @@ $label = $side === 'left'
     >
       <defs>
         <filter id="marea-wave-blur" filterUnits="userSpaceOnUse" x="-40" y="0" width="240" height="1000" color-interpolation-filters="sRGB">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="14 0" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="9 0" />
         </filter>
       </defs>
       <path
         class="marea-storia-wave__path"
-        d="M 104 0 L 104 1000 L 180 1000 L 180 0 Z"
+        d="M 111 0 L 111 1000 L 180 1000 L 180 0 Z"
         filter="url(#marea-wave-blur)"
         data-storia-wave-path
       />
