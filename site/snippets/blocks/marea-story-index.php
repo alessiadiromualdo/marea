@@ -124,38 +124,51 @@ if ($sourceFile) {
 ?>
 <?php if (!empty($acts)): ?>
 <nav class="block-story-index" aria-label="Indice della storia" data-story-index>
-  <a
-    href="#top"
-    class="block-story-index__title"
-    data-story-index-top
-  ><?= esc($indexTitle) ?></a>
+  <button
+    type="button"
+    class="block-story-index__toggle"
+    aria-expanded="false"
+    aria-controls="story-index-panel"
+    aria-label="Apri indice della storia"
+    data-story-index-toggle
+  ></button>
 
-  <ol class="block-story-index__acts">
-    <?php foreach ($acts as $act): ?>
-      <li class="block-story-index__act">
-        <?php if ($act['label'] !== ''): ?>
-          <a
-            href="#<?= esc($act['anchor']) ?>"
-            class="block-story-index__act-link"
-            data-story-target="<?= esc($act['anchor']) ?>"
-          ><span class="block-story-index__act-label"><?= esc($act['label']) ?></span><?php if ($act['name'] !== ''): ?><span class="block-story-index__sep" aria-hidden="true"> — </span><span class="block-story-index__act-name"><?= esc($act['name']) ?></span><?php endif ?></a>
-        <?php endif ?>
+  <div class="block-story-index__panel" id="story-index-panel" data-story-index-panel>
+    <div class="block-story-index__panel-inner">
+      <a
+        href="#top"
+        class="block-story-index__title"
+        data-story-index-top
+      ><?= esc($indexTitle) ?></a>
 
-        <?php if (!empty($act['chapters'])): ?>
-          <ol class="block-story-index__chapters">
-            <?php foreach ($act['chapters'] as $chapter): ?>
-              <li class="block-story-index__chapter">
-                <a
-                  href="#<?= esc($chapter['anchor']) ?>"
-                  class="block-story-index__chapter-link"
-                  data-story-target="<?= esc($chapter['anchor']) ?>"
-                ><span class="block-story-index__chapter-label"><?= esc($chapter['label']) ?></span><?php if ($chapter['name'] !== ''): ?><span class="block-story-index__sep" aria-hidden="true"> — </span><span class="block-story-index__chapter-name"><?= esc($chapter['name']) ?></span><?php endif ?></a>
-              </li>
-            <?php endforeach ?>
-          </ol>
-        <?php endif ?>
-      </li>
-    <?php endforeach ?>
-  </ol>
+      <ol class="block-story-index__acts">
+        <?php foreach ($acts as $act): ?>
+          <li class="block-story-index__act">
+            <?php if ($act['label'] !== ''): ?>
+              <a
+                href="#<?= esc($act['anchor']) ?>"
+                class="block-story-index__act-link"
+                data-story-target="<?= esc($act['anchor']) ?>"
+              ><span class="block-story-index__act-label"><?= esc($act['label']) ?></span><?php if ($act['name'] !== ''): ?><span class="block-story-index__sep" aria-hidden="true"> — </span><span class="block-story-index__act-name"><?= esc($act['name']) ?></span><?php endif ?></a>
+            <?php endif ?>
+
+            <?php if (!empty($act['chapters'])): ?>
+              <ol class="block-story-index__chapters">
+                <?php foreach ($act['chapters'] as $chapter): ?>
+                  <li class="block-story-index__chapter">
+                    <a
+                      href="#<?= esc($chapter['anchor']) ?>"
+                      class="block-story-index__chapter-link"
+                      data-story-target="<?= esc($chapter['anchor']) ?>"
+                    ><span class="block-story-index__chapter-label"><?= esc($chapter['label']) ?></span><?php if ($chapter['name'] !== ''): ?><span class="block-story-index__sep" aria-hidden="true"> — </span><span class="block-story-index__chapter-name"><?= esc($chapter['name']) ?></span><?php endif ?></a>
+                  </li>
+                <?php endforeach ?>
+              </ol>
+            <?php endif ?>
+          </li>
+        <?php endforeach ?>
+      </ol>
+    </div>
+  </div>
 </nav>
 <?php endif ?>

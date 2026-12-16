@@ -55,20 +55,29 @@ if (!empty($binaryKeys)) {
 ?>
 <?php if (!empty($layers)): ?>
 <div class="block-layers" role="group" aria-label="Layer narrativi interattivi">
-  <?php foreach ($layers as $layer): ?>
-    <div
-      class="block-layers__item"
-      data-layer="<?= esc($layer['key']) ?>"
-      style="--layer-color: <?= esc($layer['color']) ?>;"
-    >
-      <span class="block-layers__label" aria-hidden="true"><?= esc($layer['label']) ?></span>
-      <button
-        type="button"
-        class="block-layers__dot"
-        aria-pressed="false"
-        aria-label="<?= esc($layer['label']) ?>"
-      ></button>
-    </div>
-  <?php endforeach ?>
+  <button
+    type="button"
+    class="block-layers__toggle"
+    aria-expanded="false"
+    aria-label="Mostra o nascondi i layer narrativi"
+    data-layers-toggle
+  ></button>
+  <div class="block-layers__list" data-layers-list>
+    <?php foreach ($layers as $layer): ?>
+      <div
+        class="block-layers__item"
+        data-layer="<?= esc($layer['key']) ?>"
+        style="--layer-color: <?= esc($layer['color']) ?>;"
+      >
+        <span class="block-layers__label" aria-hidden="true"><?= esc($layer['label']) ?></span>
+        <button
+          type="button"
+          class="block-layers__dot"
+          aria-pressed="false"
+          aria-label="<?= esc($layer['label']) ?>"
+        ></button>
+      </div>
+    <?php endforeach ?>
+  </div>
 </div>
 <?php endif ?>

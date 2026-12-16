@@ -11,7 +11,15 @@
     groups.forEach((group) => {
       if (group.dataset.mareaReady === '1') return;
       group.dataset.mareaReady = '1';
+      const toggleBtn = group.querySelector('[data-layers-toggle]');
       const items = Array.from(group.querySelectorAll('.block-layers__item'));
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = group.classList.toggle('is-open');
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
 
     items.forEach((item) => {
       const btn = item.querySelector('.block-layers__dot');

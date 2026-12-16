@@ -1286,9 +1286,27 @@
       if (indexEl.dataset.mareaReady === '1') return;
       indexEl.dataset.mareaReady = '1';
 
+      const toggleBtn = indexEl.querySelector('[data-story-index-toggle]');
+      const panelEl = indexEl.querySelector('[data-story-index-panel]');
       const topLink = indexEl.querySelector('[data-story-index-top]');
       const links = Array.from(indexEl.querySelectorAll('[data-story-target]'));
       if (!links.length) return;
+
+      const mobileQuery = window.matchMedia('(max-width: 720px)');
+
+      const setOpenState = (open) => {
+        indexEl.classList.toggle('is-open', open);
+        if (toggleBtn) {
+          toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          toggleBtn.setAttribute('aria-label', open ? 'Chiudi indice della storia' : 'Apri indice della storia');
+        }
+      };
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          setOpenState(!indexEl.classList.contains('is-open'));
+        });
+      }
 
       const getStoryContent = () => {
         const scope = indexEl.closest('.marea-page-slot') || document;
@@ -1351,7 +1369,18 @@
           if (!targetEl) return;
 
           event.preventDefault();
-          const targetTop = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 80);
+          const isMobileOpen = mobileQuery.matches && indexEl.classList.contains('is-open');
+          const collapseOffset = isMobileOpen && panelEl ? panelEl.offsetHeight : 0;
+          const topOffset = mobileQuery.matches ? 24 : 80;
+          const targetTop = Math.max(
+            0,
+            targetEl.getBoundingClientRect().top + window.scrollY - collapseOffset - topOffset
+          );
+
+          if (isMobileOpen) {
+            setOpenState(false);
+          }
+
           window.scrollTo({
             top: targetTop,
             behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',

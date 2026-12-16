@@ -1828,6 +1828,14 @@ body.page--storia .block-story,
   padding-top: 7px; /* Centra il 1° pallino (26px) sull'asse verticale del titolo Trama (40px) */
 }
 
+.block-layers__toggle {
+  display: none;
+}
+
+.block-layers__list {
+  display: contents;
+}
+
 /* Pagina "MAREA - STORIA": indice e layer binari sono allineati all'altezza di ## ATTO (padding-top 80px della storia) e restano sticky */
 body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .layout-blocks,
 body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) > .layout-blocks {
@@ -1868,6 +1876,15 @@ body.page--storia .block-layers__label,
 
 .block-story-index::-webkit-scrollbar {
   display: none;
+}
+
+.block-story-index__toggle {
+  display: none;
+}
+
+.block-story-index__panel,
+.block-story-index__panel-inner {
+  display: contents;
 }
 
 .block-story-index__title {
@@ -2764,12 +2781,83 @@ body.page--storia .block-layers__label,
     margin-top: 0;
   }
 
+  body.page--storia .block-story,
+  .marea-page-slot--storia .block-story {
+    padding-top: 0; /* Mantiene esattamente 20px di gap (row-gap griglia) tra indice/pallino e storia */
+  }
+
   .block-story-index {
-    padding-top: 12px;
-    padding-left: 10px;
-    padding-right: 40px;
+    padding-top: 0;
+    padding-left: 10px; /* Gap di 10px dalla sfumatura sinistra (36px) */
+    padding-right: 0;
     max-height: none;
     overflow: visible;
+  }
+
+  .block-story-index__toggle {
+    display: block;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: #1A1D20;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .block-story-index__toggle:active {
+    transform: scale(0.92);
+  }
+
+  .block-story-index__toggle:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  .block-story-index__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    width: 100%;
+    margin-top: 0;
+    transition:
+      grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease,
+      margin-top 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .block-story-index__panel-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    overflow: hidden;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .block-story-index.is-open .block-story-index__panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 16px;
+  }
+
+  .block-story-index__title {
+    font-size: 11px;
+    line-height: 14px;
+    margin-bottom: 12px;
+  }
+
+  .block-story-index__acts {
+    gap: 12px;
+  }
+
+  .block-story-index__act-link,
+  .block-story-index__chapter-link {
+    font-size: 10px;
+    line-height: 14px;
   }
 
   body.page--storia:not(.is-page-sliding) .site-main {
@@ -2782,6 +2870,50 @@ body.page--storia .block-layers__label,
     right: 0;
     bottom: 0;
     z-index: 95;
+    padding: 0;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__toggle {
+    display: block;
+    position: fixed;
+    right: 10px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index: 96;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: #D9D9D9;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__toggle:active {
+    transform: scale(0.92);
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__toggle:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers.is-open .block-layers__toggle {
+    transform: translateY(-68px);
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px 14px;
+    width: 100%;
     padding: 18px 16px calc(14px + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(
       to bottom,
@@ -2789,6 +2921,21 @@ body.page--storia .block-layers__label,
       rgba(247, 245, 240, 0.94) 26%,
       #F7F5F0 100%
     );
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(14px);
+    transition:
+      opacity 0.24s ease,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.24s ease;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers.is-open .block-layers__list {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
   }
 
   .marea-page-slot--storia .block-layers {
