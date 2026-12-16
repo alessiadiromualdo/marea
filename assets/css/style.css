@@ -1514,12 +1514,12 @@ body.is-page-sliding {
   margin-inline: auto;
 }
 
-/* Pagina "MAREA - STORIA": distanza top/bottom di 80px e interlinea 1.4 */
+/* Pagina "MAREA - STORIA": distanza top/bottom di 80px e interlinea 1.5 */
 body.page--storia .block-story,
 .marea-page-slot--storia .block-story {
   padding-top: 80px;
   padding-bottom: 80px;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .block-story p {
