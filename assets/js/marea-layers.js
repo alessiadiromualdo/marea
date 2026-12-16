@@ -18,6 +18,17 @@
         toggleBtn.addEventListener('click', () => {
           const isOpen = group.classList.toggle('is-open');
           toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (isOpen) {
+            document.body.classList.remove('is-story-index-open');
+            document.querySelectorAll('.block-story-index.is-open').forEach((indexEl) => {
+              indexEl.classList.remove('is-open');
+              const indexToggle = indexEl.querySelector('[data-story-index-toggle]');
+              if (indexToggle) {
+                indexToggle.setAttribute('aria-expanded', 'false');
+                indexToggle.setAttribute('aria-label', 'Apri indice della storia');
+              }
+            });
+          }
         });
       }
 

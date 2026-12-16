@@ -1296,9 +1296,17 @@
 
       const setOpenState = (open) => {
         indexEl.classList.toggle('is-open', open);
+        document.body.classList.toggle('is-story-index-open', open && mobileQuery.matches);
         if (toggleBtn) {
           toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           toggleBtn.setAttribute('aria-label', open ? 'Chiudi indice della storia' : 'Apri indice della storia');
+        }
+        if (open && mobileQuery.matches) {
+          document.querySelectorAll('.block-layers.is-open').forEach((layersEl) => {
+            layersEl.classList.remove('is-open');
+            const layersToggle = layersEl.querySelector('[data-layers-toggle]');
+            if (layersToggle) layersToggle.setAttribute('aria-expanded', 'false');
+          });
         }
       };
 
@@ -1355,6 +1363,9 @@
       if (topLink) {
         topLink.addEventListener('click', (event) => {
           event.preventDefault();
+          if (mobileQuery.matches && indexEl.classList.contains('is-open')) {
+            setOpenState(false);
+          }
           window.scrollTo({
             top: 0,
             behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
@@ -1370,21 +1381,25 @@
 
           event.preventDefault();
           const isMobileOpen = mobileQuery.matches && indexEl.classList.contains('is-open');
-          const collapseOffset = isMobileOpen && panelEl ? panelEl.offsetHeight : 0;
           const topOffset = mobileQuery.matches ? 24 : 80;
-          const targetTop = Math.max(
-            0,
-            targetEl.getBoundingClientRect().top + window.scrollY - collapseOffset - topOffset
-          );
 
           if (isMobileOpen) {
             setOpenState(false);
+            window.requestAnimationFrame(() => {
+              const refreshedEl = findTargetHeading(anchor) || targetEl;
+              const targetTop = Math.max(0, refreshedEl.getBoundingClientRect().top + window.scrollY - topOffset);
+              window.scrollTo({
+                top: targetTop,
+                behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
+              });
+            });
+          } else {
+            const targetTop = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - topOffset);
+            window.scrollTo({
+              top: targetTop,
+              behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
+            });
           }
-
-          window.scrollTo({
-            top: targetTop,
-            behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
-          });
 
           const parentActItem = link.closest('.block-story-index__act');
           const parentActLink = parentActItem
@@ -1404,6 +1419,7 @@
       const syncActiveFromScroll = () => {
         scrollRaf = null;
         if (!indexEl.isConnected) {
+          document.body.classList.remove('is-story-index-open');
           window.removeEventListener('scroll', onScroll);
           window.removeEventListener('resize', onScroll);
           document.removeEventListener('marea:layers-change', onLayersChange);
