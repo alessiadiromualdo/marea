@@ -32,12 +32,23 @@ $label = $side === 'left'
         <filter id="marea-wave-blur" filterUnits="userSpaceOnUse" x="-40" y="0" width="240" height="1000" color-interpolation-filters="sRGB">
           <feGaussianBlur in="SourceGraphic" stdDeviation="9 0" />
         </filter>
+        <linearGradient id="marea-wave-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000" data-storia-wave-gradient>
+          <stop offset="0%" stop-color="#1A1D20" />
+          <stop offset="100%" stop-color="#1A1D20" />
+        </linearGradient>
       </defs>
-      <path
-        class="marea-storia-wave__path"
-        d="M 111 0 L 111 1000 L 180 1000 L 180 0 Z"
-        filter="url(#marea-wave-blur)"
-        data-storia-wave-path
-      />
+      <g filter="url(#marea-wave-blur)">
+        <path
+          class="marea-storia-wave__path marea-storia-wave__path--base"
+          d="M 111 0 L 111 1000 L 180 1000 L 180 0 Z"
+          data-storia-wave-path
+        />
+        <path
+          class="marea-storia-wave__path marea-storia-wave__path--layer"
+          d="M 111 0 L 111 1000 L 180 1000 L 180 0 Z"
+          fill="url(#marea-wave-gradient)"
+          data-storia-wave-path
+        />
+      </g>
     </svg><?php endif ?></a>
 </div>

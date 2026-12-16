@@ -200,7 +200,35 @@
 
     portals.forEach((portal) => {
       portal.style.setProperty('--storia-layer-fill', fill);
+      updateWaveGradient(portal, colors);
       portal.classList.add('has-layer-color');
+    });
+  }
+
+  function updateWaveGradient(portal, colors) {
+    const grad = portal.querySelector('[data-storia-wave-gradient]');
+    if (!grad || !colors.length) return;
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    while (grad.firstChild) {
+      grad.removeChild(grad.firstChild);
+    }
+
+    const stopList = colors.length === 1
+      ? [
+          { offset: '0%', color: colors[0] },
+          { offset: '100%', color: colors[0] },
+        ]
+      : colors.map((color, idx) => ({
+          offset: `${((idx / (colors.length - 1)) * 100).toFixed(2)}%`,
+          color,
+        }));
+
+    stopList.forEach(({ offset, color }) => {
+      const stop = document.createElementNS(svgNS, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      grad.appendChild(stop);
     });
   }
 
@@ -437,9 +465,11 @@
   }
 
   function initStoriaWave(portal) {
-    const wavePath = portal.querySelector('[data-storia-wave-path]');
-    if (!wavePath || wavePath.dataset.waveInit === '1') return;
-    wavePath.dataset.waveInit = '1';
+    const wavePaths = Array.from(portal.querySelectorAll('[data-storia-wave-path]'));
+    if (!wavePaths.length || wavePaths[0].dataset.waveInit === '1') return;
+    wavePaths.forEach((el) => {
+      el.dataset.waveInit = '1';
+    });
 
     if (reduceMotionQuery.matches) return;
 
@@ -449,7 +479,7 @@
     let startTime = null;
 
     const tick = (now) => {
-      if (!wavePath.isConnected) return;
+      if (!wavePaths[0].isConnected) return;
 
       if (!document.hidden) {
         if (startTime === null) startTime = now;
@@ -466,7 +496,7 @@
           d += (i === 0 ? 'M ' : ' L ') + x.toFixed(2) + ' ' + y.toFixed(1);
         }
         d += ' L 180 1000 L 180 0 Z';
-        wavePath.setAttribute('d', d);
+        wavePaths.forEach((pathEl) => pathEl.setAttribute('d', d));
       }
 
       requestAnimationFrame(tick);

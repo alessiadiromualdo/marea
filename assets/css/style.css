@@ -394,12 +394,24 @@ body.page--about {
 }
 
 .marea-storia-wave__path {
-  fill: #1A1D20;
-  transition: fill 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.marea-storia-portal.has-layer-color .marea-storia-wave__path {
-  fill: var(--storia-layer-fill);
+.marea-storia-wave__path--base {
+  fill: #1A1D20;
+  opacity: 1;
+}
+
+.marea-storia-wave__path--layer {
+  opacity: 0;
+}
+
+.marea-storia-portal.has-layer-color .marea-storia-wave__path--base {
+  opacity: 0;
+}
+
+.marea-storia-portal.has-layer-color .marea-storia-wave__path--layer {
+  opacity: 1;
 }
 
 .marea-storia-edge--left::before,
