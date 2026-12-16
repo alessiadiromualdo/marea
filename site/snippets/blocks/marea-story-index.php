@@ -170,5 +170,34 @@ if ($sourceFile) {
       </ol>
     </div>
   </div>
+  <div class="block-story-index__wheel" data-story-wheel aria-label="Selettore indice della storia">
+    <div class="block-story-index__wheel-lens" aria-hidden="true"></div>
+    <div class="block-story-index__wheel-track" data-story-wheel-track>
+      <button
+        type="button"
+        class="block-story-index__wheel-item block-story-index__wheel-item--title"
+        data-story-wheel-item
+        data-story-target="top"
+      ><?= esc($indexTitle) ?></button>
+      <?php foreach ($acts as $act): ?>
+        <?php if ($act['label'] !== ''): ?>
+          <button
+            type="button"
+            class="block-story-index__wheel-item block-story-index__wheel-item--act"
+            data-story-wheel-item
+            data-story-target="<?= esc($act['anchor']) ?>"
+          ><?= esc($act['label']) ?><?php if ($act['name'] !== ''): ?> — <?= esc($act['name']) ?><?php endif ?></button>
+        <?php endif ?>
+        <?php foreach ($act['chapters'] as $chapter): ?>
+          <button
+            type="button"
+            class="block-story-index__wheel-item block-story-index__wheel-item--chapter"
+            data-story-wheel-item
+            data-story-target="<?= esc($chapter['anchor']) ?>"
+          ><?= esc($chapter['label']) ?><?php if ($chapter['name'] !== ''): ?> — <?= esc($chapter['name']) ?><?php endif ?></button>
+        <?php endforeach ?>
+      <?php endforeach ?>
+    </div>
+  </div>
 </nav>
 <?php endif ?>

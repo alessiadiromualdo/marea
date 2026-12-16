@@ -1287,12 +1287,82 @@
       indexEl.dataset.mareaReady = '1';
 
       const toggleBtn = indexEl.querySelector('[data-story-index-toggle]');
-      const panelEl = indexEl.querySelector('[data-story-index-panel]');
+      const wheelTrack = indexEl.querySelector('[data-story-wheel-track]');
+      const wheelItems = Array.from(indexEl.querySelectorAll('[data-story-wheel-item]'));
       const topLink = indexEl.querySelector('[data-story-index-top]');
       const links = Array.from(indexEl.querySelectorAll('[data-story-target]'));
       if (!links.length) return;
 
       const mobileQuery = window.matchMedia('(max-width: 720px)');
+      let currentActiveAnchor = 'top';
+      let isProgrammaticWheelScroll = false;
+      let wheelSettleTimer = null;
+      let wheelRaf = null;
+      let wheelProgrammaticTimer = null;
+      let lastWheelNavigatedAnchor = '';
+
+      const ITEM_HEIGHT = 34;
+
+      const updateWheelVisuals = () => {
+        wheelRaf = null;
+        if (!wheelTrack || !wheelItems.length) return 0;
+
+        const centerY = wheelTrack.scrollTop + wheelTrack.clientHeight / 2;
+        let closestIdx = 0;
+        let closestDist = Infinity;
+
+        for (let i = 0; i < wheelItems.length; i++) {
+          const item = wheelItems[i];
+          const itemCenter = item.offsetTop + item.offsetHeight / 2;
+          const normDist = (itemCenter - centerY) / ITEM_HEIGHT;
+          const absDist = Math.abs(normDist);
+
+          if (absDist < closestDist) {
+            closestDist = absDist;
+            closestIdx = i;
+          }
+
+          const clamped = Math.max(-2.2, Math.min(2.2, normDist));
+          const absClamped = Math.abs(clamped);
+          const rotateX = -clamped * 20;
+          const scale = Math.max(0.84, 1 - absClamped * 0.08);
+          const opacity = Math.max(0.28, 1 - absClamped * 0.36);
+
+          item.style.transform = `rotateX(${rotateX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          item.style.opacity = opacity.toFixed(3);
+        }
+
+        for (let i = 0; i < wheelItems.length; i++) {
+          const isCenter = i === closestIdx;
+          wheelItems[i].classList.toggle('is-centered', isCenter);
+          wheelItems[i].setAttribute('aria-selected', isCenter ? 'true' : 'false');
+        }
+
+        return closestIdx;
+      };
+
+      const centerWheelOnAnchor = (anchor, smooth = false) => {
+        if (!wheelTrack || !wheelItems.length) return;
+        let targetIdx = wheelItems.findIndex((el) => (el.dataset.storyTarget || '') === anchor);
+        if (targetIdx < 0) targetIdx = 0;
+
+        const targetItem = wheelItems[targetIdx];
+        const targetScrollTop = Math.max(
+          0,
+          targetItem.offsetTop + targetItem.offsetHeight / 2 - wheelTrack.clientHeight / 2
+        );
+
+        isProgrammaticWheelScroll = true;
+        if (wheelProgrammaticTimer) window.clearTimeout(wheelProgrammaticTimer);
+        wheelTrack.scrollTo({
+          top: targetScrollTop,
+          behavior: smooth && !reduceMotionQuery.matches ? 'smooth' : 'auto',
+        });
+        updateWheelVisuals();
+        wheelProgrammaticTimer = window.setTimeout(() => {
+          isProgrammaticWheelScroll = false;
+        }, smooth ? 380 : 60);
+      };
 
       const setOpenState = (open) => {
         indexEl.classList.toggle('is-open', open);
@@ -1306,6 +1376,10 @@
             layersEl.classList.remove('is-open');
             const layersToggle = layersEl.querySelector('[data-layers-toggle]');
             if (layersToggle) layersToggle.setAttribute('aria-expanded', 'false');
+          });
+          lastWheelNavigatedAnchor = currentActiveAnchor;
+          window.requestAnimationFrame(() => {
+            centerWheelOnAnchor(currentActiveAnchor, false);
           });
         }
       };
@@ -1360,46 +1434,83 @@
         });
       };
 
-      if (topLink) {
-        topLink.addEventListener('click', (event) => {
-          event.preventDefault();
-          if (mobileQuery.matches && indexEl.classList.contains('is-open')) {
-            setOpenState(false);
-          }
+      const scrollStoryToAnchor = (anchor) => {
+        if (!anchor || anchor === 'top') {
           window.scrollTo({
             top: 0,
             behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
           });
+          currentActiveAnchor = 'top';
+          document.dispatchEvent(new CustomEvent('marea:chapter-change', { detail: { anchor: 'top' } }));
+          return;
+        }
+
+        const targetEl = findTargetHeading(anchor);
+        if (!targetEl) return;
+
+        const topOffset = mobileQuery.matches ? 24 : 80;
+        const targetTop = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - topOffset);
+        window.scrollTo({
+          top: targetTop,
+          behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
+        });
+        currentActiveAnchor = anchor;
+        document.dispatchEvent(new CustomEvent('marea:chapter-change', { detail: { anchor } }));
+      };
+
+      if (wheelTrack && wheelItems.length) {
+        const settleWheelSelection = () => {
+          if (isProgrammaticWheelScroll || !indexEl.classList.contains('is-open')) return;
+          const centeredIdx = updateWheelVisuals();
+          const chosenItem = wheelItems[centeredIdx];
+          if (!chosenItem) return;
+          const targetAnchor = chosenItem.dataset.storyTarget || 'top';
+          if (targetAnchor !== lastWheelNavigatedAnchor) {
+            lastWheelNavigatedAnchor = targetAnchor;
+            scrollStoryToAnchor(targetAnchor);
+          }
+        };
+
+        wheelTrack.addEventListener(
+          'scroll',
+          () => {
+            if (!wheelRaf) {
+              wheelRaf = window.requestAnimationFrame(updateWheelVisuals);
+            }
+            if (wheelSettleTimer) window.clearTimeout(wheelSettleTimer);
+            if (!isProgrammaticWheelScroll) {
+              wheelSettleTimer = window.setTimeout(settleWheelSelection, 130);
+            }
+          },
+          { passive: true }
+        );
+
+        wheelItems.forEach((item) => {
+          item.addEventListener('click', () => {
+            const targetAnchor = item.dataset.storyTarget || 'top';
+            lastWheelNavigatedAnchor = targetAnchor;
+            centerWheelOnAnchor(targetAnchor, true);
+            scrollStoryToAnchor(targetAnchor);
+          });
+        });
+      }
+
+      if (topLink) {
+        topLink.addEventListener('click', (event) => {
+          event.preventDefault();
+          scrollStoryToAnchor('top');
         });
       }
 
       links.forEach((link) => {
+        if (link.hasAttribute('data-story-wheel-item')) return;
         link.addEventListener('click', (event) => {
           const anchor = link.dataset.storyTarget || '';
           const targetEl = findTargetHeading(anchor);
           if (!targetEl) return;
 
           event.preventDefault();
-          const isMobileOpen = mobileQuery.matches && indexEl.classList.contains('is-open');
-          const topOffset = mobileQuery.matches ? 24 : 80;
-
-          if (isMobileOpen) {
-            setOpenState(false);
-            window.requestAnimationFrame(() => {
-              const refreshedEl = findTargetHeading(anchor) || targetEl;
-              const targetTop = Math.max(0, refreshedEl.getBoundingClientRect().top + window.scrollY - topOffset);
-              window.scrollTo({
-                top: targetTop,
-                behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
-              });
-            });
-          } else {
-            const targetTop = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - topOffset);
-            window.scrollTo({
-              top: targetTop,
-              behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
-            });
-          }
+          scrollStoryToAnchor(anchor);
 
           const parentActItem = link.closest('.block-story-index__act');
           const parentActLink = parentActItem
@@ -1410,8 +1521,6 @@
             isChapter ? anchor : '',
             isChapter ? (parentActLink ? parentActLink.dataset.storyTarget || '' : '') : anchor
           );
-
-          document.dispatchEvent(new CustomEvent('marea:chapter-change', { detail: { anchor } }));
         });
       });
 
@@ -1457,6 +1566,7 @@
           if (firstAct) activeAct = firstAct.dataset.storyTarget || '';
         }
 
+        currentActiveAnchor = activeChapter || activeAct || 'top';
         setActiveAnchor(activeChapter, activeAct);
       };
 
