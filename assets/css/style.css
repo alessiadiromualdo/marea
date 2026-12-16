@@ -1862,12 +1862,12 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) >
 .block-story-index__title {
   display: inline-block;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 400;
   font-variation-settings: "wght" var(--weight-parabole-bold);
-  line-height: 19px;
+  line-height: 15px;
   color: var(--color-ink);
-  margin: 0 0 18px;
+  margin: 0 0 14px;
   transition: opacity 0.2s ease;
 }
 
@@ -1897,10 +1897,10 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) >
 .block-story-index__act-link {
   display: block;
   font-family: var(--font-text);
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 400;
   font-variation-settings: "wght" var(--weight-parabole-medium);
-  line-height: 18px;
+  line-height: 14px;
   color: var(--color-ink);
   opacity: 0.72;
   transition: opacity 0.2s ease;
@@ -1935,10 +1935,10 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) >
 .block-story-index__chapter-link {
   display: block;
   font-family: var(--font-text);
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 400;
   font-variation-settings: "wght" var(--weight-parabole-regular);
-  line-height: 18px;
+  line-height: 14px;
   color: var(--color-ink);
   opacity: 0.56;
   transition: opacity 0.2s ease;
