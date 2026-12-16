@@ -1,0 +1,161 @@
+<?php
+$indexTitle = $block->title()->or('Marea')->value();
+
+// Raccoglie i file .md della storia (prima dall'eventuale blocco marea-story nella pagina, poi dai File della pagina)
+$mdFiles = null;
+foreach ($page->layout()->toLayouts() as $layoutRow) {
+  foreach ($layoutRow->columns() as $col) {
+    foreach ($col->blocks() as $b) {
+      if ($b->type() === 'marea-story' && !$b->isHidden()) {
+        $candidate = $b->storyFiles()->toFiles()->filterBy('extension', 'md');
+        if ($candidate->isNotEmpty()) {
+          $mdFiles = $candidate;
+          break 3;
+        }
+      }
+    }
+  }
+}
+
+if (!$mdFiles || $mdFiles->isEmpty()) {
+  $mdFiles = $page->files()->filterBy('extension', 'md');
+}
+
+$binaryFiles = [];
+$fallbackMd = null;
+foreach ($mdFiles as $mdFile) {
+  if ($fallbackMd === null) {
+    $fallbackMd = $mdFile;
+  }
+  $name = trim((string)$mdFile->name());
+  if (preg_match('/^[01]{1,5}$/', $name)) {
+    $key = str_pad($name, 5, '0', STR_PAD_RIGHT);
+    $binaryFiles[$key] = $mdFile;
+  }
+}
+
+ksort($binaryFiles);
+$sourceFile = $binaryFiles['00000'] ?? (reset($binaryFiles) ?: $fallbackMd);
+
+$acts = [];
+if ($sourceFile) {
+  $rawMd = str_replace(["\r\n", "\r", "\u{00A0}"], ["\n", "\n", ' '], (string)$sourceFile->read());
+  $lines = explode("\n", $rawMd);
+
+  $actCounter = 0;
+  $chapterCounter = 0;
+  $currentActIdx = -1;
+  $expectActName = false;
+
+  foreach ($lines as $line) {
+    $trimmed = trim($line);
+    if ($trimmed === '') {
+      continue;
+    }
+
+    // ## Atto (eventualmente seguito da ### Nome dell'atto)
+    if (preg_match('/^##(?!#)\s+(.+)$/u', $trimmed, $m)) {
+      $actCounter++;
+      $rawAct = trim($m[1]);
+      $actLabel = $rawAct;
+      $actName = '';
+
+      $actParts = preg_split('/\s+(?:—|–|-)\s+/u', $rawAct, 2);
+      if (is_array($actParts) && count($actParts) === 2) {
+        $actLabel = trim($actParts[0]);
+        $actName = trim($actParts[1]);
+      }
+
+      $acts[] = [
+        'anchor'   => 'story-atto-' . $actCounter,
+        'label'    => $actLabel,
+        'name'     => $actName,
+        'chapters' => [],
+      ];
+      $currentActIdx = count($acts) - 1;
+      $expectActName = ($actName === '');
+      continue;
+    }
+
+    // ### Nome corrispondente dell'atto subito dopo ##
+    if (preg_match('/^###(?!#)\s+(.+)$/u', $trimmed, $m)) {
+      if ($expectActName && $currentActIdx >= 0 && $acts[$currentActIdx]['name'] === '') {
+        $acts[$currentActIdx]['name'] = trim($m[1]);
+      }
+      $expectActName = false;
+      continue;
+    }
+
+    // #### Capitolo — Nome corrispondente
+    if (preg_match('/^####(?!#)\s+(.+)$/u', $trimmed, $m)) {
+      $chapterCounter++;
+      $rawChapter = trim($m[1]);
+      $chapterLabel = $rawChapter;
+      $chapterName = '';
+
+      $chapterParts = preg_split('/\s+(?:—|–|-)\s+/u', $rawChapter, 2);
+      if (is_array($chapterParts) && count($chapterParts) === 2) {
+        $chapterLabel = trim($chapterParts[0]);
+        $chapterName = trim($chapterParts[1]);
+      }
+
+      if ($currentActIdx < 0) {
+        $acts[] = [
+          'anchor'   => '',
+          'label'    => '',
+          'name'     => '',
+          'chapters' => [],
+        ];
+        $currentActIdx = count($acts) - 1;
+      }
+
+      $acts[$currentActIdx]['chapters'][] = [
+        'anchor' => 'story-capitolo-' . $chapterCounter,
+        'label'  => $chapterLabel,
+        'name'   => $chapterName,
+      ];
+      $expectActName = false;
+      continue;
+    }
+
+    $expectActName = false;
+  }
+}
+?>
+<?php if (!empty($acts)): ?>
+<nav class="block-story-index" aria-label="Indice della storia" data-story-index>
+  <a
+    href="#top"
+    class="block-story-index__title"
+    data-story-index-top
+  ><?= esc($indexTitle) ?></a>
+
+  <ol class="block-story-index__acts">
+    <?php foreach ($acts as $act): ?>
+      <li class="block-story-index__act">
+        <?php if ($act['label'] !== ''): ?>
+          <a
+            href="#<?= esc($act['anchor']) ?>"
+            class="block-story-index__act-link"
+            data-story-target="<?= esc($act['anchor']) ?>"
+          ><span class="block-story-index__act-label"><?= esc($act['label']) ?></span><?php if ($act['name'] !== ''): ?><span class="block-story-index__sep" aria-hidden="true"> — </span><span class="block-story-index__act-name"><?= esc($act['name']) ?></span><?php endif ?></a>
+        <?php endif ?>
+
+        <?php if (!empty($act['chapters'])): ?>
+          <ol class="block-story-index__chapters">
+            <?php foreach ($act['chapters'] as $chapter): ?>
+              <li class="block-story-index__chapter">
+                <a
+                  href="#<?= esc($chapter['anchor']) ?>"
+                  class="block-story-index__chapter-link"
+                  data-story-target="<?= esc($chapter['anchor']) ?>"
+                ><span class="block-story-index__chapter-label"><?= esc($chapter['label']) ?></span><?php if ($chapter['name'] !== ''): ?><span class="block-story-index__sep" aria-hidden="true"> — </span><span class="block-story-index__chapter-name"><?= esc($chapter['name']) ?></span><?php endif ?></a>
+              </li>
+            <?php endforeach ?>
+          </ol>
+        <?php endif ?>
+      </li>
+    <?php endforeach ?>
+  </ol>
+</nav>
+<?php endif ?>

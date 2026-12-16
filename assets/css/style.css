@@ -1559,6 +1559,7 @@ body.page--storia .block-story,
   color: var(--color-ink);
   text-align: center;
   margin: 80px 0 20px;
+  scroll-margin-top: 80px;
 }
 
 /* ### — Parabole Variable Display, 40px, wght 116, centrato */
@@ -1583,6 +1584,7 @@ body.page--storia .block-story,
   color: #1A1D20;
   text-align: center;
   margin: 44px 0 46px;
+  scroll-margin-top: 80px;
 }
 
 .block-story h4.block-story__chapter {
@@ -1826,11 +1828,137 @@ body.page--storia .block-story,
   padding-top: 7px; /* Centra il 1° pallino (26px) sull'asse verticale del titolo Trama (40px) */
 }
 
-/* Pagina "MAREA - STORIA": i layer binari accompagnano lo scorrimento mantenendo la stessa posizione */
-body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .layout-blocks {
+/* Pagina "MAREA - STORIA": i layer binari e l'indice accompagnano lo scorrimento mantenendo la stessa posizione */
+body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .layout-blocks,
+body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) > .layout-blocks {
   position: sticky;
   top: calc(var(--header-height) + var(--grid-gutter));
   z-index: 20;
+}
+
+/* ==========================================================================
+   Blocco Custom Indice Storia (sinistra, allineato ai 5 pallini, corpo 14px)
+   ========================================================================== */
+
+.block-story-index {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding-top: 7px; /* Allineato verticalmente al 1° pallino di .block-layers */
+  padding-left: max(0px, calc(56px + 20px - var(--grid-margin-left))); /* Gap fisso di 20px dalla sfumatura sinistra (56px) */
+  text-align: left;
+  color: var(--color-ink);
+  max-height: calc(100vh - var(--header-height) - (var(--grid-gutter) * 2));
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.block-story-index::-webkit-scrollbar {
+  display: none;
+}
+
+.block-story-index__title {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  font-variation-settings: "wght" var(--weight-parabole-bold);
+  line-height: 18px;
+  color: var(--color-ink);
+  margin: 0 0 18px;
+  transition: opacity 0.2s ease;
+}
+
+.block-story-index__title:hover,
+.block-story-index__title:focus-visible {
+  opacity: 0.65;
+  outline: none;
+}
+
+.block-story-index__acts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.block-story-index__act {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.block-story-index__act-link {
+  display: block;
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 400;
+  font-variation-settings: "wght" var(--weight-parabole-medium);
+  line-height: 18px;
+  color: var(--color-ink);
+  opacity: 0.72;
+  transition: opacity 0.2s ease;
+}
+
+.block-story-index__act-link:hover,
+.block-story-index__act-link:focus-visible,
+.block-story-index__act-link.is-active {
+  opacity: 1;
+  outline: none;
+}
+
+.block-story-index__act-link.is-active {
+  font-variation-settings: "wght" var(--weight-parabole-bold);
+}
+
+.block-story-index__chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.block-story-index__chapter {
+  margin: 0;
+  padding: 0;
+}
+
+.block-story-index__chapter-link {
+  display: block;
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 400;
+  font-variation-settings: "wght" var(--weight-parabole-regular);
+  line-height: 18px;
+  color: var(--color-ink);
+  opacity: 0.56;
+  transition: opacity 0.2s ease;
+}
+
+.block-story-index__chapter-link:hover,
+.block-story-index__chapter-link:focus-visible,
+.block-story-index__chapter-link.is-active {
+  opacity: 1;
+  outline: none;
+}
+
+.block-story-index__chapter-link.is-active {
+  font-variation-settings: "wght" var(--weight-parabole-medium);
+}
+
+.block-story-index__title:focus-visible,
+.block-story-index__act-link:focus-visible,
+.block-story-index__chapter-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .block-layers__item {
@@ -2618,8 +2746,16 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .lay
   }
 
   /* Pagina "MAREA - STORIA": 5 layer binari ancorati in basso allo schermo durante la lettura (non durante lo slide) */
-  body.page--storia .layout-column:has(.block-layers) > .layout-blocks {
+  body.page--storia .layout-column:has(.block-layers) > .layout-blocks,
+  body.page--storia .layout-column:has(.block-story-index) > .layout-blocks {
     position: static;
+  }
+
+  .block-story-index {
+    padding-top: 12px;
+    padding-left: 20px;
+    max-height: none;
+    overflow: visible;
   }
 
   body.page--storia:not(.is-page-sliding) .site-main {

@@ -1,0 +1,9 @@
+name: Indice Storia (Atti e Capitoli)
+icon: list-bullet
+preview: fields
+fields:
+  title:
+    label: Titolo storia nell'indice
+    type: text
+    default: Marea
+    help: "Mostrato in cima all'indice con font Parabole Display 14px. Atti (##) e capitoli (####) vengono estratti automaticamente dai file .md della storia."

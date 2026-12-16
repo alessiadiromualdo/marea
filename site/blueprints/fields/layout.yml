@@ -25,6 +25,7 @@ fieldsets:
   - marea-grid4
   - marea-references
   - marea-story
+  - marea-story-index
   - marea-layers
   - marea-image
   - marea-button

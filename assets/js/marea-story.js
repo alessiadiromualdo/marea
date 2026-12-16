@@ -42,6 +42,7 @@
         text: el.textContent || '',
         html: el.innerHTML || '',
         outerHTML: el.outerHTML || '',
+        anchor: el.getAttribute('data-story-anchor') || el.id || '',
       }));
     }
     const text = (tmp.textContent || '').trim();
@@ -723,6 +724,7 @@
             return {
               tag: b.tag,
               outerHTML: b.outerHTML,
+              anchor: b.anchor || '',
               isStatic: true,
               cap: split.cap,
               capLayer: null,
@@ -757,6 +759,7 @@
             return {
               tag: refB.tag,
               outerHTML: refB.outerHTML,
+              anchor: refB.anchor || (baseB ? baseB.anchor : '') || '',
               isStatic: true,
               cap: '',
               capLayer: null,
@@ -835,6 +838,7 @@
           return {
             tag: refB.tag,
             outerHTML: refB.outerHTML,
+            anchor: refB.anchor || baseB.anchor || '',
             isStatic: !hasAnyColor && refB.text === baseB.text,
             cap,
             capLayer,
@@ -856,6 +860,10 @@
         }
 
         const el = document.createElement(blockState.tag);
+        if (blockState.anchor) {
+          el.id = blockState.anchor;
+          el.setAttribute('data-story-anchor', blockState.anchor);
+        }
         if (blockState.cap) {
           const capEl = document.createElement('span');
           capEl.className = 'block-story__dropcap';
@@ -1266,8 +1274,165 @@
         transitionToBits(targetBits);
       });
     });
+
+    initMareaStoryIndex(root);
+  }
+
+  function initMareaStoryIndex(root = document) {
+    const indexNodes = root.querySelectorAll('[data-story-index]');
+    if (!indexNodes.length) return;
+
+    indexNodes.forEach((indexEl) => {
+      if (indexEl.dataset.mareaReady === '1') return;
+      indexEl.dataset.mareaReady = '1';
+
+      const topLink = indexEl.querySelector('[data-story-index-top]');
+      const links = Array.from(indexEl.querySelectorAll('[data-story-target]'));
+      if (!links.length) return;
+
+      const getStoryContent = () => {
+        const scope = indexEl.closest('.marea-page-slot') || document;
+        return scope.querySelector('[data-marea-story] [data-story-content]');
+      };
+
+      const findTargetHeading = (anchor) => {
+        const contentEl = getStoryContent();
+        if (!contentEl || !anchor) return null;
+
+        const direct =
+          contentEl.querySelector(`[data-story-anchor="${anchor}"]`) ||
+          contentEl.querySelector(`#${CSS.escape(anchor)}`);
+        if (direct) return direct;
+
+        const actMatch = anchor.match(/^story-atto-(\d+)$/);
+        if (actMatch) {
+          const idx = Number(actMatch[1]) - 1;
+          return contentEl.querySelectorAll('h2')[idx] || null;
+        }
+
+        const chapMatch = anchor.match(/^story-capitolo-(\d+)$/);
+        if (chapMatch) {
+          const idx = Number(chapMatch[1]) - 1;
+          return contentEl.querySelectorAll('h4')[idx] || null;
+        }
+
+        return null;
+      };
+
+      const setActiveAnchor = (activeChapterAnchor, activeActAnchor) => {
+        links.forEach((link) => {
+          const target = link.dataset.storyTarget || '';
+          const isMatch =
+            (activeChapterAnchor && target === activeChapterAnchor) ||
+            (activeActAnchor && target === activeActAnchor);
+          link.classList.toggle('is-active', Boolean(isMatch));
+          if (isMatch) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      };
+
+      if (topLink) {
+        topLink.addEventListener('click', (event) => {
+          event.preventDefault();
+          window.scrollTo({
+            top: 0,
+            behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
+          });
+        });
+      }
+
+      links.forEach((link) => {
+        link.addEventListener('click', (event) => {
+          const anchor = link.dataset.storyTarget || '';
+          const targetEl = findTargetHeading(anchor);
+          if (!targetEl) return;
+
+          event.preventDefault();
+          const targetTop = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 80);
+          window.scrollTo({
+            top: targetTop,
+            behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
+          });
+
+          const parentActItem = link.closest('.block-story-index__act');
+          const parentActLink = parentActItem
+            ? parentActItem.querySelector('.block-story-index__act-link')
+            : null;
+          const isChapter = link.classList.contains('block-story-index__chapter-link');
+          setActiveAnchor(
+            isChapter ? anchor : '',
+            isChapter ? (parentActLink ? parentActLink.dataset.storyTarget || '' : '') : anchor
+          );
+
+          document.dispatchEvent(new CustomEvent('marea:chapter-change', { detail: { anchor } }));
+        });
+      });
+
+      let scrollRaf = null;
+      const syncActiveFromScroll = () => {
+        scrollRaf = null;
+        if (!indexEl.isConnected) {
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+          document.removeEventListener('marea:layers-change', onLayersChange);
+          return;
+        }
+
+        const contentEl = getStoryContent();
+        if (!contentEl) return;
+
+        const headings = Array.from(contentEl.querySelectorAll('h2[data-story-anchor], h4[data-story-anchor]'));
+        if (!headings.length) return;
+
+        const triggerLine = 130;
+        let activeAct = '';
+        let activeChapter = '';
+
+        for (let i = 0; i < headings.length; i++) {
+          const h = headings[i];
+          const top = h.getBoundingClientRect().top;
+          if (top <= triggerLine) {
+            const anchor = h.getAttribute('data-story-anchor') || '';
+            if (h.tagName.toLowerCase() === 'h2') {
+              activeAct = anchor;
+              activeChapter = '';
+            } else if (h.tagName.toLowerCase() === 'h4') {
+              activeChapter = anchor;
+            }
+          } else {
+            break;
+          }
+        }
+
+        if (!activeAct && !activeChapter) {
+          const firstAct = links.find((l) => l.classList.contains('block-story-index__act-link'));
+          if (firstAct) activeAct = firstAct.dataset.storyTarget || '';
+        }
+
+        setActiveAnchor(activeChapter, activeAct);
+      };
+
+      const onScroll = () => {
+        if (scrollRaf) return;
+        scrollRaf = window.requestAnimationFrame(syncActiveFromScroll);
+      };
+
+      const onLayersChange = () => {
+        window.setTimeout(syncActiveFromScroll, 120);
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      document.addEventListener('marea:layers-change', onLayersChange);
+      syncActiveFromScroll();
+    });
   }
 
   window.MareaInitStory = initMareaStory;
+  window.MareaInitStoryIndex = initMareaStoryIndex;
   initMareaStory(document);
+  initMareaStoryIndex(document);
 })();

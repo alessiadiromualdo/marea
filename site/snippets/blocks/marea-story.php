@@ -35,22 +35,41 @@ $formatStoryHtml = static function (string $html): string {
     $html = str_replace(["\u{00A0}", '&nbsp;', '&#160;', '&#xA0;', '&#xa0;'], ' ', $html);
   }
   if ($html !== '') {
+    // Assegna ancore stabili agli atti (## -> h2)
+    $actCounter = 0;
+    $html = (string)preg_replace_callback(
+      '/<h2\b([^>]*)>(.*?)<\/h2>/is',
+      static function (array $matches) use (&$actCounter): string {
+        $actCounter++;
+        $attrs = (string)preg_replace('/\s+\bid\s*=\s*(?:"[^"]*"|\'[^\']*\')/i', '', $matches[1]);
+        $anchor = 'story-atto-' . $actCounter;
+        return '<h2' . $attrs . ' id="' . $anchor . '" data-story-anchor="' . $anchor . '">'
+          . $matches[2]
+          . '</h2>';
+      },
+      $html
+    );
+
     // Divide "#### CAPITOLO X — Titolo" (o con "-" / "–") in etichetta sopra e sottotitolo centrato sotto
+    // e assegna ancore stabili ai capitoli (#### -> h4)
+    $chapterCounter = 0;
     $html = (string)preg_replace_callback(
       '/<h4\b([^>]*)>(.*?)<\/h4>/is',
-      static function (array $matches): string {
-        $attrs = $matches[1];
+      static function (array $matches) use (&$chapterCounter): string {
+        $chapterCounter++;
+        $attrs = (string)preg_replace('/\s+\bid\s*=\s*(?:"[^"]*"|\'[^\']*\')/i', '', $matches[1]);
+        $anchor = 'story-capitolo-' . $chapterCounter;
         $inner = trim($matches[2]);
         $parts = preg_split('/\s+(?:—|–|-)\s+/u', $inner, 2);
         if (is_array($parts) && count($parts) === 2) {
           $label = trim($parts[0]);
           $subtitle = trim($parts[1]);
-          return '<h4' . $attrs . ' class="block-story__chapter">'
+          return '<h4' . $attrs . ' id="' . $anchor . '" data-story-anchor="' . $anchor . '" class="block-story__chapter">'
             . '<span class="block-story__chapter-label">' . $label . '</span>'
             . '<span class="block-story__chapter-title">' . $subtitle . '</span>'
             . '</h4>';
         }
-        return $matches[0];
+        return '<h4' . $attrs . ' id="' . $anchor . '" data-story-anchor="' . $anchor . '">' . $matches[2] . '</h4>';
       },
       $html
     );
