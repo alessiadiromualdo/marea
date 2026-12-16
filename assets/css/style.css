@@ -1842,6 +1842,11 @@ body.page--storia .block-layers,
   padding-top: 0;
 }
 
+body.page--storia .block-layers__label,
+.marea-page-slot--storia .block-layers__label {
+  font-variation-settings: "wght" 90;
+}
+
 /* ==========================================================================
    Blocco Custom Indice Storia (sinistra, allineato a ## atto, corpo 12px / titolo 14px)
    ========================================================================== */
