@@ -1434,13 +1434,92 @@
         });
       };
 
+      let storyScrollRaf = null;
+      let removeScrollInterruptListeners = null;
+
+      const cancelStoryScroll = () => {
+        if (storyScrollRaf !== null) {
+          window.cancelAnimationFrame(storyScrollRaf);
+          storyScrollRaf = null;
+        }
+        if (removeScrollInterruptListeners) {
+          removeScrollInterruptListeners();
+          removeScrollInterruptListeners = null;
+        }
+      };
+
+      const animateStoryScrollTo = (rawTargetTop, onDone) => {
+        cancelStoryScroll();
+
+        const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const targetTop = Math.max(0, Math.min(rawTargetTop, maxScrollY));
+        const startY = window.scrollY;
+        const delta = targetTop - startY;
+
+        if (reduceMotionQuery.matches || Math.abs(delta) < 1) {
+          window.scrollTo(0, targetTop);
+          if (onDone) onDone();
+          return;
+        }
+
+        // Durata progressiva leggermente più lenta e fluida, sia su desktop sia su mobile
+        const duration = Math.round(Math.min(1400, Math.max(680, 600 + Math.sqrt(Math.abs(delta)) * 10)));
+        const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+        const onUserInterrupt = (event) => {
+          if (event.type === 'keydown') {
+            const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+            if (!scrollKeys.has(event.key)) return;
+          } else if (event.target instanceof Node && indexEl.contains(event.target)) {
+            return;
+          }
+          cancelStoryScroll();
+        };
+
+        window.addEventListener('wheel', onUserInterrupt, { passive: true });
+        window.addEventListener('touchstart', onUserInterrupt, { passive: true });
+        window.addEventListener('keydown', onUserInterrupt, { passive: true });
+        removeScrollInterruptListeners = () => {
+          window.removeEventListener('wheel', onUserInterrupt);
+          window.removeEventListener('touchstart', onUserInterrupt);
+          window.removeEventListener('keydown', onUserInterrupt);
+        };
+
+        let startTime = null;
+        const step = (now) => {
+          if (!indexEl.isConnected) {
+            cancelStoryScroll();
+            return;
+          }
+          if (startTime === null) startTime = now;
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          const eased = easeInOutCubic(progress);
+
+          window.scrollTo(0, startY + delta * eased);
+
+          if (progress < 1) {
+            storyScrollRaf = window.requestAnimationFrame(step);
+          } else {
+            storyScrollRaf = null;
+            if (removeScrollInterruptListeners) {
+              removeScrollInterruptListeners();
+              removeScrollInterruptListeners = null;
+            }
+            window.scrollTo(0, targetTop);
+            if (onDone) onDone();
+          }
+        };
+
+        storyScrollRaf = window.requestAnimationFrame(step);
+      };
+
       const scrollStoryToAnchor = (anchor) => {
         if (!anchor || anchor === 'top') {
-          window.scrollTo({
-            top: 0,
-            behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
-          });
           currentActiveAnchor = 'top';
+          animateStoryScrollTo(0, () => {
+            document.dispatchEvent(new CustomEvent('marea:chapter-change', { detail: { anchor: 'top' } }));
+          });
           document.dispatchEvent(new CustomEvent('marea:chapter-change', { detail: { anchor: 'top' } }));
           return;
         }
@@ -1450,11 +1529,10 @@
 
         const topOffset = mobileQuery.matches ? 24 : 80;
         const targetTop = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - topOffset);
-        window.scrollTo({
-          top: targetTop,
-          behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
-        });
         currentActiveAnchor = anchor;
+        animateStoryScrollTo(targetTop, () => {
+          document.dispatchEvent(new CustomEvent('marea:chapter-change', { detail: { anchor } }));
+        });
         document.dispatchEvent(new CustomEvent('marea:chapter-change', { detail: { anchor } }));
       };
 
@@ -1528,6 +1606,7 @@
       const syncActiveFromScroll = () => {
         scrollRaf = null;
         if (!indexEl.isConnected) {
+          cancelStoryScroll();
           document.body.classList.remove('is-story-index-open');
           window.removeEventListener('scroll', onScroll);
           window.removeEventListener('resize', onScroll);
