@@ -371,8 +371,8 @@ body.page--about {
   opacity: 0;
 }
 
-.marea-storia-edge--right:has(.marea-storia-wave)::before,
-.marea-storia-edge--right:has(.marea-storia-wave)::after {
+.marea-storia-edge:has(.marea-storia-wave)::before,
+.marea-storia-edge:has(.marea-storia-wave)::after {
   display: none;
 }
 
@@ -392,6 +392,12 @@ body.page--about {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.marea-storia-edge--left .marea-storia-wave {
+  right: auto;
+  left: 0;
+  transform-origin: left center;
 }
 
 .marea-storia-wave__path {
