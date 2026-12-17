@@ -719,17 +719,20 @@
         if (activeLayerKeys.length === 0) {
           const dropcapIndices = getDropcapParagraphIndices(baseBlocks, useDropcap);
           const blocks = baseBlocks.map((b, bIdx) => {
-            const hasDropcap = dropcapIndices.has(bIdx);
+            const isChapter = Boolean(b.isChapter);
+            const isTextDiff = TEXT_DIFF_TAGS.has(b.tag) && !isChapter;
+            const hasDropcap = isTextDiff && dropcapIndices.has(bIdx);
             const split = hasDropcap ? splitDropcapFromText(b.text) : { cap: '', rest: b.text };
-            const words = extractWords(split.rest);
+            const words = isTextDiff ? extractWords(split.rest) : [];
             return {
               tag: b.tag,
               outerHTML: b.outerHTML,
               anchor: b.anchor || '',
+              isChapter,
               isStatic: true,
-              cap: split.cap,
+              cap: isTextDiff ? split.cap : '',
               capLayer: null,
-              startsWithSpace: /^\s/.test(split.rest),
+              startsWithSpace: isTextDiff && /^\s/.test(split.rest),
               tokens: words.map((w) => ({ value: w, layer: null })),
               plainText: b.text,
             };
@@ -761,6 +764,7 @@
               tag: refB.tag,
               outerHTML: refB.outerHTML,
               anchor: refB.anchor || (baseB ? baseB.anchor : '') || '',
+              isChapter: Boolean(refB.isChapter),
               isStatic: true,
               cap: '',
               capLayer: null,
@@ -840,6 +844,7 @@
             tag: refB.tag,
             outerHTML: refB.outerHTML,
             anchor: refB.anchor || baseB.anchor || '',
+            isChapter: false,
             isStatic: !hasAnyColor && refB.text === baseB.text,
             cap,
             capLayer,
@@ -856,8 +861,8 @@
 
       // Costruisce un blocco pronto (statico o con span colore inline già visibili)
       function renderBlockElement(blockState, isFirstParagraph, wrapReal = false) {
-        if (blockState.isStatic && !wrapReal) {
-          return createStaticBlockElement(blockState, isFirstParagraph && useDropcap);
+        if (blockState.isChapter || (blockState.isStatic && !wrapReal)) {
+          return createStaticBlockElement(blockState, !blockState.isChapter && isFirstParagraph && useDropcap);
         }
 
         const el = document.createElement(blockState.tag);
@@ -993,6 +998,8 @@
           if (
             newB &&
             oldB &&
+            !newB.isChapter &&
+            !oldB.isChapter &&
             oldB.tag === newB.tag &&
             TEXT_DIFF_TAGS.has(newB.tag) &&
             tokensSignature(oldB) !== tokensSignature(newB)
