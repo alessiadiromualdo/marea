@@ -1462,9 +1462,9 @@
           return;
         }
 
-        // Durata progressiva leggermente più lenta e fluida, sia su desktop sia su mobile
-        const duration = Math.round(Math.min(1400, Math.max(680, 600 + Math.sqrt(Math.abs(delta)) * 10)));
-        const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+        // Durata progressiva lenta e fluida, sia su desktop sia su mobile
+        const duration = Math.round(Math.min(2000, Math.max(950, 880 + Math.sqrt(Math.abs(delta)) * 14)));
+        const easeInOutQuart = (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
 
         const onUserInterrupt = (event) => {
           if (event.type === 'keydown') {
@@ -1494,7 +1494,7 @@
           if (startTime === null) startTime = now;
           const elapsed = now - startTime;
           const progress = Math.min(1, elapsed / duration);
-          const eased = easeInOutCubic(progress);
+          const eased = easeInOutQuart(progress);
 
           window.scrollTo(0, startY + delta * eased);
 
