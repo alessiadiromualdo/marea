@@ -28,6 +28,50 @@ $applyDropcap = static function (string $html, bool $enabled): string {
   );
 };
 
+$normalizeStoryMarkdown = static function (string $md): string {
+  $md = str_replace(["\r\n", "\r", "\u{00A0}"], ["\n", "\n", ' '], trim($md));
+  if ($md === '') {
+    return '';
+  }
+
+  $lines = explode("\n", $md);
+  $blocks = [];
+  $count = count($lines);
+
+  for ($i = 0; $i < $count; $i++) {
+    $line = trim($lines[$i]);
+    if ($line === '') {
+      continue;
+    }
+
+    // Mantiene righe consecutive di elenco (-, *, +, 1.) nello stesso blocco lista
+    if (preg_match('/^(?:[-*+]|\d+\.)\s+/', $line)) {
+      $listLines = [$line];
+      while ($i + 1 < $count && preg_match('/^(?:[-*+]|\d+\.)\s+/', trim($lines[$i + 1]))) {
+        $i++;
+        $listLines[] = trim($lines[$i]);
+      }
+      $blocks[] = implode("\n", $listLines);
+      continue;
+    }
+
+    // Mantiene righe consecutive di citazione (>) nello stesso blockquote
+    if (str_starts_with($line, '>')) {
+      $quoteLines = [$line];
+      while ($i + 1 < $count && str_starts_with(trim($lines[$i + 1]), '>')) {
+        $i++;
+        $quoteLines[] = trim($lines[$i]);
+      }
+      $blocks[] = implode("\n", $quoteLines);
+      continue;
+    }
+
+    $blocks[] = $line;
+  }
+
+  return implode("\n\n", $blocks);
+};
+
 $formatStoryHtml = static function (string $html): string {
   $html = trim($html);
   if ($html !== '') {
@@ -60,7 +104,7 @@ $formatStoryHtml = static function (string $html): string {
         $attrs = (string)preg_replace('/\s+\bid\s*=\s*(?:"[^"]*"|\'[^\']*\')/i', '', $matches[1]);
         $anchor = 'story-capitolo-' . $chapterCounter;
         $inner = trim($matches[2]);
-        $parts = preg_split('/\s+(?:—|–|-)\s+/u', $inner, 2);
+        $parts = preg_split('/(?:\s*(?:—|–|&mdash;|&ndash;)\s*|\s+-\s+)/u', $inner, 2);
         if (is_array($parts) && count($parts) === 2) {
           $label = trim($parts[0]);
           $subtitle = trim($parts[1]);
@@ -90,7 +134,7 @@ foreach ($mdFiles as $mdFile) {
     continue;
   }
   $key = str_pad($name, 5, '0', STR_PAD_RIGHT);
-  $rawMd = trim((string)$mdFile->read());
+  $rawMd = $normalizeStoryMarkdown((string)$mdFile->read());
   if ($rawMd === '') {
     continue;
   }

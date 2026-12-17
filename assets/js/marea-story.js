@@ -43,6 +43,7 @@
         html: el.innerHTML || '',
         outerHTML: el.outerHTML || '',
         anchor: el.getAttribute('data-story-anchor') || el.id || '',
+        isChapter: el.classList.contains('block-story__chapter'),
       }));
     }
     const text = (tmp.textContent || '').trim();
@@ -753,7 +754,7 @@
 
         const resolvedBlocks = refBlocks.map((refB, bIdx) => {
           const baseB = baseBlocks[bIdx] && baseBlocks[bIdx].tag === refB.tag ? baseBlocks[bIdx] : null;
-          const isTextDiff = TEXT_DIFF_TAGS.has(refB.tag);
+          const isTextDiff = TEXT_DIFF_TAGS.has(refB.tag) && !refB.isChapter;
 
           if (!isTextDiff || !baseB) {
             return {

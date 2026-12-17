@@ -46,6 +46,7 @@ if ($sourceFile) {
   $chapterCounter = 0;
   $currentActIdx = -1;
   $expectActName = false;
+  $expectChapterName = false;
 
   foreach ($lines as $line) {
     $trimmed = trim($line);
@@ -60,7 +61,7 @@ if ($sourceFile) {
       $actLabel = $rawAct;
       $actName = '';
 
-      $actParts = preg_split('/\s+(?:—|–|-)\s+/u', $rawAct, 2);
+      $actParts = preg_split('/(?:\s*(?:—|–)\s*|\s+-\s+)/u', $rawAct, 2);
       if (is_array($actParts) && count($actParts) === 2) {
         $actLabel = trim($actParts[0]);
         $actName = trim($actParts[1]);
@@ -74,6 +75,7 @@ if ($sourceFile) {
       ];
       $currentActIdx = count($acts) - 1;
       $expectActName = ($actName === '');
+      $expectChapterName = false;
       continue;
     }
 
@@ -83,17 +85,18 @@ if ($sourceFile) {
         $acts[$currentActIdx]['name'] = trim($m[1]);
       }
       $expectActName = false;
+      $expectChapterName = false;
       continue;
     }
 
-    // #### Capitolo — Nome corrispondente
+    // #### Capitolo — Nome corrispondente (oppure seguito da "- Nome corrispondente" sulla riga successiva)
     if (preg_match('/^####(?!#)\s+(.+)$/u', $trimmed, $m)) {
       $chapterCounter++;
       $rawChapter = trim($m[1]);
       $chapterLabel = $rawChapter;
       $chapterName = '';
 
-      $chapterParts = preg_split('/\s+(?:—|–|-)\s+/u', $rawChapter, 2);
+      $chapterParts = preg_split('/(?:\s*(?:—|–)\s*|\s+-\s+)/u', $rawChapter, 2);
       if (is_array($chapterParts) && count($chapterParts) === 2) {
         $chapterLabel = trim($chapterParts[0]);
         $chapterName = trim($chapterParts[1]);
@@ -115,10 +118,22 @@ if ($sourceFile) {
         'name'   => $chapterName,
       ];
       $expectActName = false;
+      $expectChapterName = ($chapterName === '');
+      continue;
+    }
+
+    // - Sottotitolo del capitolo subito dopo ####
+    if ($expectChapterName && preg_match('/^-\s+(.+)$/u', $trimmed, $m)) {
+      $lastChapterIdx = $currentActIdx >= 0 ? count($acts[$currentActIdx]['chapters']) - 1 : -1;
+      if ($lastChapterIdx >= 0 && $acts[$currentActIdx]['chapters'][$lastChapterIdx]['name'] === '') {
+        $acts[$currentActIdx]['chapters'][$lastChapterIdx]['name'] = trim($m[1]);
+      }
+      $expectChapterName = false;
       continue;
     }
 
     $expectActName = false;
+    $expectChapterName = false;
   }
 }
 ?>
