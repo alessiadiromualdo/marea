@@ -43,7 +43,10 @@ if (!function_exists('marea_render_dots')) {
     ): string {
       $key = strtolower($colorKey);
       $color = $colorMap[$key] ?? 'blue';
-      $isTall = $char !== '' && preg_match('/^[A-ZÀ-Übdfhiklt0-9]$/u', $char) === 1;
+      $decodedChar = $char !== ''
+        ? html_entity_decode($char, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+        : '';
+      $isTall = $decodedChar !== '' && preg_match('/^[A-ZÀ-Übdfhiklt0-9]$/u', $decodedChar) === 1;
       $heightClass = $isTall ? 'marea-dot--tall' : 'marea-dot--short';
       $variant = ($dotIndex % 3) + 1;
       $driftVariant = ($dotIndex % 3) + 1;
@@ -87,9 +90,9 @@ if (!function_exists('marea_render_dots')) {
         continue;
       }
 
-      // 1. Tag subito dopo un carattere (lettera, numero, punteggiatura non-spazio)
+      // 1. Tag subito dopo un'entità HTML (es. &agrave;) o un singolo carattere non-spazio
       $part = (string)preg_replace_callback(
-        '/([^\s<>\[\]])\[(' . $tagPattern . ')\]/iu',
+        '/(&(?:#[0-9]+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]+);|[^\s<>\[\]])\[(' . $tagPattern . ')\]/iu',
         static function (array $m) use ($buildDot): string {
           return $buildDot($m[1], $m[2]);
         },

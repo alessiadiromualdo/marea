@@ -1,7 +1,7 @@
 <?php
 $raw = $block->text()->value();
 $align = $block->align()->or('left')->value();
-$escaped = nl2br(html($raw, false));
+$escaped = nl2br(esc($raw));
 $rendered = function_exists('marea_render_dots')
   ? marea_render_dots($escaped, ['intro' => true])
   : $escaped;
