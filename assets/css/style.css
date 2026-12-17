@@ -264,10 +264,11 @@ body:has(.marea-storia-portal--left):not(:has(.marea-storia-portal--right)),
   --grid-margin-right: 20px;
 }
 
-/* Pagina Marea (home): margine destro del layout a 40px */
+/* Pagina Marea (home): header 54px e margine destro del layout a 40px */
 body.page--home,
 body:has(.marea-storia-portal--right):not(:has(.marea-storia-portal--left)),
 .marea-page-slot--home {
+  --header-height: 54px;
   --grid-margin-left: 20px;
   --grid-margin-right: 40px;
 }
@@ -1527,7 +1528,7 @@ body.is-page-sliding {
 }
 
 /* Pagina "MAREA - STORIA": distanza top/bottom di 80px e interlinea 1.5 */
-body.page--storia .block-story,
+body.page--storia:not(.is-page-sliding) .block-story,
 .marea-page-slot--storia .block-story {
   padding-top: 80px;
   padding-bottom: 80px;
@@ -1857,12 +1858,18 @@ body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) >
   z-index: 20;
 }
 
-body.page--storia .block-layers,
+.marea-page-slot--storia .layout-column:has(.block-layers) > .layout-blocks,
+.marea-page-slot--storia .layout-column:has(.block-story-index) > .layout-blocks {
+  margin-top: 80px;
+  z-index: 20;
+}
+
+body.page--storia:not(.is-page-sliding) .block-layers,
 .marea-page-slot--storia .block-layers {
   padding-top: 0;
 }
 
-body.page--storia .block-layers__label,
+body.page--storia:not(.is-page-sliding) .block-layers__label,
 .marea-page-slot--storia .block-layers__label {
   font-variation-settings: "wght" 90;
 }
@@ -2804,21 +2811,26 @@ body.page--storia .block-layers__label,
   }
 
   /* Pagina "MAREA": 5 layer binari centrati sotto la trama, sempre fissi nel flusso (mai sticky/fixed) */
-  body.page--home .layout-column:has(.block-layers) > .layout-blocks,
-  body.page--home .block-layers,
+  body.page--home:not(.is-page-sliding) .layout-column:has(.block-layers) > .layout-blocks,
+  body.page--home:not(.is-page-sliding) .block-layers,
+  .marea-page-slot--home .layout-column:has(.block-layers) > .layout-blocks,
   .marea-page-slot--home .block-layers {
     position: static;
   }
 
   /* Pagina "MAREA - STORIA": pallini layer (#D9D9D9) e indice (#1A1D20) fissi in verticale a destra, allineati a ## ATTO */
-  body.page--storia .layout-column:has(.block-layers) > .layout-blocks,
-  body.page--storia .layout-column:has(.block-story-index) > .layout-blocks {
+  body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .layout-blocks,
+  body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) > .layout-blocks,
+  .marea-page-slot--storia .layout-column:has(.block-layers) > .layout-blocks,
+  .marea-page-slot--storia .layout-column:has(.block-story-index) > .layout-blocks {
     position: static;
     margin-top: 0;
   }
 
   body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index),
-  body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) {
+  body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers),
+  .marea-page-slot--storia .layout-column:has(.block-story-index),
+  .marea-page-slot--storia .layout-column:has(.block-layers) {
     position: static;
     height: 0;
     margin: 0;
@@ -2826,7 +2838,7 @@ body.page--storia .block-layers__label,
     overflow: visible;
   }
 
-  body.page--storia .block-story,
+  body.page--storia:not(.is-page-sliding) .block-story,
   .marea-page-slot--storia .block-story {
     padding-top: 24px;
   }
@@ -2837,11 +2849,13 @@ body.page--storia .block-layers__label,
     overflow: visible;
   }
 
-  body.page--storia .block-story-index__panel {
+  body.page--storia:not(.is-page-sliding) .block-story-index__panel,
+  .marea-page-slot--storia .block-story-index__panel {
     display: none;
   }
 
-  body.page--storia:not(.is-page-sliding) .block-story-index__toggle {
+  body.page--storia:not(.is-page-sliding) .block-story-index__toggle,
+  .marea-page-slot--storia .block-story-index__toggle {
     display: block;
     position: fixed;
     top: 80px; /* 44px + 24px pallino layer + 12px gap verticale */
@@ -3006,15 +3020,17 @@ body.page--storia .block-layers__label,
     font-variation-settings: "wght" var(--weight-parabole-medium);
   }
 
-  .marea-page-slot--storia .block-story-index {
+  .marea-page-slot--storia .block-story-index__wheel {
     display: none;
   }
 
-  body.page--storia:not(.is-page-sliding) .site-main {
+  body.page--storia:not(.is-page-sliding) .site-main,
+  .marea-page-slot--storia .site-main {
     padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px));
   }
 
-  body.page--storia:not(.is-page-sliding) .block-layers {
+  body.page--storia:not(.is-page-sliding) .block-layers,
+  .marea-page-slot--storia .block-layers {
     position: static;
     display: block;
     padding: 0;
@@ -3022,7 +3038,8 @@ body.page--storia .block-layers__label,
     pointer-events: none;
   }
 
-  body.page--storia:not(.is-page-sliding) .block-layers__toggle {
+  body.page--storia:not(.is-page-sliding) .block-layers__toggle,
+  .marea-page-slot--storia .block-layers__toggle {
     display: block;
     position: fixed;
     top: 44px; /* Allineato a ## ATTO (20px site-main + 24px padding-top storia) */
@@ -3089,7 +3106,7 @@ body.page--storia .block-layers__label,
     transform: translate3d(0, 0, 0);
   }
 
-  .marea-page-slot--storia .block-layers {
+  .marea-page-slot--storia .block-layers__list {
     display: none;
   }
 

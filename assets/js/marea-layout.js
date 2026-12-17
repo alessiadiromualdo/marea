@@ -296,10 +296,23 @@
     const currentScrollY = window.scrollY || window.pageYOffset || 0;
     const currentIsStoria = document.body.classList.contains('page--storia');
     const nextIsStoria = nextDoc.body.classList.contains('page--storia');
+    const isCompactViewport = window.matchMedia('(max-width: 720px)').matches;
 
     const currentHeader = document.body.querySelector(':scope > header.site-header, :scope > [data-storia-progress]');
     const currentMain = document.body.querySelector(':scope > main.site-main');
     const currentPortal = activePortal || document.body.querySelector(':scope > [data-storia-portal]');
+
+    // Cattura la posizione visiva esatta di indice e layer binari prima di impacchettare la pagina corrente nello stage
+    let pinnedSnapshots = [];
+    if (currentIsStoria && currentMain) {
+      const pinnedSelector = isCompactViewport
+        ? '.block-layers__toggle, .block-story-index__toggle'
+        : '.layout-column:has(.block-layers) > .layout-blocks, .layout-column:has(.block-story-index) > .layout-blocks';
+      pinnedSnapshots = Array.from(currentMain.querySelectorAll(pinnedSelector)).map((el) => ({
+        el,
+        beforeTop: el.getBoundingClientRect().top,
+      }));
+    }
 
     const currentSlotData = buildSlotFromElements(
       [currentHeader, currentMain, currentPortal],
@@ -307,6 +320,15 @@
       currentScrollY
     );
     const nextSlotData = buildSlotFromElements(adoptedNextElements, nextIsStoria, 0);
+
+    // Pre-imposta --header-inactive-count sulla header entrante prima del primo frame
+    if (nextSlotData.headerEl) {
+      const nextHeaderList = nextSlotData.headerEl.querySelector('.site-header__list');
+      if (nextHeaderList) {
+        const itemsCount = nextHeaderList.querySelectorAll('.site-header__item').length;
+        nextHeaderList.style.setProperty('--header-inactive-count', String(Math.max(1, itemsCount - 1)));
+      }
+    }
 
     const stage = document.createElement('div');
     stage.className = 'marea-page-stage';
@@ -333,10 +355,16 @@
     // Pre-inizializza i componenti della pagina entrante così grafico/slider/diagrammi sono già pronti
     initComponentScripts(nextSlotData.slot);
 
-    // Forza layout e attendi 2 frame affinché i layer GPU siano completamente rasterizzati prima di muovere
+    // Forza layout e compensa eventuali scostamenti verticali degli elementi fissi/sticky della pagina uscente
     void track.offsetWidth;
+    pinnedSnapshots.forEach(({ el, beforeTop }) => {
+      const afterTop = el.getBoundingClientRect().top;
+      const deltaY = beforeTop - afterTop;
+      if (Math.abs(deltaY) > 0.5) {
+        el.style.transform = `translate3d(0, ${deltaY.toFixed(2)}px, 0)`;
+      }
+    });
 
-    const isCompactViewport = window.matchMedia('(max-width: 720px)').matches;
     const targetTransform = goingForward ? 'translate3d(-50%, 0, 0)' : 'translate3d(0, 0, 0)';
 
     await new Promise((resolve) => {
