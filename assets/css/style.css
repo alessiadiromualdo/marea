@@ -2810,7 +2810,7 @@ body.page--storia .block-layers__label,
     position: static;
   }
 
-  /* Pagina "MAREA - STORIA": pallini indice (#1A1D20) e layer (#D9D9D9) fissi in verticale a destra, allineati a ## ATTO */
+  /* Pagina "MAREA - STORIA": pallini layer (#D9D9D9) e indice (#1A1D20) fissi in verticale a destra, allineati a ## ATTO */
   body.page--storia .layout-column:has(.block-layers) > .layout-blocks,
   body.page--storia .layout-column:has(.block-story-index) > .layout-blocks {
     position: static;
@@ -2844,7 +2844,7 @@ body.page--storia .block-layers__label,
   body.page--storia:not(.is-page-sliding) .block-story-index__toggle {
     display: block;
     position: fixed;
-    top: 44px; /* Allineato a ## ATTO (20px site-main + 24px padding-top storia) */
+    top: 80px; /* 44px + 24px pallino layer + 12px gap verticale */
     right: 10px;
     z-index: 97;
     width: 24px;
@@ -3025,7 +3025,7 @@ body.page--storia .block-layers__label,
   body.page--storia:not(.is-page-sliding) .block-layers__toggle {
     display: block;
     position: fixed;
-    top: 80px; /* 44px + 24px pallino indice + 12px gap verticale */
+    top: 44px; /* Allineato a ## ATTO (20px site-main + 24px padding-top storia) */
     right: 10px;
     z-index: 97;
     width: 24px;
