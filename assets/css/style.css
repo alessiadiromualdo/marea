@@ -1027,6 +1027,11 @@ body.is-page-sliding {
   -webkit-user-drag: none;
 }
 
+/* Slide con colore originale: nessuna scala di grigi né viraggio */
+.block-slider__slide--original .block-slider__img {
+  filter: none;
+}
+
 /* Viraggio duotone (cromatico puro): attivo SOLO sulla foto in primo piano (.is-active) */
 .block-slider__tint {
   position: absolute;

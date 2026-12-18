@@ -15,13 +15,18 @@ foreach ($slidesStructure as $slide) {
     continue;
   }
 
-  $coordinatedColor = $slide->tintColor()->or($pickPaletteColor($defaultPalette, $slideIndex))->value();
+  $rawTint = strtolower(trim((string)$slide->tintColor()->value()));
+  $isOriginal = $rawTint === 'original';
+  $coordinatedColor = $isOriginal
+    ? '#1A1D20'
+    : ($rawTint !== '' ? $rawTint : $pickPaletteColor($defaultPalette, $slideIndex));
 
   $items[] = [
-    'src'     => $file->url(),
-    'alt'     => $file->alt()->or($slide->caption())->or('Fotografia Marea')->value(),
-    'caption' => $slide->caption()->value(),
-    'color'   => $coordinatedColor,
+    'src'      => $file->url(),
+    'alt'      => $file->alt()->or($slide->caption())->or('Fotografia Marea')->value(),
+    'caption'  => $slide->caption()->value(),
+    'color'    => $coordinatedColor,
+    'original' => $isOriginal,
   ];
   $slideIndex++;
 }
@@ -65,10 +70,11 @@ if (empty($items)) {
 
   foreach ($placeholders as $idx => $ph) {
     $items[] = [
-      'src'     => $ph['src'],
-      'alt'     => $ph['alt'],
-      'caption' => $ph['caption'],
-      'color'   => $pickPaletteColor($defaultPalette, $idx),
+      'src'      => $ph['src'],
+      'alt'      => $ph['alt'],
+      'caption'  => $ph['caption'],
+      'color'    => $pickPaletteColor($defaultPalette, $idx),
+      'original' => false,
     ];
   }
 }
@@ -88,8 +94,9 @@ $first = $items[0];
     <div class="block-slider__track" data-slider-track>
       <?php foreach ($items as $index => $slide): ?>
         <?php $isActive = $index === 0; ?>
+        <?php $isOriginal = !empty($slide['original']); ?>
         <figure
-          class="block-slider__slide<?= $isActive ? ' is-active' : '' ?>"
+          class="block-slider__slide<?= $isActive ? ' is-active' : '' ?><?= $isOriginal ? ' block-slider__slide--original' : '' ?>"
           data-slider-slide
           data-index="<?= $index ?>"
           data-caption="<?= esc($slide['caption']) ?>"
@@ -110,7 +117,9 @@ $first = $items[0];
                 loading="lazy"
                 draggable="false"
               >
-              <span class="block-slider__tint" aria-hidden="true"></span>
+              <?php if (!$isOriginal): ?>
+                <span class="block-slider__tint" aria-hidden="true"></span>
+              <?php endif ?>
             </span>
           </button>
         </figure>

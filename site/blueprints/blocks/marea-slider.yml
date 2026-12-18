@@ -24,12 +24,13 @@ fields:
         placeholder: Scrivi la didascalia per questa foto...
       tintColor:
         label: Colore coordinato (opzionale)
-        type: color
-        mode: options
+        type: select
+        placeholder: Automatico (palette in sequenza)
         options:
-          "#FFF176": Giallo
-          "#83E6A0": Verde
-          "#FF6666": Rosso
-          "#C49AFF": Viola
-          "#80BFFF": Azzurro
-        help: Vuoto = segue i colori della palette in sequenza. Coordina viraggio foto, didascalia e pallino attivo.
+          original: Colore originale
+          "#fff176": Giallo (#FFF176)
+          "#83e6a0": Verde (#83E6A0)
+          "#ff6666": Rosso (#FF6666)
+          "#c49aff": Viola (#C49AFF)
+          "#80bfff": Azzurro (#80BFFF)
+        help: Vuoto = segue i colori della palette in sequenza. "Colore originale" mantiene i colori naturali della foto senza scala di grigi né viraggio.
