@@ -1309,12 +1309,11 @@
       let wheelProgrammaticTimer = null;
       let lastWheelNavigatedAnchor = '';
 
-      const ITEM_HEIGHT = 34;
-
       const updateWheelVisuals = () => {
         wheelRaf = null;
         if (!wheelTrack || !wheelItems.length) return 0;
 
+        const itemHeight = wheelItems[0].offsetHeight || 40;
         const centerY = wheelTrack.scrollTop + wheelTrack.clientHeight / 2;
         let closestIdx = 0;
         let closestDist = Infinity;
@@ -1322,7 +1321,7 @@
         for (let i = 0; i < wheelItems.length; i++) {
           const item = wheelItems[i];
           const itemCenter = item.offsetTop + item.offsetHeight / 2;
-          const normDist = (itemCenter - centerY) / ITEM_HEIGHT;
+          const normDist = (itemCenter - centerY) / itemHeight;
           const absDist = Math.abs(normDist);
 
           if (absDist < closestDist) {
@@ -1330,11 +1329,11 @@
             closestIdx = i;
           }
 
-          const clamped = Math.max(-2.2, Math.min(2.2, normDist));
+          const clamped = Math.max(-5.5, Math.min(5.5, normDist));
           const absClamped = Math.abs(clamped);
-          const rotateX = -clamped * 20;
-          const scale = Math.max(0.84, 1 - absClamped * 0.08);
-          const opacity = Math.max(0.28, 1 - absClamped * 0.36);
+          const rotateX = -clamped * 6.5;
+          const scale = Math.max(0.86, 1 - absClamped * 0.025);
+          const opacity = Math.max(0.42, 1 - absClamped * 0.1);
 
           item.style.transform = `rotateX(${rotateX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
           item.style.opacity = opacity.toFixed(3);
@@ -1393,10 +1392,48 @@
       };
 
       if (toggleBtn) {
-        toggleBtn.addEventListener('click', () => {
+        toggleBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
           setOpenState(!indexEl.classList.contains('is-open'));
         });
       }
+
+      let tapStart = null;
+      const onDocPointerDown = (event) => {
+        if (!indexEl.isConnected) {
+          document.removeEventListener('pointerdown', onDocPointerDown);
+          document.removeEventListener('pointerup', onDocPointerUp);
+          return;
+        }
+        if (!mobileQuery.matches || !indexEl.classList.contains('is-open')) {
+          tapStart = null;
+          return;
+        }
+        const target = event.target;
+        if (
+          target instanceof Node &&
+          (indexEl.contains(target) || (target instanceof Element && target.closest('.block-layers')))
+        ) {
+          tapStart = null;
+          return;
+        }
+        tapStart = { x: event.clientX, y: event.clientY };
+      };
+
+      const onDocPointerUp = (event) => {
+        if (!tapStart) return;
+        const start = tapStart;
+        tapStart = null;
+        if (!indexEl.isConnected || !mobileQuery.matches || !indexEl.classList.contains('is-open')) {
+          return;
+        }
+        if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < 12) {
+          setOpenState(false);
+        }
+      };
+
+      document.addEventListener('pointerdown', onDocPointerDown, { passive: true });
+      document.addEventListener('pointerup', onDocPointerUp, { passive: true });
 
       const getStoryContent = () => {
         const scope = indexEl.closest('.marea-page-slot') || document;
@@ -1619,6 +1656,8 @@
           window.removeEventListener('scroll', onScroll);
           window.removeEventListener('resize', onScroll);
           document.removeEventListener('marea:layers-change', onLayersChange);
+          document.removeEventListener('pointerdown', onDocPointerDown);
+          document.removeEventListener('pointerup', onDocPointerUp);
           return;
         }
 

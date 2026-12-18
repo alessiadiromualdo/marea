@@ -457,6 +457,15 @@
 
       trigger.addEventListener('click', (event) => {
         if (
+          side === 'left' &&
+          (document.body.classList.contains('is-story-index-open') ||
+            (window.matchMedia('(max-width: 720px)').matches && event.clientY > window.innerHeight - 76))
+        ) {
+          event.preventDefault();
+          return;
+        }
+
+        if (
           event.defaultPrevented ||
           event.button !== 0 ||
           event.metaKey ||

@@ -2766,11 +2766,16 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
   body:has(.marea-storia-portal--left):not(:has(.marea-storia-portal--right)),
   .marea-page-slot--storia {
     --grid-margin-left: 36px;
-    --grid-margin-right: 44px;
+    --grid-margin-right: 36px;
   }
 
   .marea-storia-edge--left {
     width: 36px;
+  }
+
+  body.page--storia.is-story-index-open .marea-storia-portal,
+  body.page--storia.is-story-index-open .marea-storia-edge {
+    pointer-events: none;
   }
 
   .block-story {
@@ -2824,7 +2829,7 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
     position: static;
   }
 
-  /* Pagina "MAREA - STORIA": pallini layer (#D9D9D9) e indice (#1A1D20) fissi in verticale a destra, allineati a ## ATTO */
+  /* Pagina "MAREA - STORIA": indice (#1A1D20) in basso a sinistra e layer (#D9D9D9) in basso a destra, fissi allo scorrimento */
   body.page--storia:not(.is-page-sliding) .layout-column:has(.block-layers) > .layout-blocks,
   body.page--storia:not(.is-page-sliding) .layout-column:has(.block-story-index) > .layout-blocks,
   .marea-page-slot--storia .layout-column:has(.block-layers) > .layout-blocks,
@@ -2864,9 +2869,11 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
   .marea-page-slot--storia .block-story-index__toggle {
     display: block;
     position: fixed;
-    top: 80px; /* 44px + 24px pallino layer + 12px gap verticale */
-    right: 10px;
-    z-index: 97;
+    top: auto;
+    right: auto;
+    left: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 98;
     width: 24px;
     height: 24px;
     padding: 0;
@@ -2883,6 +2890,14 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
     -webkit-tap-highlight-color: transparent;
   }
 
+  body.page--storia:not(.is-page-sliding) .block-story-index__toggle::after,
+  .marea-page-slot--storia .block-story-index__toggle::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+  }
+
   body.page--storia:not(.is-page-sliding) .block-story-index__toggle:active {
     transform: translate3d(0, 0, 0) scale(0.92);
   }
@@ -2892,25 +2907,28 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
     outline-offset: 3px;
   }
 
-  /* Selettore a rotella stile Orologio Apple: stessa posizione in basso e centrata dei layer */
+  /* Selettore a rotella ampio per mostrare quasi totalmente atti e capitoli */
   body.page--storia:not(.is-page-sliding) .block-story-index__wheel {
+    --wheel-track-height: clamp(340px, 60dvh, 500px);
+    --wheel-item-height: 40px;
+    --wheel-padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     display: block;
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 95;
-    padding: 20px 24px calc(14px + env(safe-area-inset-bottom, 0px));
+    z-index: 96;
+    padding: 32px 16px var(--wheel-padding-bottom);
     background: linear-gradient(
       to bottom,
       rgba(247, 245, 240, 0) 0%,
-      rgba(247, 245, 240, 0.94) 22%,
+      rgba(247, 245, 240, 0.94) 14%,
       #F7F5F0 100%
     );
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 18px, 0);
     transition:
       opacity 0.24s ease,
       transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -2927,10 +2945,10 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
   .block-story-index__wheel-lens {
     position: absolute;
     left: 50%;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px) + 43px);
+    bottom: calc(var(--wheel-padding-bottom) + (var(--wheel-track-height) - var(--wheel-item-height)) / 2);
     transform: translateX(-50%);
-    width: min(300px, calc(100% - 48px));
-    height: 34px;
+    width: min(360px, calc(100% - 32px));
+    height: var(--wheel-item-height);
     border-top: 1px solid rgba(26, 29, 32, 0.14);
     border-bottom: 1px solid rgba(26, 29, 32, 0.14);
     pointer-events: none;
@@ -2938,32 +2956,32 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
 
   .block-story-index__wheel-track {
     position: relative;
-    height: 120px;
-    max-width: 340px;
+    height: var(--wheel-track-height);
+    max-width: 100%;
     margin-inline: auto;
-    padding-block: 43px;
+    padding-block: calc((var(--wheel-track-height) - var(--wheel-item-height)) / 2);
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: y mandatory;
     scrollbar-width: none;
-    perspective: 480px;
+    perspective: 720px;
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0%,
-      rgba(0, 0, 0, 0.35) 22%,
-      #000 42%,
-      #000 58%,
-      rgba(0, 0, 0, 0.35) 78%,
+      rgba(0, 0, 0, 0.45) 8%,
+      #000 18%,
+      #000 82%,
+      rgba(0, 0, 0, 0.45) 92%,
       transparent 100%
     );
     mask-image: linear-gradient(
       to bottom,
       transparent 0%,
-      rgba(0, 0, 0, 0.35) 22%,
-      #000 42%,
-      #000 58%,
-      rgba(0, 0, 0, 0.35) 78%,
+      rgba(0, 0, 0, 0.45) 8%,
+      #000 18%,
+      #000 82%,
+      rgba(0, 0, 0, 0.45) 92%,
       transparent 100%
     );
   }
@@ -2977,8 +2995,8 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 34px;
-    padding: 0 12px;
+    height: var(--wheel-item-height);
+    padding: 0 8px;
     background: transparent;
     border: none;
     color: var(--color-ink);
@@ -2996,18 +3014,18 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
 
   .block-story-index__wheel-item--title {
     font-family: var(--font-display);
-    font-size: 11px;
+    font-size: 16px;
     font-weight: 400;
     font-variation-settings: "wght" var(--weight-parabole-bold);
-    line-height: 14px;
+    line-height: 20px;
   }
 
   .block-story-index__wheel-item--act {
     font-family: var(--font-text);
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 400;
     font-variation-settings: "wght" var(--weight-parabole-medium);
-    line-height: 14px;
+    line-height: 18px;
   }
 
   .block-story-index__wheel-item--act.is-centered {
@@ -3016,10 +3034,10 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
 
   .block-story-index__wheel-item--chapter {
     font-family: var(--font-text);
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 400;
     font-variation-settings: "wght" var(--weight-parabole-regular);
-    line-height: 14px;
+    line-height: 17px;
   }
 
   .block-story-index__wheel-item--chapter.is-centered {
@@ -3032,7 +3050,7 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
 
   body.page--storia:not(.is-page-sliding) .site-main,
   .marea-page-slot--storia .site-main {
-    padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 
   body.page--storia:not(.is-page-sliding) .block-layers,
@@ -3048,9 +3066,10 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
   .marea-page-slot--storia .block-layers__toggle {
     display: block;
     position: fixed;
-    top: 44px; /* Allineato a ## ATTO (20px site-main + 24px padding-top storia) */
-    right: 10px;
-    z-index: 97;
+    top: auto;
+    right: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 98;
     width: 24px;
     height: 24px;
     padding: 0;
@@ -3066,6 +3085,14 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
     -webkit-tap-highlight-color: transparent;
   }
 
+  body.page--storia:not(.is-page-sliding) .block-layers__toggle::after,
+  .marea-page-slot--storia .block-layers__toggle::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+  }
+
   body.page--storia:not(.is-page-sliding) .block-layers__toggle:active {
     transform: translate3d(0, 0, 0) scale(0.92);
   }
@@ -3075,34 +3102,64 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
     outline-offset: 3px;
   }
 
+  /* Layer binari compatti su due file (3 sopra, 2 sotto) sopra il pallino destro */
   body.page--storia:not(.is-page-sliding) .block-layers__list {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 95;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 12px 14px;
-    width: 100%;
-    padding: 18px 16px calc(14px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(
-      to bottom,
-      rgba(247, 245, 240, 0) 0%,
-      rgba(247, 245, 240, 0.94) 26%,
-      #F7F5F0 100%
-    );
+    left: auto;
+    right: 20px;
+    bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+    z-index: 96;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    justify-items: center;
+    align-items: start;
+    row-gap: 8px;
+    column-gap: 4px;
+    width: min(252px, calc(100vw - 40px));
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(247, 245, 240, 0.94);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 10px, 0);
     transition:
-      opacity 0.24s ease,
-      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0.24s ease;
+      opacity 0.22s ease,
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.22s ease;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__list .block-layers__item {
+    gap: 3px;
+    min-width: 0;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__list .block-layers__item:nth-child(1) {
+    grid-column: 1 / span 2;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__list .block-layers__item:nth-child(2) {
+    grid-column: 3 / span 2;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__list .block-layers__item:nth-child(3) {
+    grid-column: 5 / span 2;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__list .block-layers__item:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__list .block-layers__item:nth-child(5) {
+    grid-column: 4 / span 2;
+  }
+
+  body.page--storia:not(.is-page-sliding) .block-layers__list .block-layers__label {
+    font-size: 9px;
+    line-height: 11px;
+    letter-spacing: 0.02em;
   }
 
   body.page--storia:not(.is-page-sliding) .block-layers.is-open .block-layers__list {
