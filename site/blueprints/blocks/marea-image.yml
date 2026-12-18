@@ -35,6 +35,7 @@ fields:
     empty: false
     options:
       none: Nessun colore
+      original: Colore originale
       yellow: Giallo (#FFF176)
       green: Verde (#83E6A0)
       red: Rosso (#FF6666)

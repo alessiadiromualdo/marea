@@ -798,6 +798,15 @@ body.is-page-sliding {
   filter: none;
 }
 
+/* Foto con colore originale: sempre a colori, senza scala di grigi né tinta */
+.block-image--original .block-image__frame {
+  cursor: default;
+}
+
+.block-image--original .block-image__frame img {
+  filter: none;
+}
+
 /* Quando più immagini sono nella stessa riga del layout (o riga contigua), hanno tutte la stessa grandezza (100% × 553px) */
 .layout-row--equal-images .block-image__frame {
   width: 100%;
