@@ -28,5 +28,6 @@ fieldsets:
   - marea-story-index
   - marea-layers
   - marea-image
+  - marea-label
   - marea-button
   - marea-spacer

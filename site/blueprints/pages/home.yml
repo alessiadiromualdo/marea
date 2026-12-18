@@ -20,6 +20,7 @@ tabs:
           - marea-heading
           - marea-text
           - marea-image
+          - marea-label
           - marea-button
           - marea-spacer
 

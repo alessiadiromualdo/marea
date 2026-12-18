@@ -1,0 +1,22 @@
+name: Label Attività
+icon: tag
+wysiwyg: true
+preview: fields
+
+fields:
+  text:
+    label: Tipo di attività
+    type: text
+    width: 1/2
+    placeholder: Es. Talk, Workshop, Evento
+    help: Testo mostrato dentro la label a capsula bianca.
+  align:
+    label: Posizione nel layout
+    type: toggles
+    default: left
+    reset: false
+    width: 1/2
+    options:
+      left: Sinistra
+      center: Centro
+      right: Destra

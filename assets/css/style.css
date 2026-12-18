@@ -882,6 +882,44 @@ body.is-page-sliding {
   font-variation-settings: "wght" 90;
 }
 
+/* Blocco Custom Label Attività (capsula bianca completamente arrotondata, allineabile sinistra/centro/destra) */
+.block-label {
+  display: flex;
+  width: 100%;
+}
+
+.block-label--left {
+  justify-content: flex-start;
+}
+
+.block-label--center {
+  justify-content: center;
+}
+
+.block-label--right {
+  justify-content: flex-end;
+}
+
+.block-label__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: 100%;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background-color: var(--color-white);
+  color: var(--color-ink);
+  font-family: 'Parabole Variable Text', var(--font-text);
+  font-size: 14px;
+  font-weight: 116;
+  font-variation-settings: "wght" 116;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .marea-button {
   display: inline-flex;
   align-items: center;
