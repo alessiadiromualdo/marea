@@ -2782,6 +2782,10 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
     gap: 20px;
   }
 
+  .block-references__subtitle {
+    margin-bottom: var(--grid-gutter);
+  }
+
   .block-references__media,
   .block-references[data-count="1"] .block-references__media,
   .block-references[data-count="2"] .block-references__media {
