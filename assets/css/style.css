@@ -3102,33 +3102,36 @@ body.page--storia:not(.is-page-sliding) .block-layers__label,
     outline-offset: 3px;
   }
 
-  /* Layer binari compatti su due file (3 sopra, 2 sotto) sopra il pallino destro */
+  /* Layer binari compatti su due file (3 sopra, 2 sotto) in basso al centro con sfondo sfumato #F7F5F0 */
   body.page--storia:not(.is-page-sliding) .block-layers__list {
     position: fixed;
-    left: auto;
-    right: 20px;
-    bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 96;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 38px));
+    justify-content: center;
     justify-items: center;
     align-items: start;
     row-gap: 8px;
     column-gap: 4px;
-    width: min(252px, calc(100vw - 40px));
-    padding: 10px;
-    border-radius: 14px;
-    background: rgba(247, 245, 240, 0.94);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    width: 100%;
+    padding: 20px 52px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(
+      to bottom,
+      rgba(247, 245, 240, 0) 0%,
+      rgba(247, 245, 240, 0.94) 26%,
+      #F7F5F0 100%
+    );
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 14px, 0);
     transition:
-      opacity 0.22s ease,
-      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0.22s ease;
+      opacity 0.24s ease,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.24s ease;
   }
 
   body.page--storia:not(.is-page-sliding) .block-layers__list .block-layers__item {
